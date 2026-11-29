@@ -6,7 +6,6 @@
     const COPYRIGHT = '© 2026 NoteWave — Aprenda. Pratique. Evolua.';
     const PROGRAMADORAS = [
       'AYLLA GOMES SILVA',
-      'EMILLY VICTÓRIA OLIVEIRA CALDANO',
       'GIOVANNA FERREIRA CAMPOS'
     ];
   
