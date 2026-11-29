@@ -250,3 +250,33 @@ body.dark-mode .jr-modal-caixa .jr-erro{color:#fca5a5}
 @media(max-width:900px){
   .jr .jr-reagir .jr-rea{min-height:100px}
 }
+
+/* ===== Uma cor para cada reação ===== */
+.jr .jr-reagir{--rc1:#003399;--rc2:#38bdf8;--rs:rgba(0,51,153,.25)}
+.jr .jr-reagir .jr-rea:nth-child(1){--rc1:#003399;--rc2:#38bdf8;--rs:rgba(0,51,153,.28)}  /* Aprendi: azul */
+.jr .jr-reagir .jr-rea:nth-child(2){--rc1:#e11d48;--rc2:#fb7185;--rs:rgba(225,29,72,.30)}  /* Adorei: rosa */
+.jr .jr-reagir .jr-rea:nth-child(3){--rc1:#7c3aed;--rc2:#c4b5fd;--rs:rgba(124,58,237,.30)} /* Inspirador: roxo */
+.jr .jr-reagir .jr-rea:nth-child(4){--rc1:#f59e0b;--rc2:#fde047;--rs:rgba(245,158,11,.35)} /* Excelente: amarelo */
+
+/* passar o mouse: borda e ícone na cor da reação */
+.jr .jr-reagir .jr-rea:hover{border-color:var(--rc2);box-shadow:0 10px 22px var(--rs)}
+.jr .jr-reagir .jr-rea:not(.ativo) .jr-rea-emo{color:var(--rc1)}
+.jr .jr-reagir .jr-rea:not(.ativo):hover .jr-rea-emo{background:var(--rc2);color:#fff}
+
+/* reação escolhida: degradê na cor dela */
+.jr .jr-reagir .jr-rea.ativo{
+  background:linear-gradient(135deg,var(--rc1),var(--rc2));
+  box-shadow:0 10px 22px var(--rs);color:#fff
+}
+.jr .jr-reagir .jr-rea.ativo .jr-rea-emo,
+.jr .jr-reagir .jr-rea.ativo b{background:rgba(255,255,255,.28);color:#fff}
+
+/* amarelo é claro: texto escuro para ler bem */
+.jr .jr-reagir .jr-rea:nth-child(4).ativo{color:#4a3200}
+.jr .jr-reagir .jr-rea:nth-child(4).ativo .jr-rea-emo,
+.jr .jr-reagir .jr-rea:nth-child(4).ativo b{color:#4a3200;background:rgba(255,255,255,.45)}
+
+/* ícone de coração pulsa ao ser escolhido */
+.jr .jr-reagir .jr-rea:nth-child(2).ativo .jr-rea-emo i{animation:jr-batida .6s ease-out}
+@keyframes jr-batida{0%{transform:scale(1)}30%{transform:scale(1.35)}60%{transform:scale(.95)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.jr .jr-reagir .jr-rea:nth-child(2).ativo .jr-rea-emo i{animation:none}}
