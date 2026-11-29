@@ -689,7 +689,7 @@ function comentariosDesenhar() {
 tit.append(el('i', 'ph ph-chats-circle'), document.createTextNode('Comentários'), el('span', 'jr-com-n', String(a.comentarios.length)));
 if (!a.comentarios.length) {
   const v = el('div', 'jr-com-vazio'), im = el('img'); im.src = '../img/nota.png'; im.alt = '';
-  v.append(im, el('p', '', 'Ninguém comentou ainda. Comece a conversa!')); lista.appendChild(v);
+  v.append(im, el('p', '', 'Ninguém mergulhou na conversa ainda. Seja a primeira onda!')); lista.appendChild(v);
 }
   a.comentarios.filter(c => !c.respostaId).forEach(cm => {
     lista.appendChild(comentarioItem(cm));

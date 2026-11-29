@@ -648,7 +648,7 @@
 tit.append(el('i', 'ph ph-chats-circle'), document.createTextNode('Comentários'), el('span', 'dc-com-n', String(d.comentarios.length)));
 if (!d.comentarios.length) {
   const v = el('div', 'dc-com-vazio'), im = el('img'); im.src = MASCOTE; im.alt = '';
-  v.append(im, el('p', '', 'Ninguém comentou ainda. Tire uma dúvida ou comece a conversa!')); lista.appendChild(v);
+  v.append(im, el('p', '', 'Ninguém mergulhou na conversa ainda. Tire uma dúvida ou seja a primeira onda!')); lista.appendChild(v);
 }
           d.comentarios.filter(x => !x.paiId).forEach(cm => {
             lista.appendChild(comentarioItem(cm));
