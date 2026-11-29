@@ -1,0 +1,173 @@
+<!--
+  NOTEWAVE — melhorias da Home (trechos para colar em html/home.html)
+  Cada bloco diz onde entra. O CSS correspondente está em home-melhorias.css
+  (cole no fim de css/home.css). Os ícones são do Phosphor, que a Home já usa.
+-->
+
+
+<!-- ============================================================
+     1) TROCAR o chip "Gratuito para começar" (dentro de <ul class="chips">)
+     "para começar" sugere que depois passa a ser pago; o TCC diz que é gratuito.
+     ============================================================ -->
+     <li><i class="ph-fill ph-check-circle"></i> 100% gratuito</li>
+
+
+     <!-- ============================================================
+          2) TROCAR o texto do card "Aulas Práticas"
+          "ritmos" ainda não é conteúdo da plataforma (está em trabalhos futuros).
+          ============================================================ -->
+     <p>Aprenda a ler notas nas claves de Sol e de Fá, com áudio e correção na hora.</p>
+     
+     
+     <!-- ============================================================
+          3) ADICIONAR dentro de <div class="features-grid">,
+             logo depois do card "Seu Progresso"
+          ============================================================ -->
+     <article class="feature-card">
+       <div class="icon-box"><i class="ph ph-game-controller"></i></div>
+       <h3>Notinha Runner</h3>
+       <p>Um jogo de corrida com perguntas de música, moedas e loja de itens.</p>
+     </article>
+     
+     <article class="feature-card">
+       <div class="icon-box"><i class="ph ph-notebook"></i></div>
+       <h3>Caderno</h3>
+       <p>Anote o que aprendeu e organize por atividade ou por assunto.</p>
+     </article>
+     
+     <article class="feature-card">
+       <div class="icon-box"><i class="ph ph-newspaper"></i></div>
+       <h3>Journal</h3>
+       <p>Leia artigos sobre música e publique os seus para outros estudantes.</p>
+     </article>
+     
+     <article class="feature-card">
+       <div class="icon-box"><i class="ph ph-hand-heart"></i></div>
+       <h3>Doações</h3>
+       <p>Doe ou peça instrumentos musicais para quem quer aprender.</p>
+     </article>
+     
+     
+     <!-- ============================================================
+          4) ADICIONAR dentro de <nav class="nav-links">,
+             entre "Como funciona" e o botão "Começar"
+          ============================================================ -->
+     <a href="#sobre">Sobre</a>
+     <a href="#duvidas">Dúvidas</a>
+     
+     
+     <!-- ============================================================
+          5) COLAR dentro de <main>, depois do </section> de "Como funciona"
+             (a que tem class="passos-wrap") e antes de <!-- CTA FINAL -->.
+             Ordem das seções fica: Recursos, Como funciona, Telas, Sobre, Dúvidas, CTA.
+          ============================================================ -->
+     
+     <!-- ================= TELAS ================= -->
+     <section class="section" id="telas">
+       <h2>Veja por dentro</h2>
+       <p class="lead">Algumas telas da plataforma, que também funciona no modo escuro.</p>
+     
+       <div class="telas">
+         <!-- Troque os caminhos pelas imagens que você tem (prints do TCC servem). -->
+         <figure class="tela">
+           <img src="../img/telas/trilha.png" alt="Trilha de aulas do NoteWave, com as etapas em uma linha do tempo" loading="lazy">
+           <figcaption>
+             <strong>Trilha de aulas</strong>
+             Siga as lições em ordem: cada etapa libera a próxima.
+           </figcaption>
+         </figure>
+     
+         <figure class="tela">
+           <img src="../img/telas/exercicio.png" alt="Exercício de leitura de notas, com a nota na pauta e alternativas de resposta" loading="lazy">
+           <figcaption>
+             <strong>Exercício de leitura de notas</strong>
+             Veja a nota na pauta, ouça o som e receba a correção na hora.
+           </figcaption>
+         </figure>
+     
+         <figure class="tela">
+           <img src="../img/telas/runner.png" alt="Jogo Notinha Runner, com o mascote correndo e uma pergunta de música" loading="lazy">
+           <figcaption>
+             <strong>Notinha Runner</strong>
+             Corra, responda perguntas de música e junte moedas.
+           </figcaption>
+         </figure>
+       </div>
+     </section>
+     
+     <!-- ================= SOBRE / POR QUE GRATUITO ================= -->
+     <section class="passos-wrap" id="sobre">
+       <div class="section">
+         <div class="missao">
+           <div>
+             <h2>Música não deveria depender de quanto você pode pagar</h2>
+             <p class="lead">
+               O NoteWave nasceu como Trabalho de Conclusão do curso Técnico em
+               Desenvolvimento de Sistemas, para quem quer começar na música e não tem
+               acesso a escolas ou materiais.
+             </p>
+             <p class="missao-ods">Alinhado aos Objetivos de Desenvolvimento Sustentável 4 (Educação de Qualidade) e 10 (Redução das Desigualdades) da ONU.</p>
+           </div>
+     
+           <ul class="missao-lista">
+             <li>
+               <i class="ph ph-heart" aria-hidden="true"></i>
+               <div>
+                 <strong>Gratuito e sem fins lucrativos</strong>
+                 <span>Todo o conteúdo é gratuito, sem mensalidade.</span>
+               </div>
+             </li>
+             <li>
+               <i class="ph ph-device-mobile" aria-hidden="true"></i>
+               <div>
+                 <strong>Funciona no celular</strong>
+                 <span>Use no celular, no tablet ou no computador, sem instalar nada.</span>
+               </div>
+             </li>
+             <li>
+               <i class="ph ph-hand-heart" aria-hidden="true"></i>
+               <div>
+                 <strong>Instrumentos que circulam</strong>
+                 <span>Quem tem um instrumento parado pode doá-lo a quem quer aprender.</span>
+               </div>
+             </li>
+           </ul>
+         </div>
+       </div>
+     </section>
+     
+     <!-- ================= DÚVIDAS ================= -->
+     <section class="section" id="duvidas">
+       <h2>Dúvidas frequentes</h2>
+       <p class="lead">O que você precisa saber antes de criar sua conta.</p>
+     
+       <div class="faq">
+         <details>
+           <summary>O NoteWave é gratuito?</summary>
+           <p>Sim. Todo o conteúdo é gratuito e o projeto não tem fins lucrativos.</p>
+         </details>
+     
+         <details>
+           <summary>Preciso saber música para começar?</summary>
+           <p>Não. A plataforma é para iniciantes e começa pela leitura de notas nas claves de Sol e de Fá.</p>
+         </details>
+     
+         <details>
+           <summary>Preciso instalar algum aplicativo?</summary>
+           <p>Não. O NoteWave funciona no navegador, no celular, no tablet e no computador.</p>
+         </details>
+     
+         <details>
+           <summary>Meu progresso fica salvo?</summary>
+           <p>Sim. O progresso fica na sua conta, então você continua de onde parou em qualquer aparelho.</p>
+         </details>
+     
+         <details>
+           <summary>Como funciona a doação de instrumentos?</summary>
+           <p>Quem tem um instrumento publica um anúncio com fotos e descrição, e quem precisa demonstra interesse. O contato entre as pessoas só é liberado mediante consentimento.</p>
+         </details>
+       </div>
+     </section>
+     
+     
+    
