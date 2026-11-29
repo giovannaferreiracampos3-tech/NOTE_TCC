@@ -228,3 +228,25 @@ body.dark-mode .jr-modal-caixa .jr-erro{color:#fca5a5}
 @media(max-width:600px){
   .jr .jr-reagir .jr-fim{width:auto}
 }
+
+/* ===== Reações: ícone em cima, nome embaixo (nada cortado) ===== */
+.jr .jr-reagir .jr-rea{
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;padding:18px 8px 14px;border-radius:20px;text-align:center;
+  min-height:112px
+}
+.jr .jr-reagir .jr-rea .jr-rea-emo{width:44px;height:44px;font-size:24px}
+.jr .jr-reagir .jr-rea .jr-rea-nome{
+  overflow:visible;text-overflow:clip;white-space:normal;
+  font-size:14px;line-height:1.2
+}
+/* contador como selo no canto */
+.jr .jr-reagir .jr-rea b{
+  position:absolute;top:8px;right:8px;
+  min-width:24px;padding:2px 8px;font-size:12px
+}
+
+@media(max-width:900px){
+  .jr .jr-reagir .jr-rea{min-height:100px}
+}
