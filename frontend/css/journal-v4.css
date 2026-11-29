@@ -150,3 +150,50 @@ body.dark-mode .jr-modal-caixa .jr-erro{color:#fca5a5}
 
 @media(max-width:600px){.jr-respostas{margin-left:10px;padding-left:12px}.jr-coment{padding:14px 14px 12px 16px}}
 @media(prefers-reduced-motion:reduce){.jr-coment,.jr-resp-btn{transition:none}}
+
+/* ===== Reações com a cara do NoteWave ===== */
+.jr .jr-reagir{
+  position:relative;margin-top:44px;padding:58px 22px 22px;gap:12px;
+  border:1px solid var(--jr-border);border-radius:24px;overflow:hidden;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5 Q10 10 20 5 T40 5 T60 5 T80 5 V0 H0Z' fill='%2338bdf8' fill-opacity='.28'/%3E%3C/svg%3E") repeat-x left top/80px 10px, var(--jr-card);
+  box-shadow:0 6px 20px rgba(0,43,122,.07)
+}
+.jr .jr-reagir::before{
+  content:"O que você achou deste artigo?";
+  position:absolute;top:24px;left:22px;right:22px;
+  font-size:17px;font-weight:800;letter-spacing:-.2px;color:var(--jr-blue)
+}
+
+/* pílulas de reação */
+.jr .jr-reagir .jr-rea{
+  height:auto;padding:8px 16px 8px 8px;gap:10px;border-radius:999px;
+  background:var(--jr-bg);border:1px solid var(--jr-border);
+  transition:transform .15s,box-shadow .2s,background .2s,color .2s,border-color .2s
+}
+.jr-rea-emo{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--jr-soft);font-size:19px}
+.jr-rea-nome{font-weight:700;font-size:14px}
+.jr .jr-reagir .jr-rea b{min-width:26px;padding:3px 9px;border-radius:999px;background:var(--jr-soft);color:var(--jr-blue);font-size:12.5px;font-weight:800;text-align:center}
+.jr .jr-reagir .jr-rea:hover{transform:translateY(-3px);border-color:#38bdf8;box-shadow:0 10px 22px rgba(0,51,153,.14)}
+.jr .jr-reagir .jr-rea.ativo{
+  background:linear-gradient(135deg,var(--jr-blue),#38bdf8);border-color:transparent;color:var(--jr-on);
+  box-shadow:0 10px 22px rgba(0,51,153,.25)
+}
+.jr .jr-reagir .jr-rea.ativo .jr-rea-emo,
+.jr .jr-reagir .jr-rea.ativo b{background:rgba(255,255,255,.25);color:inherit}
+
+/* favoritar / apagar à direita */
+.jr .jr-reagir .jr-fim{margin-left:auto}
+.jr .jr-reagir .jr-fim .jr-btn{border-radius:999px;padding:0 18px}
+.jr .jr-reagir .jr-fim .jr-btn.ativo{background:#f5b301;border-color:#f5b301;color:#fff}
+
+/* denunciar discreto */
+.jr-reagir + .jr-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;text-decoration:none;font-size:13px}
+.jr-reagir + .jr-link:hover{text-decoration:underline}
+
+@media(max-width:600px){
+  .jr .jr-reagir{padding:56px 14px 16px}
+  .jr .jr-reagir::before{left:14px;font-size:16px}
+  .jr .jr-reagir .jr-fim{margin-left:0;width:100%}
+  .jr .jr-reagir .jr-fim .jr-btn{flex:1;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.jr .jr-reagir .jr-rea{transition:none}}

@@ -584,7 +584,8 @@
         barra.textContent = '';
         REACOES.forEach(([rid, emoji, nome]) => {
           const b = el('button', 'jr-btn' + (a.minhaReacao === rid ? ' ativo' : '')); b.type = 'button'; b.setAttribute('aria-pressed', a.minhaReacao === rid);
-          b.append(document.createTextNode(emoji + ' ' + nome + ' '), el('b', '', a.reacoes[rid] || 0));
+          b.classList.add('jr-rea');
+b.append(el('span', 'jr-rea-emo', emoji), el('span', 'jr-rea-nome', nome), el('b', '', a.reacoes[rid] || 0));
           b.onclick = async () => {
             if (!exigeLogin()) return;
             try { const r = await api('/artigos/' + a.id + '/reacao', { method: 'PUT', body: { tipo: rid } }); a.reacoes = r.reacoes; a.minhaReacao = r.minhaReacao; barraDesenhar(); }
@@ -616,6 +617,7 @@
 
       if (!a.meu) {
         const rep = el('button', 'jr-link', 'Denunciar esta publicação'); rep.type = 'button';
+        rep.prepend(el('i', 'ph ph-flag'));
         rep.onclick = () => denunciar(a.id); raiz.appendChild(rep);
       }
   
