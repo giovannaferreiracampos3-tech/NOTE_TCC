@@ -587,6 +587,8 @@ app.delete('/api/usuario/conta', autenticar, async (req, res) => {
         await conn.query('BEGIN');
         // Os textos publicados no Journal não somem sozinhos (ficam "sem dono"), então apagamos aqui.
         // Comentários, reações e favoritos desses textos caem junto.
+        await conn.query('DELETE FROM journal_reports WHERE id_publicacao IN (SELECT id_publicacao FROM publicacoes WHERE id_usuario = $1)', [idUsuario]);
+        await conn.query('DELETE FROM journal_notifications WHERE id_publicacao IN (SELECT id_publicacao FROM publicacoes WHERE id_usuario = $1)', [idUsuario]);
         await conn.query('DELETE FROM publicacoes WHERE id_usuario = $1', [idUsuario]);
         // O resto (progresso, medalhas, mural, doações, runner) é apagado em cascata.
         await conn.query('DELETE FROM usuarios WHERE id_usuario = $1', [idUsuario]);

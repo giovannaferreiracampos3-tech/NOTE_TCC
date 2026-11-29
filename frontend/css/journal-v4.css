@@ -97,3 +97,13 @@
 .jr-modal-caixa .jr-erro:empty{display:none}
 body.dark-mode .jr-modal-caixa .jr-erro{color:#fca5a5}
 .jr-coment-topo .jr-link{margin-left:auto}
+
+/* ---------- Respostas ---------- */
+.jr-coment-acoes{margin-top:6px}
+.jr-respostas{display:flex;flex-direction:column;gap:10px;margin-left:50px;padding-left:14px;border-left:3px solid var(--jr-soft)}
+.jr-resposta .jr-avatar{width:32px;height:32px;font-size:13px}
+.jr-form-resp{margin-top:10px;width:100%}
+.jr-form-resp textarea{min-height:64px}
+.jr-resp-bar{display:flex;gap:8px}
+.jr-resp-bar .jr-btn{padding:8px 16px}
+@media(max-width:600px){.jr-respostas{margin-left:14px}}

@@ -212,12 +212,16 @@ module.exports = function (db, transporter) {
     const { rows: linhas } = await db.query(SELECT_BASE + ' WHERE p.id_publicacao = $2', [eu || 0, id]);
     if (!linhas[0]) return res.status(404).json({ erro: 'Publicação não encontrada.' });
     const { rows: coms } = await db.query(
-      `SELECT c.id_comentario AS id, c.texto, c.criado_em AS data, c.id_usuario AS "idAutor", u.nome AS autor, u.foto AS "autorFoto"
+      `SELECT c.id_comentario AS id, c.texto, c.criado_em AS data, c.id_usuario AS "idAutor",
+              c.resposta_id AS "respostaId", u.nome AS autor, u.foto AS "autorFoto"
        FROM comentarios c JOIN usuarios u ON u.id_usuario = c.id_usuario
        WHERE c.id_publicacao = $1 ORDER BY c.criado_em ASC LIMIT 200`, [id]);
     res.json({
       ...formatar(linhas[0], eu), blocos: lerJson(linhas[0].blocos), ...(await reacoesDe(id, eu)),
-      comentarios: coms.map(c => ({ id: c.id, texto: c.texto, data: c.data, autor: c.autor, autorFoto: c.autorFoto || null, meu: !!eu && Number(c.idAutor) === eu }))
+      comentarios: coms.map(c => ({
+        id: c.id, texto: c.texto, data: c.data, autor: c.autor, autorFoto: c.autorFoto || null,
+        respostaId: c.respostaId || null, meu: !!eu && Number(c.idAutor) === eu
+      }))
     });
   }));
 
@@ -289,6 +293,8 @@ module.exports = function (db, transporter) {
     const conn = await db.connect();
     try {
       await conn.query('BEGIN');
+      await conn.query('DELETE FROM journal_reports WHERE id_publicacao = $1', [id]);
+      await conn.query('DELETE FROM journal_notifications WHERE id_publicacao = $1', [id]);
       await conn.query('DELETE FROM comentarios WHERE id_publicacao = $1', [id]);
       await conn.query('DELETE FROM reacoes WHERE id_publicacao = $1', [id]);
       await conn.query('DELETE FROM favoritos WHERE id_publicacao = $1', [id]);
@@ -337,30 +343,45 @@ module.exports = function (db, transporter) {
   }));
 
   // ---------- COMENTÁRIOS ----------
-  router.post('/artigos/:id/comentarios', seguro(async (req, res) => {
+    router.post('/artigos/:id/comentarios', seguro(async (req, res) => {
     const eu = exigir(req, res); if (!eu) return;
     const id = idDaUrl(req);
     if (!id) return res.status(404).json({ erro: 'Publicação não encontrada.' });
     const t = texto(req.body.texto, 1000);
     if (t.length < 2) return res.status(400).json({ erro: 'Escreva o comentário antes de enviar.' });
 
-    // Moderação por palavras-chave também nos comentários
     const mod = moderar({ 'comentário': t });
     if (!mod.ok) return res.status(422).json({ erro: mod.mensagem });
 
     const { rows: p } = await db.query('SELECT id_usuario, titulo FROM publicacoes WHERE id_publicacao = $1', [id]);
     if (!p[0]) return res.status(404).json({ erro: 'Publicação não encontrada.' });
-    const { rows } = await db.query(
-      'INSERT INTO comentarios (id_publicacao, id_usuario, texto) VALUES ($1, $2, $3) RETURNING id_comentario', [id, eu, t]);
 
-    // Avisa o dono do artigo (nunca avisa a si mesmo). Se falhar, o comentário continua salvo.
+    let respostaId = null, donoPai = null;
+    if (req.body.respostaId != null) {
+      const n = Number(req.body.respostaId);
+      const { rows: pai } = await db.query(
+        'SELECT id_comentario, id_usuario, resposta_id FROM comentarios WHERE id_comentario = $1 AND id_publicacao = $2',
+        [Number.isSafeInteger(n) ? n : 0, id]);
+      if (!pai[0]) return res.status(404).json({ erro: 'Comentário não encontrado.' });
+      respostaId = pai[0].resposta_id || pai[0].id_comentario;
+      donoPai = pai[0].id_usuario;
+    }
+
+    const { rows } = await db.query(
+      'INSERT INTO comentarios (id_publicacao, id_usuario, texto, resposta_id) VALUES ($1, $2, $3, $4) RETURNING id_comentario',
+      [id, eu, t, respostaId]);
+
     try {
-      if (p[0].id_usuario && Number(p[0].id_usuario) !== eu) {
-        const { rows: q } = await db.query('SELECT nome FROM usuarios WHERE id_usuario = $1', [eu]);
-        const msg = ('@' + (q[0] ? q[0].nome : 'Alguém') + ' comentou em "' + p[0].titulo + '"').slice(0, 255);
+      const { rows: q } = await db.query('SELECT nome FROM usuarios WHERE id_usuario = $1', [eu]);
+      const nome = '@' + (q[0] ? q[0].nome : 'Alguém');
+      const avisos = new Map();
+      if (p[0].id_usuario && Number(p[0].id_usuario) !== eu)
+        avisos.set(Number(p[0].id_usuario), nome + ' comentou em "' + p[0].titulo + '"');
+      if (donoPai && Number(donoPai) !== eu)
+        avisos.set(Number(donoPai), nome + ' respondeu seu comentário em "' + p[0].titulo + '"');
+      for (const [uid, msg] of avisos)
         await db.query('INSERT INTO journal_notifications (user_id, id_publicacao, message) VALUES ($1, $2, $3)',
-          [p[0].id_usuario, id, msg]);
-      }
+          [uid, id, msg.slice(0, 255)]);
     } catch (e) { console.error('ERRO NOTIFICACAO JOURNAL:', e.message); }
 
     res.status(201).json({ id: rows[0].id_comentario });

@@ -622,51 +622,79 @@
       // Comentários
       const sc = el('section', 'jr-com'), lista = el('div', 'jr-com-lista'), tit = el('h2', '');
       sc.append(tit, lista);
-      function comentariosDesenhar() {
-        tit.textContent = 'Comentários (' + a.comentarios.length + ')'; lista.textContent = '';
-        if (!a.comentarios.length) lista.appendChild(el('p', 'jr-sub', 'Ninguém comentou ainda. Comece a conversa!'));
-        a.comentarios.forEach(cm => {
-          const it = el('div', 'jr-coment'), corpo = el('div', 'jr-coment-corpo'), topo = el('div', 'jr-coment-topo');
-          topo.append(el('b', '', '@' + cm.autor), el('span', '', dataBR(cm.data)));
-          if (cm.meu || a.meu || ehEquipe) { // autor, dono do artigo ou equipe
-            const x = el('button', 'jr-mini'); x.type = 'button'; x.title = 'Apagar comentário'; x.setAttribute('aria-label', 'Apagar comentário'); x.appendChild(el('i', 'ph ph-trash'));
-            x.onclick = async () => {
-              let q = '';
-              if (ehEquipe && !cm.meu && !a.meu) {
-                const mo = prompt('Remover comentário como equipe.\nMotivo (fica registrado):');
-                if (mo === null) return;
-                q = '?motivo=' + encodeURIComponent(mo.trim().slice(0, 250));
-              }
-              try { await api('/comentarios/' + cm.id + q, { method: 'DELETE' }); a.comentarios = a.comentarios.filter(z => z.id !== cm.id); comentariosDesenhar(); }
-              catch (er) { toast(er.message); }
-            };
-            topo.appendChild(x);
-          }
-          if (!cm.meu) {
-            const r = el('button', 'jr-link', 'Denunciar'); r.type = 'button';
-            r.onclick = () => denunciar(a.id, cm.id); topo.appendChild(r);
-          }
-          corpo.append(topo, el('p', '', cm.texto)); it.append(avatar('jr-avatar', cm.autor, cm.meu ? fotoMinha() : cm.autorFoto), corpo); lista.appendChild(it);
-        });
+      let abertoId = null; // comentário que está com o formulário de resposta aberto
+
+function formResposta(cm, paiId) {
+  const f = el('form', 'jr-comentar jr-form-resp'), ta = el('textarea'), er = el('div', 'jr-erro'),
+        bar = el('div', 'jr-resp-bar'), env = el('button', 'jr-btn primario', 'Responder'), can = el('button', 'jr-btn', 'Cancelar');
+  ta.maxLength = 1000; ta.setAttribute('aria-label', 'Sua resposta');
+  ta.placeholder = 'Responder a @' + cm.autor + '…';
+  if (paiId !== cm.id) ta.value = '@' + cm.autor + ' '; // respondendo a uma resposta
+  env.type = 'submit'; can.type = 'button';
+  can.onclick = () => { abertoId = null; comentariosDesenhar(); };
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); er.textContent = '';
+    if (!ta.value.trim()) { er.textContent = 'Escreva alguma coisa antes de enviar.'; return; }
+    env.disabled = true;
+    try {
+      await api('/artigos/' + a.id + '/comentarios', { method: 'POST', body: { texto: ta.value, respostaId: paiId } });
+      const nova = await api('/artigos/' + a.id); a.comentarios = nova.comentarios; abertoId = null; comentariosDesenhar();
+    } catch (e2) { er.textContent = e2.message; env.disabled = false; }
+  });
+  bar.append(env, can); f.append(ta, er, bar);
+  setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 0);
+  return f;
+}
+
+function comentarioItem(cm, paiId) {
+  const it = el('div', 'jr-coment' + (paiId ? ' jr-resposta' : '')), corpo = el('div', 'jr-coment-corpo'), topo = el('div', 'jr-coment-topo');
+  topo.append(el('b', '', '@' + cm.autor), el('span', '', dataBR(cm.data)));
+  if (cm.meu || a.meu || ehEquipe) { // autor, dono do artigo ou equipe
+    const x = el('button', 'jr-mini'); x.type = 'button'; x.title = 'Apagar comentário'; x.setAttribute('aria-label', 'Apagar comentário'); x.appendChild(el('i', 'ph ph-trash'));
+    x.onclick = async () => {
+      let q = '';
+      if (ehEquipe && !cm.meu && !a.meu) {
+        const mo = prompt('Remover comentário como equipe.\nMotivo (fica registrado):');
+        if (mo === null) return;
+        q = '?motivo=' + encodeURIComponent(mo.trim().slice(0, 250));
       }
-      comentariosDesenhar();
-      if (logado()) {
-        const fm = el('form', 'jr-comentar'), ta = el('textarea'), env = el('button', 'jr-btn primario'), erro = el('div', 'jr-erro');
-        ta.maxLength = 1000; ta.placeholder = 'Escreva um comentário respeitoso…'; ta.setAttribute('aria-label', 'Seu comentário');
-        env.type = 'submit'; env.append(el('i', 'ph ph-paper-plane-tilt'), document.createTextNode('Comentar'));
-        fm.addEventListener('submit', async e => {
-          e.preventDefault(); erro.textContent = ''; env.disabled = true;
-          try {
-            await api('/artigos/' + a.id + '/comentarios', { method: 'POST', body: { texto: ta.value } });
-            const nova = await api('/artigos/' + a.id); a.comentarios = nova.comentarios; ta.value = ''; comentariosDesenhar();
-          } catch (er) { erro.textContent = er.message; }
-          env.disabled = false;
-        });
-        fm.append(ta, erro, env); sc.appendChild(fm);
-      } else {
-        const av = el('div', 'jr-aviso'), lk = el('a', '', 'Entre na sua conta'); lk.href = 'login.html';
-        av.append(lk, document.createTextNode(' para comentar e reagir.')); sc.appendChild(av);
-      }
+      try {
+        await api('/comentarios/' + cm.id + q, { method: 'DELETE' });
+        // apaga também as respostas desse comentário
+        a.comentarios = a.comentarios.filter(z => z.id !== cm.id && z.respostaId !== cm.id);
+        comentariosDesenhar();
+      } catch (er) { toast(er.message); }
+    };
+    topo.appendChild(x);
+  }
+  if (!cm.meu) {
+    const r = el('button', 'jr-link', 'Denunciar'); r.type = 'button';
+    r.onclick = () => denunciar(a.id, cm.id); topo.appendChild(r);
+  }
+  corpo.append(topo, el('p', '', cm.texto));
+
+  const acoes = el('div', 'jr-coment-acoes'), rp = el('button', 'jr-link', 'Responder'); rp.type = 'button';
+  rp.onclick = () => { if (!exigeLogin()) return; abertoId = abertoId === cm.id ? null : cm.id; comentariosDesenhar(); };
+  acoes.appendChild(rp); corpo.appendChild(acoes);
+  if (abertoId === cm.id) corpo.appendChild(formResposta(cm, paiId || cm.id));
+
+  it.append(avatar('jr-avatar', cm.autor, cm.meu ? fotoMinha() : cm.autorFoto), corpo);
+  return it;
+}
+
+function comentariosDesenhar() {
+  tit.textContent = 'Comentários (' + a.comentarios.length + ')'; lista.textContent = '';
+  if (!a.comentarios.length) lista.appendChild(el('p', 'jr-sub', 'Ninguém comentou ainda. Comece a conversa!'));
+  a.comentarios.filter(c => !c.respostaId).forEach(cm => {
+    lista.appendChild(comentarioItem(cm));
+    const resp = a.comentarios.filter(r => r.respostaId === cm.id);
+    if (resp.length) {
+      const g = el('div', 'jr-respostas');
+      resp.forEach(r => g.appendChild(comentarioItem(r, cm.id)));
+      lista.appendChild(g);
+    }
+  });
+}
       raiz.appendChild(sc);
     }
   
