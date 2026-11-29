@@ -695,6 +695,24 @@ function comentariosDesenhar() {
     }
   });
 }
+comentariosDesenhar();
+if (logado()) {
+  const fm = el('form', 'jr-comentar'), ta = el('textarea'), env = el('button', 'jr-btn primario'), erro = el('div', 'jr-erro');
+  ta.maxLength = 1000; ta.placeholder = 'Escreva um comentário respeitoso…'; ta.setAttribute('aria-label', 'Seu comentário');
+  env.type = 'submit'; env.append(el('i', 'ph ph-paper-plane-tilt'), document.createTextNode('Comentar'));
+  fm.addEventListener('submit', async e => {
+    e.preventDefault(); erro.textContent = ''; env.disabled = true;
+    try {
+      await api('/artigos/' + a.id + '/comentarios', { method: 'POST', body: { texto: ta.value } });
+      const nova = await api('/artigos/' + a.id); a.comentarios = nova.comentarios; ta.value = ''; comentariosDesenhar();
+    } catch (er) { erro.textContent = er.message; }
+    env.disabled = false;
+  });
+  fm.append(ta, erro, env); sc.appendChild(fm);
+} else {
+  const av = el('div', 'jr-aviso'), lk = el('a', '', 'Entre na sua conta'); lk.href = 'login.html';
+  av.append(lk, document.createTextNode(' para comentar e reagir.')); sc.appendChild(av);
+}
       raiz.appendChild(sc);
     }
   
