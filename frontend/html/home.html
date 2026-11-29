@@ -155,7 +155,6 @@
     var video  = document.getElementById('introPlayer');
     var fonte  = document.getElementById('introFonte');
     var pular  = document.getElementById('introPular');
-    var som    = document.getElementById('introSom');
     if (!caixa || !video) return;
 
     var encerrado = false;
@@ -183,11 +182,6 @@
     pular.addEventListener('click', encerrar);
     document.addEventListener('keydown', teclado);
 
-    som.addEventListener('click', function () {
-      video.muted = !video.muted;
-      som.setAttribute('aria-label', video.muted ? 'Ativar som' : 'Desativar som');
-      som.querySelector('i').className = video.muted ? 'ph ph-speaker-slash' : 'ph ph-speaker-high';
-    });
 
     // se o navegador bloquear o autoplay, não prende a pessoa na tela
     var p = video.play();
