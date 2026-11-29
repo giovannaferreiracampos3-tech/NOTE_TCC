@@ -61,7 +61,7 @@
       'Cantar a nota em voz alta ajuda o ouvido a reconhecer cada som.',
       'Escrever o que aprendeu no Caderno ajuda a fixar o conteúdo.'
     ];
-    const REACOES = [['aprendi', '💡', 'Aprendi!'], ['adorei', '💙', 'Adorei!'], ['inspirador', '🎵', 'Inspirador!'], ['excelente', '⭐', 'Excelente!']];
+    const REACOES = [['aprendi', 'ph-lightbulb', 'Aprendi!'], ['adorei', 'ph-heart', 'Adorei!'], ['inspirador', 'ph-music-notes', 'Inspirador!'], ['excelente', 'ph-star', 'Excelente!']];
     const MOTIVOS = [['ofensivo', 'Ofensa ou xingamento'], ['discriminacao', 'Discriminação ou discurso de ódio'],
   ['inadequado', 'Conteúdo sexual ou violento'], ['falsa', 'Informações falsas'], ['spam', 'Propaganda ou spam'],
   ['dados', 'Divulgação indevida de dados pessoais'], ['copia', 'Texto copiado de outra pessoa'], ['outros', 'Outros']];
@@ -585,7 +585,8 @@
         REACOES.forEach(([rid, emoji, nome]) => {
           const b = el('button', 'jr-btn' + (a.minhaReacao === rid ? ' ativo' : '')); b.type = 'button'; b.setAttribute('aria-pressed', a.minhaReacao === rid);
           b.classList.add('jr-rea');
-b.append(el('span', 'jr-rea-emo', emoji), el('span', 'jr-rea-nome', nome), el('b', '', a.reacoes[rid] || 0));
+          const ic = el('span', 'jr-rea-emo'); ic.appendChild(el('i', 'ph' + (a.minhaReacao === rid ? '-fill' : '') + ' ' + emoji));
+          b.append(ic, el('span', 'jr-rea-nome', nome), el('b', '', a.reacoes[rid] || 0));
           b.onclick = async () => {
             if (!exigeLogin()) return;
             try { const r = await api('/artigos/' + a.id + '/reacao', { method: 'PUT', body: { tipo: rid } }); a.reacoes = r.reacoes; a.minhaReacao = r.minhaReacao; barraDesenhar(); }

@@ -197,3 +197,34 @@ body.dark-mode .jr-modal-caixa .jr-erro{color:#fca5a5}
   .jr .jr-reagir .jr-fim .jr-btn{flex:1;justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){.jr .jr-reagir .jr-rea{transition:none}}
+
+/* ===== Reações alinhadas, com ícones ===== */
+.jr .jr-reagir{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+  padding:58px 22px 20px
+}
+.jr .jr-reagir .jr-rea{
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;
+  width:100%;min-width:0;padding:8px 12px 8px 8px;gap:10px;text-align:left
+}
+.jr-rea-emo{width:36px;height:36px;font-size:19px;color:var(--jr-blue)}
+.jr .jr-reagir .jr-rea.ativo .jr-rea-emo{color:inherit}
+.jr-rea-nome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* favoritar / apagar numa linha própria, à direita */
+.jr .jr-reagir .jr-fim{
+  grid-column:1/-1;margin:6px 0 0;padding-top:16px;
+  border-top:1px solid var(--jr-border);
+  display:flex;justify-content:flex-end;gap:10px
+}
+.jr .jr-reagir .jr-fim .jr-btn{height:42px}
+
+@media(max-width:900px){
+  .jr .jr-reagir{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:420px){
+  .jr .jr-reagir{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .jr .jr-reagir .jr-fim{width:auto}
+}
