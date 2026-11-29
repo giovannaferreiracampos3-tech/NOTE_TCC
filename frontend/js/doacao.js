@@ -573,45 +573,110 @@
       pm.append(ic, tx, bm); root.appendChild(pm);
     }
 
-    // Comentários
-    const sc = el('section', 'dc-com'), tit = el('h2'), lista = el('div'); lista.style.cssText = 'display:flex;flex-direction:column;gap:10px';
-    sc.append(tit, lista); let respondendo = null;
-    let ta, aviso = () => {};
-    function comentarios() {
-      tit.textContent = 'Comentários (' + d.comentarios.length + ')'; lista.textContent = '';
-      if (!d.comentarios.length) lista.appendChild(el('p', 'dc-sub', 'Ninguém comentou ainda. Tire uma dúvida ou comece a conversa!'));
-      const topos = d.comentarios.filter(x => !x.paiId);
-      const desenhar = (cm, resp) => {
-        const it = el('div', 'dc-coment' + (resp ? ' resp' : '')), cp = el('div', 'dc-coment-corpo'), tp = el('div', 'dc-coment-topo');
-        tp.append(el('b', '', '@' + cm.autor), el('span', '', dataBR(cm.data)));
-        const ac = el('div', 'dc-coment-acoes');
-        if (!resp) { const r = el('button', 'dc-link', 'Responder'); r.type = 'button'; r.onclick = () => { if (!logado()) { exigeLogin(); return; } respondendo = cm; ta.focus(); aviso(); }; ac.appendChild(r); }
-        if (cm.meu || d.meu || d.equipe) { const x = el('button', 'dc-link', 'Excluir'); x.type = 'button'; x.onclick = () => espera(x, async () => {if (!confirm('Excluir este comentário?')) return;
-          let q = '';
-          if (d.equipe && !cm.meu && !d.meu) {
-            const mo = prompt('Motivo da remoção (fica registrado):');
-            if (mo === null) return;
-            q = '?motivo=' + encodeURIComponent(mo.trim().slice(0, 250));
+        // Comentários
+        const sc = el('section', 'dc-com'), tit = el('h2'), lista = el('div', 'dc-com-lista');
+        sc.append(tit, lista);
+        let abertoId = null; // comentário que está com o formulário de resposta aberto
+    
+        function formResposta(cm, paiId) {
+          const f = el('form', 'dc-com-form dc-form-resp'), ta = el('textarea'), er = el('div', 'dc-erro'),
+                bar = el('div', 'dc-resp-bar'), env = el('button', 'dc-btn primario', 'Responder'), can = el('button', 'dc-btn', 'Cancelar');
+          ta.rows = 3; ta.maxLength = LIM.coment; ta.setAttribute('aria-label', 'Sua resposta');
+          ta.placeholder = 'Responder a @' + cm.autor + '…';
+          if (paiId !== cm.id) ta.value = '@' + cm.autor + ' '; // respondendo a uma resposta
+          env.type = 'submit'; can.type = 'button';
+          can.onclick = () => { abertoId = null; comentarios(); };
+          f.addEventListener('submit', e => {
+            e.preventDefault(); er.textContent = '';
+            if (!ta.value.trim()) { er.textContent = 'Escreva alguma coisa antes de enviar.'; return; }
+            espera(env, async () => {
+              try {
+                await api('/donations/' + d.id + '/comments', { method: 'POST', body: { texto: ta.value.trim(), paiId } });
+                const n = await api('/donations/' + d.id); d.comentarios = n.comentarios; abertoId = null; comentarios();
+                toast('Sua resposta foi publicada.');
+              } catch (e2) { er.textContent = e2.message; }
+            });
+          });
+          bar.append(env, can); f.append(ta, contador(ta), er, bar);
+          setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 0);
+          return f;
+        }
+    
+        function comentarioItem(cm, paiId) {
+          const it = el('div', 'dc-coment' + (paiId ? ' resp dc-resposta' : '')), corpo = el('div', 'dc-coment-corpo'), topo = el('div', 'dc-coment-topo');
+          topo.append(el('b', '', '@' + cm.autor), el('span', '', dataBR(cm.data)));
+          const dir = el('div', 'dc-coment-dir');
+          if (cm.meu || d.meu || d.equipe) { // autor, dono da doação ou equipe
+            const x = el('button', 'dc-mini'); x.type = 'button'; x.title = 'Apagar comentário'; x.setAttribute('aria-label', 'Apagar comentário');
+            x.appendChild(el('i', 'ph ph-trash'));
+            x.onclick = () => espera(x, async () => {
+              if (!confirm('Excluir este comentário?')) return;
+              let q = '';
+              if (d.equipe && !cm.meu && !d.meu) {
+                const mo = prompt('Motivo da remoção (fica registrado):');
+                if (mo === null) return;
+                q = '?motivo=' + encodeURIComponent(mo.trim().slice(0, 250));
+              }
+              try {
+                await api('/donation-comments/' + cm.id + q, { method: 'DELETE' });
+                d.comentarios = d.comentarios.filter(z => z.id !== cm.id && z.paiId !== cm.id); // apaga também as respostas
+                comentarios();
+              } catch (er) { toast(er.message); }
+            });
+            dir.appendChild(x);
           }
-          try { await api('/donation-comments/' + cm.id + q, { method: 'DELETE' }); d.comentarios = d.comentarios.filter(z => z.id !== cm.id && z.paiId !== cm.id); comentarios(); } catch (er) { toast(er.message); } }); ac.appendChild(x); }
-        if (!cm.meu) { const r = el('button', 'dc-link', 'Denunciar'); r.type = 'button'; r.onclick = () => denunciar(d.id, cm.id); ac.appendChild(r); }
-        cp.append(tp, el('p', '', cm.texto), ac); it.append(avatar(cm.autor, cm.meu ? fotoMinha() : cm.autorFoto), cp); lista.appendChild(it);
-      };
-      topos.forEach(cm => { desenhar(cm, false); d.comentarios.filter(x => x.paiId === cm.id).forEach(r => desenhar(r, true)); });
-    }
-    if (logado()) {
-      const fm = el('form', 'dc-com-form'), er = el('div', 'dc-erro'), env = el('button', 'dc-btn primario', 'Comentar'), ra = el('div', 'dc-sub');
-      ta = el('textarea'); ta.rows = 3; ta.maxLength = LIM.coment; ta.placeholder = 'Escreva um comentário...'; ta.setAttribute('aria-label', 'Escreva um comentário'); env.type = 'submit';
-      aviso = () => { ra.textContent = ''; if (!respondendo) return; ra.append(document.createTextNode('Respondendo a @' + respondendo.autor + ' · ')); const x = el('button', 'dc-link', 'cancelar'); x.type = 'button'; x.onclick = () => { respondendo = null; aviso(); }; ra.appendChild(x); };
-      fm.append(ra, ta, contador(ta), el('small', 'dc-dica', 'Não são permitidos valores, vendas, cobranças, links ou dados pessoais (telefone, endereço).'), er, env);
-      fm.addEventListener('submit', e => { e.preventDefault(); er.textContent = ''; if (!ta.value.trim()) { er.textContent = 'Escreva alguma coisa antes de comentar.'; return; }
-        espera(env, async () => { try { await api('/donations/' + d.id + '/comments', { method: 'POST', body: { texto: ta.value.trim(), paiId: respondendo ? (respondendo.paiId || respondendo.id) : null } }); const n = await api('/donations/' + d.id); d.comentarios = n.comentarios; ta.value = ''; respondendo = null; aviso(); comentarios(); toast('Seu comentário foi publicado.'); } catch (e2) { er.textContent = e2.message; } }); });
-      sc.appendChild(fm);
-    } else {
-      const av2 = el('div', 'dc-msg'), lk = el('a', '', 'Entre na sua conta'); lk.href = 'login.html'; lk.style.cssText = 'color:var(--dc-blue);font-weight:700;text-decoration:underline'; lk.onclick = guardarRetorno;
-      av2.append(lk, document.createTextNode(' para comentar e demonstrar interesse.')); sc.appendChild(av2);
-    }
-    comentarios(); root.appendChild(sc);
+          if (!cm.meu) {
+            const r = el('button', 'dc-link', 'Denunciar'); r.type = 'button';
+            r.onclick = () => denunciar(d.id, cm.id); dir.appendChild(r);
+          }
+          if (dir.children.length) topo.appendChild(dir);
+          corpo.append(topo, el('p', '', cm.texto));
+    
+          const acoes = el('div', 'dc-coment-acoes'), rp = el('button', 'dc-link', 'Responder'); rp.type = 'button';
+          rp.onclick = () => { if (!exigeLogin()) return; abertoId = abertoId === cm.id ? null : cm.id; comentarios(); };
+          acoes.appendChild(rp); corpo.appendChild(acoes);
+          if (abertoId === cm.id) corpo.appendChild(formResposta(cm, paiId || cm.id));
+    
+          it.append(avatar(cm.autor, cm.meu ? fotoMinha() : cm.autorFoto), corpo);
+          return it;
+        }
+    
+        function comentarios() {
+          tit.textContent = 'Comentários (' + d.comentarios.length + ')'; lista.textContent = '';
+          if (!d.comentarios.length) lista.appendChild(el('p', 'dc-sub', 'Ninguém comentou ainda. Tire uma dúvida ou comece a conversa!'));
+          d.comentarios.filter(x => !x.paiId).forEach(cm => {
+            lista.appendChild(comentarioItem(cm));
+            const resp = d.comentarios.filter(x => x.paiId === cm.id);
+            if (resp.length) {
+              const g = el('div', 'dc-respostas');
+              resp.forEach(r => g.appendChild(comentarioItem(r, cm.id)));
+              lista.appendChild(g);
+            }
+          });
+        }
+    
+        if (logado()) {
+          const fm = el('form', 'dc-com-form'), ta = el('textarea'), er = el('div', 'dc-erro'), env = el('button', 'dc-btn primario');
+          ta.rows = 3; ta.maxLength = LIM.coment; ta.placeholder = 'Escreva um comentário respeitoso…'; ta.setAttribute('aria-label', 'Escreva um comentário');
+          env.type = 'submit'; env.append(el('i', 'ph ph-paper-plane-tilt'), document.createTextNode('Comentar'));
+          fm.addEventListener('submit', e => {
+            e.preventDefault(); er.textContent = '';
+            if (!ta.value.trim()) { er.textContent = 'Escreva alguma coisa antes de comentar.'; return; }
+            espera(env, async () => {
+              try {
+                await api('/donations/' + d.id + '/comments', { method: 'POST', body: { texto: ta.value.trim() } });
+                const n = await api('/donations/' + d.id); d.comentarios = n.comentarios; ta.value = ''; comentarios();
+                toast('Seu comentário foi publicado.');
+              } catch (e2) { er.textContent = e2.message; }
+            });
+          });
+          fm.append(ta, contador(ta), el('small', 'dc-dica', 'Não são permitidos valores, vendas, cobranças, links ou dados pessoais (telefone, endereço).'), er, env);
+          sc.appendChild(fm);
+        } else {
+          const av2 = el('div', 'dc-msg'), lk = el('a', '', 'Entre na sua conta'); lk.href = 'login.html'; lk.style.cssText = 'color:var(--dc-blue);font-weight:700;text-decoration:underline'; lk.onclick = guardarRetorno;
+          av2.append(lk, document.createTextNode(' para comentar e demonstrar interesse.')); sc.appendChild(av2);
+        }
+        comentarios(); root.appendChild(sc);
     if (manter) m.scrollTop = y;
   }
 
