@@ -1759,3 +1759,47 @@ body.dark-mode .dc-hero .dc-btn.primario:hover {
 .dc-resp-bar{display:flex;gap:8px}
 .dc-resp-bar .dc-btn{padding:8px 16px}
 @media(max-width:600px){.dc-respostas{margin-left:14px}}
+
+/* ===== Comentários com a cara do NoteWave ===== */
+.dc-com{gap:18px}
+.dc-com h2{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:800;letter-spacing:-.4px}
+.dc-com h2>i{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:14px;font-size:22px;color:var(--dc-on);background:linear-gradient(135deg,var(--dc-blue),#38bdf8);box-shadow:0 6px 16px rgba(0,51,153,.22)}
+.dc-com-n{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 10px;border-radius:999px;background:var(--dc-soft);color:var(--dc-blue);font-size:14px;font-weight:800}
+
+/* cartão do comentário */
+.dc-coment{position:relative;overflow:hidden;gap:14px;padding:16px 18px 14px 20px;border-radius:20px;box-shadow:0 6px 20px rgba(0,43,122,.07);transition:transform .2s,box-shadow .2s}
+.dc-coment::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,#38bdf8,var(--dc-blue))}
+.dc-coment:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,43,122,.13)}
+.dc-coment .dc-avatar{width:42px;height:42px;font-size:16px;box-shadow:0 0 0 2px var(--dc-card),0 0 0 4px #38bdf8}
+.dc-coment-topo b{color:var(--dc-blue);font-size:15px}
+.dc-coment p{font-size:15.5px;margin-top:6px}
+.dc-selo{background:linear-gradient(135deg,var(--dc-blue),#38bdf8);color:var(--dc-on);font-size:11px;font-weight:800;letter-spacing:.3px;padding:2px 9px;border-radius:999px}
+
+/* botão Responder em pílula */
+.dc-coment-acoes{margin-top:10px}
+.dc-resp-btn{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--dc-soft);color:var(--dc-blue);font:700 13px Inter,sans-serif;padding:6px 14px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s,transform .15s}
+.dc-resp-btn:hover{background:var(--dc-blue);color:var(--dc-on);transform:translateY(-1px)}
+
+/* respostas */
+.dc-respostas{margin-left:34px;padding-left:18px;gap:12px;border-left:3px solid transparent;border-image:linear-gradient(180deg,#38bdf8,var(--dc-blue),transparent) 1}
+.dc-resposta{box-shadow:none;background:var(--dc-bg);border-radius:16px}
+.dc-resposta::before{width:4px}
+.dc-resposta .dc-avatar{width:34px;height:34px;font-size:14px}
+
+/* formulário de resposta (dentro do cartão) */
+.dc-form-resp{margin-top:12px;padding:12px;border-radius:16px;background:var(--dc-soft);border:1px dashed var(--dc-blue)}
+.dc-form-resp textarea{background:var(--dc-card)}
+
+/* campo principal de comentar */
+.dc-com>.dc-com-form{background:var(--dc-card);border:1px solid var(--dc-border);border-radius:22px;padding:18px;box-shadow:0 6px 20px rgba(0,43,122,.07)}
+.dc-com>.dc-com-form textarea{min-height:96px;border-radius:14px}
+.dc-com>.dc-com-form .dc-btn{align-self:flex-end}
+.dc-com .dc-btn.primario{border:0;background:linear-gradient(135deg,var(--dc-blue),#38bdf8);color:var(--dc-on);box-shadow:0 8px 18px rgba(0,51,153,.22)}
+.dc-com .dc-btn.primario:hover:not(:disabled){box-shadow:0 12px 24px rgba(0,51,153,.3)}
+
+/* estado vazio */
+.dc-com-vazio{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:26px 18px;border:2px dashed var(--dc-border);border-radius:22px;color:var(--dc-muted);background:var(--dc-card)}
+.dc-com-vazio img{width:84px}
+
+@media(max-width:600px){.dc-respostas{margin-left:10px;padding-left:12px}.dc-coment{padding:14px 14px 12px 16px}}
+@media(prefers-reduced-motion:reduce){.dc-coment,.dc-resp-btn{transition:none}}

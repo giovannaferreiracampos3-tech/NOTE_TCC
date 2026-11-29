@@ -649,6 +649,7 @@ function formResposta(cm, paiId) {
 function comentarioItem(cm, paiId) {
   const it = el('div', 'jr-coment' + (paiId ? ' jr-resposta' : '')), corpo = el('div', 'jr-coment-corpo'), topo = el('div', 'jr-coment-topo');
   topo.append(el('b', '', '@' + cm.autor), el('span', '', dataBR(cm.data)));
+  if (a.origem !== 'equipe' && cm.autor === a.autor) topo.insertBefore(el('span', 'jr-selo', 'Autor'), topo.children[1]);
   if (cm.meu || a.meu || ehEquipe) { // autor, dono do artigo ou equipe
     const x = el('button', 'jr-mini'); x.type = 'button'; x.title = 'Apagar comentário'; x.setAttribute('aria-label', 'Apagar comentário'); x.appendChild(el('i', 'ph ph-trash'));
     x.onclick = async () => {
@@ -673,7 +674,8 @@ function comentarioItem(cm, paiId) {
   }
   corpo.append(topo, el('p', '', cm.texto));
 
-  const acoes = el('div', 'jr-coment-acoes'), rp = el('button', 'jr-link', 'Responder'); rp.type = 'button';
+  const acoes = el('div', 'jr-coment-acoes'), rp = el('button', 'jr-resp-btn'); rp.type = 'button';
+  rp.append(el('i', 'ph ph-arrow-bend-down-right'), document.createTextNode('Responder'));
   rp.onclick = () => { if (!exigeLogin()) return; abertoId = abertoId === cm.id ? null : cm.id; comentariosDesenhar(); };
   acoes.appendChild(rp); corpo.appendChild(acoes);
   if (abertoId === cm.id) corpo.appendChild(formResposta(cm, paiId || cm.id));
@@ -683,8 +685,12 @@ function comentarioItem(cm, paiId) {
 }
 
 function comentariosDesenhar() {
-  tit.textContent = 'Comentários (' + a.comentarios.length + ')'; lista.textContent = '';
-  if (!a.comentarios.length) lista.appendChild(el('p', 'jr-sub', 'Ninguém comentou ainda. Comece a conversa!'));
+  tit.textContent = ''; lista.textContent = '';
+tit.append(el('i', 'ph ph-chats-circle'), document.createTextNode('Comentários'), el('span', 'jr-com-n', String(a.comentarios.length)));
+if (!a.comentarios.length) {
+  const v = el('div', 'jr-com-vazio'), im = el('img'); im.src = '../img/nota.png'; im.alt = '';
+  v.append(im, el('p', '', 'Ninguém comentou ainda. Comece a conversa!')); lista.appendChild(v);
+}
   a.comentarios.filter(c => !c.respostaId).forEach(cm => {
     lista.appendChild(comentarioItem(cm));
     const resp = a.comentarios.filter(r => r.respostaId === cm.id);

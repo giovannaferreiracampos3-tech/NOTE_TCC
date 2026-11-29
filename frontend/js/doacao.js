@@ -605,6 +605,7 @@
         function comentarioItem(cm, paiId) {
           const it = el('div', 'dc-coment' + (paiId ? ' resp dc-resposta' : '')), corpo = el('div', 'dc-coment-corpo'), topo = el('div', 'dc-coment-topo');
           topo.append(el('b', '', '@' + cm.autor), el('span', '', dataBR(cm.data)));
+          if (cm.autor === d.autor) topo.insertBefore(el('span', 'dc-selo', 'Responsável'), topo.children[1]);
           const dir = el('div', 'dc-coment-dir');
           if (cm.meu || d.meu || d.equipe) { // autor, dono da doação ou equipe
             const x = el('button', 'dc-mini'); x.type = 'button'; x.title = 'Apagar comentário'; x.setAttribute('aria-label', 'Apagar comentário');
@@ -632,7 +633,8 @@
           if (dir.children.length) topo.appendChild(dir);
           corpo.append(topo, el('p', '', cm.texto));
     
-          const acoes = el('div', 'dc-coment-acoes'), rp = el('button', 'dc-link', 'Responder'); rp.type = 'button';
+          const acoes = el('div', 'dc-coment-acoes'), rp = el('button', 'dc-resp-btn'); rp.type = 'button';
+          rp.append(el('i', 'ph ph-arrow-bend-down-right'), document.createTextNode('Responder'));
           rp.onclick = () => { if (!exigeLogin()) return; abertoId = abertoId === cm.id ? null : cm.id; comentarios(); };
           acoes.appendChild(rp); corpo.appendChild(acoes);
           if (abertoId === cm.id) corpo.appendChild(formResposta(cm, paiId || cm.id));
@@ -642,8 +644,12 @@
         }
     
         function comentarios() {
-          tit.textContent = 'Comentários (' + d.comentarios.length + ')'; lista.textContent = '';
-          if (!d.comentarios.length) lista.appendChild(el('p', 'dc-sub', 'Ninguém comentou ainda. Tire uma dúvida ou comece a conversa!'));
+          tit.textContent = ''; lista.textContent = '';
+tit.append(el('i', 'ph ph-chats-circle'), document.createTextNode('Comentários'), el('span', 'dc-com-n', String(d.comentarios.length)));
+if (!d.comentarios.length) {
+  const v = el('div', 'dc-com-vazio'), im = el('img'); im.src = MASCOTE; im.alt = '';
+  v.append(im, el('p', '', 'Ninguém comentou ainda. Tire uma dúvida ou comece a conversa!')); lista.appendChild(v);
+}
           d.comentarios.filter(x => !x.paiId).forEach(cm => {
             lista.appendChild(comentarioItem(cm));
             const resp = d.comentarios.filter(x => x.paiId === cm.id);

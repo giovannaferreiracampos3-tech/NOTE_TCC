@@ -107,3 +107,46 @@ body.dark-mode .jr-modal-caixa .jr-erro{color:#fca5a5}
 .jr-resp-bar{display:flex;gap:8px}
 .jr-resp-bar .jr-btn{padding:8px 16px}
 @media(max-width:600px){.jr-respostas{margin-left:14px}}
+
+/* ===== Comentários com a cara do NoteWave ===== */
+.jr .jr-com{gap:18px}
+.jr .jr-com h2>i{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:14px;font-size:22px;color:var(--jr-on);background:linear-gradient(135deg,var(--jr-blue),#38bdf8);box-shadow:0 6px 16px rgba(0,51,153,.22)}
+.jr-com-n{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 10px;border-radius:999px;background:var(--jr-soft);color:var(--jr-blue);font-size:14px;font-weight:800}
+
+/* cartão do comentário */
+.jr-coment{position:relative;overflow:hidden;gap:14px;padding:16px 18px 14px 20px;border-radius:20px;box-shadow:0 6px 20px rgba(0,43,122,.07);transition:transform .2s,box-shadow .2s}
+.jr-coment::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,#38bdf8,var(--jr-blue))}
+.jr-coment:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,43,122,.13)}
+.jr-coment .jr-avatar{width:42px;height:42px;font-size:16px;box-shadow:0 0 0 2px var(--jr-card),0 0 0 4px #38bdf8}
+.jr-coment-topo b{color:var(--jr-blue);font-size:15px}
+.jr-coment p{font-size:15.5px;margin-top:6px}
+.jr-selo{background:linear-gradient(135deg,var(--jr-blue),#38bdf8);color:var(--jr-on);font-size:11px;font-weight:800;letter-spacing:.3px;padding:2px 9px;border-radius:999px}
+
+/* botão Responder em pílula */
+.jr-coment-acoes{margin-top:10px}
+.jr-resp-btn{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--jr-soft);color:var(--jr-blue);font:700 13px Inter,sans-serif;padding:6px 14px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s,transform .15s}
+.jr-resp-btn:hover{background:var(--jr-blue);color:var(--jr-on);transform:translateY(-1px)}
+
+/* respostas */
+.jr-respostas{margin-left:34px;padding-left:18px;gap:12px;border-left:3px solid transparent;border-image:linear-gradient(180deg,#38bdf8,var(--jr-blue),transparent) 1}
+.jr-resposta{box-shadow:none;background:var(--jr-bg);border-radius:16px}
+.jr-resposta::before{width:4px}
+.jr-resposta .jr-avatar{width:34px;height:34px;font-size:14px}
+
+/* formulário de resposta (dentro do cartão) */
+.jr-form-resp{margin-top:12px;padding:12px;border-radius:16px;background:var(--jr-soft);border:1px dashed var(--jr-blue)}
+.jr-form-resp textarea{background:var(--jr-card)}
+
+/* campo principal de comentar */
+.jr-com>.jr-comentar{align-items:stretch;gap:12px;background:var(--jr-card);border:1px solid var(--jr-border);border-radius:22px;padding:18px;box-shadow:0 6px 20px rgba(0,43,122,.07)}
+.jr-com>.jr-comentar textarea{min-height:96px;border-radius:14px}
+.jr-com>.jr-comentar .jr-btn{align-self:flex-end}
+.jr-com .jr-btn.primario{border:0;background:linear-gradient(135deg,var(--jr-blue),#38bdf8);color:var(--jr-on);box-shadow:0 8px 18px rgba(0,51,153,.22)}
+.jr-com .jr-btn.primario:hover{box-shadow:0 12px 24px rgba(0,51,153,.3)}
+
+/* estado vazio */
+.jr-com-vazio{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:26px 18px;border:2px dashed var(--jr-border);border-radius:22px;color:var(--jr-muted);background:var(--jr-card)}
+.jr-com-vazio img{width:84px}
+
+@media(max-width:600px){.jr-respostas{margin-left:10px;padding-left:12px}.jr-coment{padding:14px 14px 12px 16px}}
+@media(prefers-reduced-motion:reduce){.jr-coment,.jr-resp-btn{transition:none}}
