@@ -179,8 +179,23 @@
       aparecer o fundo original do site (azul-claro com as ondas).
       Se alguma página quebrar, é só apagar este bloco.
       ========================================================== */
-   .app-container > .main-content,
-   .app-container > .caderno-main{
+   html .app-container,
+   html .app-container > .main-content,
+   html .app-container > .caderno-main,
+   html body main.main-content{
      background:transparent !important;
+     background-image:none !important;
+     border:0 !important;
+     border-radius:0 !important;
+     box-shadow:none !important;
+     backdrop-filter:none !important;
+   }
+   html .app-container{ margin:0 !important; }
+   .app-container::before,
+   .app-container::after,
+   .app-container > .main-content::before,
+   .app-container > .main-content::after{
+     background:none !important;
+     border:0 !important;
      box-shadow:none !important;
    }
