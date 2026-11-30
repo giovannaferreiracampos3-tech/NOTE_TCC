@@ -1,7 +1,7 @@
 /* NoteWave - caderno de anotações de música */
 (function(){
     "use strict";
-    var KEY="notewave-caderno-v1", TOTAL=100;
+    var KEY="notewave-caderno-v1", TOTAL=10000;
     var NAVY="#0d2f7d";
     var ACTS=[
      {k:"aula",n:"Aula",c:"#fde5bd"},
@@ -220,7 +220,7 @@
     function renderCover(){
       var opts=[{k:"mare",t:"Maré Azul",d:"Azul profundo, com a lua e as ondas da noite"},{k:"recife",t:"Recife de Notas",d:"Dia de sol, veleiro e o Wave boiando no mar"}];
       root.innerHTML='<section class="cover-screen">'+
-       '<div class="cs-in gut"><div class="cs-head">'+mascot("",true)+'<div><h1>Escolha a capa do seu caderno</h1><p>São 100 páginas para anotar o que você aprende, o que ainda é difícil e as ideias que aparecem pelo caminho.</p></div></div>'+
+       '<div class="cs-in gut"><div class="cs-head">'+mascot("",true)+'<div><h1>Escolha a capa do seu caderno</h1><p>São '+TOTAL+' páginas para anotar o que você aprende, o que ainda é difícil e as ideias que aparecem pelo caminho.</p></div></div>'+
        '<div class="cv-grid" role="radiogroup" aria-label="Capa do caderno">'+opts.map(function(o){
          return '<label class="cv-opt'+(ui.pick===o.k?" on":"")+'"><input type="radio" name="cover" value="'+o.k+'"'+(ui.pick===o.k?" checked":"")+'><span class="ok"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="cover">'+coverSvg(o.k,"c"+o.k)+'</div><strong>'+o.t+'</strong><small>'+o.d+'</small></label>';
        }).join("")+'</div>'+
@@ -406,7 +406,7 @@
     }
     function newNote(){
       var n=1;while(n<=TOTAL&&has(S.pages[n]))n++;
-      if(n>TOTAL){toast("As 100 páginas estão preenchidas.");return}
+      if(n>TOTAL){toast("As "+TOTAL+" páginas estão preenchidas.");return}
       ui.tab="todas";ui.q="";ui.cat=null;var s=$("#search");if(s)s.value="";
       goPage(n);renderTabs();renderStage();renderSide();
       var t=$('.page[data-page="'+n+'"] .pg-title');if(t)t.focus();
