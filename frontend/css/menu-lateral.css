@@ -1,5 +1,6 @@
 /* ==========================================================
-   MENU LATERAL NOTEWAVE
+   MENU LATERAL NOTEWAVE  (css/menu-lateral.css)
+   Usado por TODAS as páginas. Carregue logo antes do tema.css.
    ========================================================== */
 
    :root{
@@ -19,7 +20,7 @@
   .app-container{display:flex;min-height:100vh}
   .sidebar,.sidebar *{font-family:'Inter',system-ui,sans-serif;box-sizing:border-box}
   
-  /* ---------- O cartão: altura fixa da tela, 3 zonas ---------- */
+  /* ---------- O cartão: altura da tela, 3 zonas ---------- */
   .sidebar{
     width:280px; min-width:280px;
     height:100vh; height:100dvh;
@@ -32,23 +33,33 @@
     transition:background-color .3s,border-color .3s;
   }
   
+  /* ---------- Logo ---------- */
   .sidebar-header{
-    flex:none; display:flex; align-items:center; gap:12px;
-    margin-bottom:clamp(10px,2.5vh,28px);
+    flex:none; display:flex; align-items:center;
+    margin-bottom:clamp(8px,2vh,24px);
+  }
+  .sidebar .logo-link{
+    display:flex; align-items:center; gap:10px;
+    text-decoration:none; min-width:0;
   }
   .sidebar-header img{
+    flex:none; object-fit:contain;
     width:clamp(40px,7vh,64px)!important; height:clamp(40px,7vh,64px)!important;
+  }
+  .sidebar .logo-text{
+    font-family:Georgia,'Times New Roman',serif;
+    font-size:20px; font-weight:700; letter-spacing:1px;
+    text-transform:uppercase; color:#002b7a;
   }
   .dark-mode .sidebar-header .logo-text{color:var(--text-main)!important}
   
-  /* ---------- Lista: encolhe e rola só se for MUITO baixa ---------- */
+  /* ---------- Lista: encolhe e só rola em telas muito baixas ---------- */
   .sidebar-nav{
     flex:1 1 auto; min-height:0;
     display:flex; flex-direction:column;
-    gap:clamp(4px,1vh,10px);
+    gap:clamp(3px,.8vh,8px);
     overflow-y:auto; overscroll-behavior:contain;
-    padding:2px 4px 6px;
-    margin:0 -4px;
+    padding:2px 4px 6px; margin:0 -4px;
     scrollbar-width:thin; scrollbar-color:var(--nav-border) transparent;
     background:
       linear-gradient(var(--card-bg) 30%,transparent) top,
@@ -63,7 +74,7 @@
   /* ---------- Rodapé: Configurações + Sair sempre visíveis ---------- */
   .sidebar-footer{
     flex:none; display:flex; flex-direction:column;
-    gap:clamp(4px,1vh,10px);
+    gap:clamp(3px,.8vh,8px);
     margin-top:clamp(6px,1.5vh,14px);
     padding-top:clamp(8px,1.5vh,14px);
     border-top:1px solid var(--border-light);
@@ -73,7 +84,7 @@
   .nav-item{
     flex:none;
     display:flex; align-items:center; gap:14px;
-    padding:clamp(5px,1.1vh,10px) 14px;
+    padding:clamp(3px,.8vh,8px) 12px;
     border-radius:16px;
     text-decoration:none; font-weight:700; font-size:clamp(14px,1.9vh,16px);
     color:var(--text-muted);
@@ -82,12 +93,13 @@
   }
   .nav-item i{
     flex:none; display:grid; place-items:center;
-    width:clamp(30px,4.6vh,40px); height:clamp(30px,4.6vh,40px);
+    width:clamp(26px,4vh,38px); height:clamp(26px,4vh,38px);
     border-radius:12px; background:var(--nav-icon-bg);
-    font-size:clamp(17px,2.6vh,22px); color:var(--primary-blue);
+    font-size:clamp(16px,2.4vh,21px); color:var(--primary-blue);
   }
   .nav-item:hover{
     transform:translateX(3px); color:var(--primary-blue);
+    background:var(--nav-bg);
     box-shadow:0 4px 12px rgba(0,120,200,.14);
   }
   .nav-item:active{transform:translateX(3px) scale(.98)}
@@ -105,3 +117,43 @@
   .dark-mode .nav-item.active span{color:#0b132b!important}
   
   .logout{color:var(--danger);background:var(--danger-bg);border-color:var(--danger-border)}
+  .logout i{color:var(--danger)}
+  .logout:hover{color:#c53030;background:rgba(229,62,62,.16);box-shadow:0 4px 12px rgba(229,62,62,.18)}
+  
+  /* ---------- Telas muito baixas: esconde o nome ao lado do logo ---------- */
+  @media (max-height:620px){
+    .sidebar .logo-text{display:none}
+  }
+  
+  /* ---------- Celular / tablet: barra fixa embaixo ---------- */
+  @media (max-width:900px){
+    .app-container{flex-direction:column;padding-bottom:76px}
+    .sidebar{
+      position:fixed; left:0; right:0; bottom:0; top:auto;
+      width:100%; min-width:0; height:auto;
+      flex-direction:row; align-items:center; gap:6px;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      border-right:0; border-top:1px solid var(--border-light);
+      border-radius:20px 20px 0 0;
+      box-shadow:0 -6px 24px rgba(0,80,140,.12);
+      z-index:50;
+    }
+    .sidebar-header{display:none}
+    .sidebar-nav,.sidebar-footer{
+      flex-direction:row; overflow-x:auto; overflow-y:hidden;
+      background:none; margin:0; padding:2px;
+    }
+    .sidebar-nav{flex:1}
+    .sidebar-footer{margin:0;padding:2px;border:0}
+    .nav-item{
+      flex-direction:column; gap:2px; padding:6px 10px; min-width:64px;
+      font-size:11px; text-align:center; white-space:nowrap;
+    }
+    .nav-item:hover{transform:none}
+    .nav-item.active{box-shadow:0 3px 0 var(--accent-edge)}
+  }
+  
+  @media (prefers-reduced-motion:reduce){
+    .nav-item{transition:none}
+    .nav-item:hover,.nav-item:active{transform:none}
+  }
