@@ -10,7 +10,7 @@
    lista rola por dentro e o "Mais" continua visível. Tudo começa em
    #nwMenu, para o CSS das páginas não desmontar o menu.
    ========================================================== */
-   @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Inter:wght@500;600;700&display=swap');
+   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap');
 
    :root{ --nw-w:264px; --nw-bar:calc(72px + env(safe-area-inset-bottom,0px)); }
    
@@ -21,7 +21,7 @@
    #nwMenu{
      --text:#3d5a80; --hover:rgba(255,255,255,.65);
      --act-bg:#fff; --act-line:#b9d6f5; --act-text:#0b3a6b;
-     --line:#cfe6fa; --logo:#0a5fc4; --sair:#d64545;
+     --line:#cfe6fa; --logo:#0a3566; --sair:#d64545;
      --pop-bg:#fff; --bar:#fff;
    
      position:fixed; top:0; bottom:0; left:0; right:auto; z-index:1000;
@@ -33,7 +33,7 @@
    .dark-mode #nwMenu{
      --text:#b6c2d6; --hover:rgba(125,211,252,.10);
      --act-bg:#1c2a4a; --act-line:#38bdf8; --act-text:#7dd3fc;
-     --line:#2e3a59; --logo:#7dd3fc; --sair:#ff8a80;
+     --line:#2e3a59; --logo:#ffffff; --sair:#ff8a80;
      --pop-bg:#1c2541; --bar:#1c2541;
    }
    #nwMenu,#nwMenu *{ box-sizing:border-box; }
@@ -44,7 +44,9 @@
      margin:0 0 18px; padding:0 8px; text-decoration:none;
    }
    #nwMenu .nw-logo img{ width:44px; height:44px; margin:0; object-fit:contain; }
-   #nwMenu .nw-logo span{ font:800 28px/1.2 'Baloo 2','Inter',sans-serif; color:var(--logo); }
+   #nwMenu .nw-logo span{
+     font:700 30px/1.1 'Times New Roman',Times,Georgia,serif; letter-spacing:.2px; color:var(--logo);
+   }
    
    /* estrutura: a lista rola por dentro da coluna; o "Mais" fica sempre visível */
    #nwMenu .nw-nav{
@@ -122,7 +124,7 @@
      #nwMenu{ padding-top:10px; }
      #nwMenu .nw-logo{ margin-bottom:6px; }
      #nwMenu .nw-logo img{ width:34px; height:34px; }
-     #nwMenu .nw-logo span{ font-size:24px; }
+     #nwMenu .nw-logo span{ font-size:26px; }
      #nwMenu .nw-list,#nwMenu .nw-nav{ gap:0; }
      #nwMenu .nw-item{ height:40px; }
    }
