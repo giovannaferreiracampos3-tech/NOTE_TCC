@@ -1,66 +1,61 @@
 /* ==========================================================
-   MENU NOTEWAVE  (css/menu-lateral.css)  —  versão "Mapa do Tesouro"
-   - Computador (> 1100px) : mapa completo
-   - Médio (701–1100px)    : mapa estreito, só ícones
-   - Celular (≤ 700px)     : faixa de pergaminho embaixo (4 itens + "Mais")
-   O menu é um painel flutuante (sem coluna branca): o fundo do site
-   aparece ao redor. Os botões ficam SEMPRE dentro do mapa: se faltar
-   altura, só a lista rola por dentro e o "Mais" continua visível.
-   Tudo começa em #nwMenu, para o CSS das páginas não desmontar o menu.
+   MENU NOTEWAVE  (css/menu-lateral.css)  —  versão "Carta náutica"
+   Visual sóbrio, igual ao resto do site: painel azul-claro com
+   borda fina, texto azul-marinho e uma grade discreta de carta
+   marítima ao fundo.
+   - Computador (> 1100px) : menu completo
+   - Médio (701–1100px)    : só ícones
+   - Celular (≤ 700px)     : barra embaixo (4 itens + "Mais")
+   O menu é um painel flutuante e os botões ficam SEMPRE dentro dele:
+   se faltar altura, só a lista rola por dentro e o "Mais" continua
+   visível. Tudo começa em #nwMenu, para o CSS das páginas não
+   desmontar o menu.
    ========================================================== */
-   @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@800&display=swap');
+   @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Inter:wght@500;600;700&display=swap');
 
    :root{ --nw-w:264px; --nw-bar:calc(72px + env(safe-area-inset-bottom,0px)); }
    
    /* o conteúdo da página abre espaço para o menu */
    body{ padding-left:var(--nw-w) !important; }
    
-   /* ---------- o mapa ---------- */
+   /* ---------- o painel ---------- */
    #nwMenu{
-     --papel1:#f8e8bd; --papel2:#efd496; --papel3:#e3bd77;
-     --borda:#b98a45; --sombra-int:rgba(139,90,30,.45);
-     --text:#6b4a22; --hover:rgba(139,90,30,.14);
-     --act-bg:rgba(192,72,43,.12); --act-line:#c0482b; --act-text:#8a2f14;
-     --trilha:rgba(180,71,43,.6); --trilha-x:25px;
-     --logo:#1a4d8f; --sair:#c0392b;
+     --fundo1:#f7fbff; --fundo2:#e9f5fe; --grade:rgba(28,143,224,.055);
+     --line:#cfe6fa; --text:#33506e; --hover:rgba(28,143,224,.08);
+     --act-bg:#e0f0fd; --act-line:#9fd2f5; --act-text:#0b3a6b;
+     --trilha:rgba(28,143,224,.30); --trilha-x:25px;
+     --logo:#0a5fc4; --sair:#d64545;
    
      position:fixed; top:10px; bottom:10px; left:10px; right:auto; z-index:1000;
-     width:calc(var(--nw-w) - 20px); height:auto; margin:0; padding:16px 12px 12px;
+     width:calc(var(--nw-w) - 20px); height:auto; margin:0; padding:18px 12px 12px;
      display:flex; flex-direction:column; overflow:hidden;
      background:
-       radial-gradient(circle at 18% 10%, rgba(176,120,50,.20) 0 5%, transparent 6%),
-       radial-gradient(circle at 85% 36%, rgba(176,120,50,.15) 0 7%, transparent 8%),
-       radial-gradient(circle at 28% 82%, rgba(176,120,50,.17) 0 6%, transparent 7%),
-       linear-gradient(160deg, var(--papel1) 0%, var(--papel2) 55%, var(--papel3) 100%);
-     border:3px solid var(--borda);
-     border-radius:22px 30px 24px 32px / 28px 22px 32px 24px;
-     box-shadow:inset 0 0 28px var(--sombra-int), 0 8px 22px rgba(60,40,10,.28);
-     font-family:'Nunito',system-ui,sans-serif;
-   }
-   /* costura tracejada na borda do mapa */
-   #nwMenu::before{
-     content:''; position:absolute; inset:7px; pointer-events:none;
-     border:2px dashed rgba(150,100,40,.38); border-radius:inherit;
+       linear-gradient(var(--grade) 1px,transparent 1px) 0 0 / 30px 30px,
+       linear-gradient(90deg,var(--grade) 1px,transparent 1px) 0 0 / 30px 30px,
+       linear-gradient(180deg,var(--fundo1) 0%,var(--fundo2) 100%);
+     border:1.5px solid var(--line); border-radius:24px;
+     box-shadow:0 6px 24px rgba(20,80,140,.10);
+     font-family:'Inter',system-ui,sans-serif;
    }
    .dark-mode #nwMenu{
-     --papel1:#4d3b25; --papel2:#41311e; --papel3:#33261a;
-     --borda:#8a6a35; --sombra-int:rgba(0,0,0,.5);
-     --text:#ead7ab; --hover:rgba(255,220,150,.12);
-     --act-bg:rgba(255,138,101,.16); --act-line:#ff8a65; --act-text:#ffb199;
-     --trilha:rgba(255,200,120,.5);
+     --fundo1:#1c2541; --fundo2:#17203a; --grade:rgba(125,211,252,.05);
+     --line:#2e3a59; --text:#b6c2d6; --hover:rgba(125,211,252,.10);
+     --act-bg:#14395c; --act-line:#38bdf8; --act-text:#7dd3fc;
+     --trilha:rgba(125,211,252,.28);
      --logo:#7dd3fc; --sair:#ff8a80;
+     box-shadow:0 6px 24px rgba(0,0,0,.35);
    }
    #nwMenu,#nwMenu *{ box-sizing:border-box; }
    
    /* logo */
    #nwMenu .nw-logo{
      flex:none; display:flex; align-items:center; gap:10px;
-     margin:0 0 14px; padding:0 6px; text-decoration:none;
+     margin:0 0 16px; padding:0 6px; text-decoration:none;
    }
    #nwMenu .nw-logo img{ width:44px; height:44px; margin:0; object-fit:contain; }
-   #nwMenu .nw-logo span{ font:800 28px/1.2 'Baloo 2','Nunito',sans-serif; color:var(--logo); }
+   #nwMenu .nw-logo span{ font:800 28px/1.2 'Baloo 2','Inter',sans-serif; color:var(--logo); }
    
-   /* estrutura: a lista rola por dentro do mapa; o "Mais" fica sempre visível */
+   /* estrutura: a lista rola por dentro do painel; o "Mais" fica sempre visível */
    #nwMenu .nw-nav{
      flex:1; min-height:0; display:flex; flex-direction:column; gap:4px;
      margin:0; padding:0; background:none; border:0;
@@ -68,9 +63,9 @@
    #nwMenu .nw-list{
      flex:0 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px;
      overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;
-     scrollbar-width:thin; scrollbar-color:var(--borda) transparent;
-     /* trilha pontilhada do tesouro passando atrás dos ícones */
-     background:radial-gradient(circle,var(--trilha) 1.6px,transparent 2.2px) var(--trilha-x) 0 / 6px 12px repeat-y;
+     scrollbar-width:thin; scrollbar-color:var(--line) transparent;
+     /* rota pontilhada discreta passando atrás dos ícones */
+     background:radial-gradient(circle,var(--trilha) 1.4px,transparent 2px) var(--trilha-x) 0 / 6px 12px repeat-y;
      background-attachment:local;
    }
    
@@ -78,51 +73,51 @@
    #nwMenu .nw-item{
      position:relative;
      flex:none; display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:14px;
-     width:100%; height:clamp(44px,6.8vh,54px); min-height:0; margin:0; padding:0 10px;
-     background:transparent; border:2px solid transparent; border-radius:14px;
+     width:100%; height:clamp(44px,6.6vh,52px); min-height:0; margin:0; padding:0 12px;
+     background:transparent; border:1.5px solid transparent; border-radius:14px;
      box-shadow:none; transform:none; cursor:pointer;
-     font:800 13px/1.2 'Nunito',system-ui,sans-serif; letter-spacing:.8px;
-     text-transform:uppercase; text-decoration:none; text-align:left; color:var(--text);
-     transition:background-color .15s;
+     font:600 15px/1.2 'Inter',system-ui,sans-serif; letter-spacing:0;
+     text-transform:none; text-decoration:none; text-align:left; color:var(--text);
+     transition:background-color .15s,color .15s;
    }
    #nwMenu .nw-item:hover,
-   #nwMenu .nw-item[aria-expanded="true"]{ background:var(--hover); }
-   #nwMenu .nw-item.active{ background:var(--act-bg); border:2px dashed var(--act-line); color:var(--act-text); }
-   /* "X marca o local" no item da página atual */
+   #nwMenu .nw-item[aria-expanded="true"]{ background:var(--hover); color:var(--act-text); }
+   #nwMenu .nw-item.active{ background:var(--act-bg); border-color:var(--act-line); color:var(--act-text); font-weight:700; }
+   /* pontinho "você está aqui" no item da página atual */
    #nwMenu .nw-list .nw-item.active::after{
-     content:'\2715'; position:absolute; right:10px; top:50%; transform:translateY(-50%);
-     font:800 14px/1 'Nunito',system-ui,sans-serif; color:var(--act-line);
+     content:''; position:absolute; right:14px; top:50%; width:8px; height:8px; margin-top:-4px;
+     border-radius:50%; background:var(--act-text); box-shadow:0 0 0 3px var(--act-line);
    }
    #nwMenu .nw-item span{ white-space:nowrap; }
    #nwMenu .nw-short{ display:none; }
    #nwMenu .nw-ic{
-     flex:none; width:clamp(28px,4.4vh,34px); height:clamp(28px,4.4vh,34px);
+     flex:none; width:clamp(26px,4.2vh,30px); height:clamp(26px,4.2vh,30px);
      transition:transform .2s;
    }
-   #nwMenu .nw-item:hover .nw-ic{ transform:scale(1.12) rotate(-5deg); }
+   #nwMenu .nw-item:hover .nw-ic{ transform:scale(1.08); }
    #nwMenu a:focus-visible,#nwMenu button:focus-visible{ outline:3px solid #1c8fe0; outline-offset:-3px; }
    
-   /* janelinha do "Mais" (outro pedaço de pergaminho) */
+   /* janelinha do "Mais" */
    #nwMenu .nw-popup{
      position:fixed; left:calc(var(--nw-w) - 2px); bottom:12px; z-index:1001;
      width:260px; max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px);
      overflow-y:auto; padding:8px 0;
-     background:linear-gradient(160deg, var(--papel1), var(--papel2));
-     border:3px solid var(--borda); border-radius:18px 24px 18px 24px / 22px 18px 24px 18px;
-     box-shadow:inset 0 0 18px var(--sombra-int), 0 8px 24px rgba(60,40,10,.3);
+     background:linear-gradient(180deg,var(--fundo1),var(--fundo2));
+     border:1.5px solid var(--line); border-radius:18px;
+     box-shadow:0 8px 24px rgba(20,80,140,.16);
    }
    #nwMenu .nw-popup[hidden]{ display:none; }
    #nwMenu .nw-link{
      display:flex; align-items:center; gap:14px; min-height:46px; margin:0; padding:6px 22px;
-     font:800 14px/1.2 'Nunito',system-ui,sans-serif; letter-spacing:.8px;
-     text-transform:uppercase; text-decoration:none; color:var(--text);
+     font:600 15px/1.2 'Inter',system-ui,sans-serif; letter-spacing:0;
+     text-transform:none; text-decoration:none; color:var(--text);
    }
-   #nwMenu .nw-link:hover{ background:var(--hover); }
+   #nwMenu .nw-link:hover{ background:var(--hover); color:var(--act-text); }
    #nwMenu .nw-link.active{ background:var(--act-bg); color:var(--act-text); }
    #nwMenu .nw-logout{ color:var(--sair); }
    #nwMenu .nw-only-mobile{ display:none; }
    
-   /* telas baixas (notebook com zoom): mapa mais enxuto */
+   /* telas baixas (notebook com zoom): menu mais enxuto */
    @media (max-height:640px) and (min-width:701px){
      #nwMenu{ padding-top:8px; }
      #nwMenu .nw-logo{ margin-bottom:6px; }
@@ -132,7 +127,7 @@
      #nwMenu .nw-item{ height:40px; }
    }
    
-   /* médio: mapa estreito, só ícones */
+   /* médio: só ícones */
    @media (min-width:701px) and (max-width:1100px){
      :root{ --nw-w:88px; }
      #nwMenu{ --trilha-x:calc(50% - 3px); padding-left:6px; padding-right:6px; }
@@ -143,22 +138,21 @@
      #nwMenu .nw-list .nw-item.active::after{ display:none; }
    }
    
-   /* celular: faixa de pergaminho embaixo */
+   /* celular: barra embaixo */
    @media (max-width:700px){
      body{ padding-left:0 !important; padding-bottom:var(--nw-bar) !important; }
      #nwMenu{
        top:auto; left:0; right:0; bottom:0; width:auto; height:var(--nw-bar);
        padding:5px 6px env(safe-area-inset-bottom,0px);
-       border-width:3px 0 0; border-radius:22px 22px 0 0 / 24px 24px 0 0;
+       border-width:1.5px 0 0; border-radius:20px 20px 0 0;
      }
-     #nwMenu::before{ display:none; }
      #nwMenu .nw-logo,#nwMenu .nw-extra{ display:none; }
      #nwMenu .nw-nav{ flex-direction:row; align-items:center; gap:2px; }
      #nwMenu .nw-list{ flex:4; flex-direction:row; gap:2px; overflow:visible; background:none; }
      #nwMenu .nw-item{
        flex:1 1 0; min-width:0; height:58px; padding:0 2px;
        flex-direction:column; justify-content:center; gap:3px;
-       font-size:10px; letter-spacing:0; text-align:center;
+       font-size:10px; font-weight:600; text-align:center;
      }
      #nwMenu .nw-list .nw-item.active::after{ display:none; }
      #nwMenu .nw-ic{ width:28px; height:28px; }
@@ -177,4 +171,16 @@
    @media (prefers-reduced-motion:reduce){
      #nwMenu .nw-item,#nwMenu .nw-ic{ transition:none; }
      #nwMenu .nw-item:hover .nw-ic{ transform:none; }
+   }
+   
+   /* ==========================================================
+      FUNDO DO SITE
+      Tira o fundo branco que cobria a área atrás dos cartões e deixa
+      aparecer o fundo original do site (azul-claro com as ondas).
+      Se alguma página quebrar, é só apagar este bloco.
+      ========================================================== */
+   .app-container > .main-content,
+   .app-container > .caderno-main{
+     background:transparent !important;
+     box-shadow:none !important;
    }
