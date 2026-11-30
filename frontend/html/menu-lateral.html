@@ -1,0 +1,37 @@
+<aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="../html/perfil.html" class="logo-link">
+        <img src="../img/nota.png" alt="Logo NoteWave">
+        <span class="logo-text">NoteWave</span>
+      </a>
+    </div>
+  
+    <nav class="sidebar-nav">
+      <a href="../html/perfil.html" class="nav-item" title="Perfil"><i class="ph-fill ph-user"></i><span>Perfil</span></a>
+      <a href="../html/trilha_de_aulas.html" class="nav-item" title="Trilha de Aulas"><i class="ph-fill ph-book-open"></i><span>Trilha de Aulas</span></a>
+      <a href="../html/medalhas.html" class="nav-item" title="Medalhas"><i class="ph-fill ph-medal"></i><span>Medalhas</span></a>
+      <a href="../html/caderno.html" class="nav-item" title="Caderno"><i class="ph-fill ph-notebook"></i><span>Caderno</span></a>
+      <a href="../html/journal.html" class="nav-item" title="Jornal"><i class="ph-fill ph-newspaper"></i><span>Jornal</span></a>
+      <a href="../html/doacao.html" class="nav-item" title="Doações"><i class="ph-fill ph-hand-heart"></i><span>Doações</span></a>
+      <a href="../html/desafios.html" class="nav-item" title="Desafios"><i class="ph-fill ph-target"></i><span>Desafios</span></a>
+      <a href="../html/notinha-runner.html" class="nav-item" title="Notinha Runner"><i class="ph-fill ph-game-controller"></i><span>Notinha Runner</span></a>
+    </nav>
+  
+    <div class="sidebar-footer">
+      <a href="../html/configuracoes.html" class="nav-item" title="Configurações"><i class="ph-fill ph-gear"></i><span>Configurações</span></a>
+      <a href="login.html" class="nav-item logout" title="Sair"><i class="ph-fill ph-sign-out"></i><span>Sair</span></a>
+    </div>
+  </aside>
+  <script>
+    /* marca sozinho a página atual como "active" e leva o item até a vista na barra de baixo */
+    (function () {
+      var atual = location.pathname.split('/').pop().replace(/\.html$/, '');
+      document.querySelectorAll('.sidebar .nav-item').forEach(function (a) {
+        var destino = (a.getAttribute('href') || '').split('/').pop().replace(/\.html$/, '');
+        if (destino === atual) {
+          a.classList.add('active'); a.setAttribute('aria-current', 'page');
+          if (a.scrollIntoView) a.scrollIntoView({ inline: 'center', block: 'nearest' });
+        }
+      });
+    })();
+  </script>
