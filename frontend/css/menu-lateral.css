@@ -117,6 +117,20 @@
    #nwMenu .nw-logout{ color:var(--sair); }
    #nwMenu .nw-only-mobile{ display:none; }
    
+   /* "Mais": abre ao passar o mouse (computador). No toque/celular continua por clique.
+      O fechamento tem um atraso curto para o mouse conseguir ir do botão até a janelinha. */
+   @media (hover:hover) and (min-width:701px){
+     #nwMenu .nw-popup[hidden]{
+       display:block; visibility:hidden; opacity:0;
+       transition:opacity .15s ease, visibility 0s linear .25s;
+     }
+     #nwMenu:has(.nw-more:hover) .nw-popup[hidden],
+     #nwMenu .nw-popup[hidden]:hover{
+       visibility:visible; opacity:1;
+       transition:opacity .15s ease, visibility 0s;
+     }
+   }
+   
    /* telas baixas (notebook com zoom): menu mais enxuto */
    @media (max-height:640px) and (min-width:701px){
      #nwMenu{ padding-top:8px; }
