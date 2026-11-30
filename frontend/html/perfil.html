@@ -1,12 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <head>
-    <script src="../js/tema.js"></script>
+  <script src="../js/tema.js"></script>
 
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NoteWave - Perfil</title>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NoteWave - Perfil</title>
@@ -24,6 +20,7 @@
   <!-- CSS do Perfil -->
   <link rel="stylesheet" href="../css/perfil.css">
   <link rel="stylesheet" href="../css/tour.css">
+  <link rel="stylesheet" href="../css/menu-lateral.css">
   <link rel="stylesheet" href="../css/tema.css">
   <link rel="stylesheet" href="../css/responsivo.css">
   <link rel="icon" type="image/png" href="/img/nota.png">
@@ -90,16 +87,6 @@
       </div>
     </aside>
     <script src="../js/menu-lateral.js"></script>
-      <script>
-        /* marca sozinho a página atual como "active" */
-        (function () {
-          var atual = location.pathname.split('/').pop().replace(/\.html$/, '');
-          document.querySelectorAll('.sidebar .nav-item').forEach(function (a) {
-            var destino = (a.getAttribute('href') || '').split('/').pop().replace(/\.html$/, '');
-            if (destino === atual) { a.classList.add('active'); a.setAttribute('aria-current', 'page'); }
-          });
-        })();
-      </script>
 
     <!-- Conteúdo Principal -->
     <main class="main-content">
@@ -224,8 +211,6 @@
 <script src="../js/tour.js"></script>
 <script src="../js/rodape.js"></script>
 <script src="../js/nw-sync.js"></script>
-</body>
 <script src="../js/music.js"></script>
 </body>
-</html>
 </html>
