@@ -570,3 +570,5 @@ body.intro-ativa { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .faq summary::after { transition: none; }
 }
+
+.missao-ods + .missao-ods { margin-top: 10px; }
