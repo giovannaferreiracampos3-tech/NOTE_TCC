@@ -161,13 +161,31 @@
   function home() {
     const meu = ++ticket; root.textContent = '';
     // Apresentação
-    const hero = el('section', 'dc-hero'), ht = el('div'), h1 = el('h1');
-    h1.append(el('i', 'ph ph-heart'), document.createTextNode('NoteWave Doações'));
-    const bt = el('a', 'dc-btn primario grande', 'Publicar uma doação'); bt.href = '#/publicar'; bt.prepend(el('i', 'ph ph-upload-simple'));
-    ht.append(h1, el('h2', '', 'Um instrumento pode ser o começo de uma grande história musical.'),
-      el('p', '', 'O NoteWave Doações conecta pessoas que desejam compartilhar instrumentos musicais gratuitamente com estudantes que sonham em aprender. Aqui, cada doação representa uma nova oportunidade de fazer música.'), bt);
-    const hi = el('img'); hi.src = MASCOTE; hi.alt = 'Notinha, o mascote do NoteWave'; hero.append(ht, hi);
-    const stats = el('div', 'dc-stats'); root.append(hero, stats);
+const hero = el('section', 'dc-hero'), ht = el('div', 'dc-hero-txt'), h1 = el('h1');
+const tag = el('span', 'dc-hero-tag');
+tag.append(el('i', 'ph ph-waves'), document.createTextNode('100% gratuito · feito pela comunidade'));
+h1.append(el('i', 'ph ph-heart'), document.createTextNode('NoteWave Doações'));
+
+const bt = el('a', 'dc-btn primario grande', 'Publicar uma doação'); bt.href = '#/publicar'; bt.prepend(el('i', 'ph ph-upload-simple'));
+const bv = el('button', 'dc-btn grande vidro', 'Ver instrumentos'); bv.type = 'button'; bv.prepend(el('i', 'ph ph-music-notes'));
+bv.onclick = () => { const f = root.querySelector('.dc-filtros'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+const acoes = el('div', 'dc-acoes'); acoes.append(bt, bv);
+
+ht.append(tag, h1, el('h2', '', 'Um instrumento pode ser o começo de uma grande história musical.'),
+  el('p', '', 'O NoteWave Doações conecta pessoas que desejam compartilhar instrumentos musicais gratuitamente com estudantes que sonham em aprender. Aqui, cada doação representa uma nova oportunidade de fazer música.'), acoes);
+
+const hi = el('img'); hi.src = MASCOTE; hi.alt = 'Notinha, o mascote do NoteWave';
+// ondas (spans, para não pegar a regra ".dc-hero > div")
+const sol = el('span', 'dc-sol'), o1 = el('span', 'dc-onda fundo'), o2 = el('span', 'dc-onda meio'), o3 = el('span', 'dc-onda frente');
+[sol, o1, o2, o3].forEach(s => s.setAttribute('aria-hidden', 'true'));
+hero.append(sol, o1, o2, ht, hi, o3);
+// notas musicais subindo como bolhas
+['♪', '♫', '♩', '♬', '♪', '♫'].forEach((n, i) => {
+  const s = el('span', 'dc-nota', n); s.setAttribute('aria-hidden', 'true');
+  s.style.cssText = 'left:' + (48 + i * 8.5) + '%;animation-delay:' + (i * 1.4) + 's;font-size:' + (22 + (i % 3) * 8) + 'px';
+  hero.appendChild(s);
+});
+const stats = el('div', 'dc-stats'); root.append(hero, stats);
     api('/donations/resumo').then(r => {
       if (meu !== ticket) return;
       [['disponiveis', 'Instrumentos disponíveis', 'ph-hand-heart'], ['emProcesso', 'Em processo de doação', 'ph-hourglass-medium'], ['concluidas', 'Doações concluídas', 'ph-check-circle']].forEach(([k, t, ic]) => {
