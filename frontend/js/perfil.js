@@ -176,8 +176,141 @@ async function atualizarAnelStory() {
 }
 
 // PLACEHOLDER: a tela de criar story é a próxima etapa
+// ---------- STORIES: escolher um modelo pronto e postar ----------
+const storyModal = $('storyModal');
+const storyOpcoes = $('storyOpcoes');
+const storyMsg = $('storyMsg');
+const btnStoryPostar = $('btnStoryPostar');
+const btnStoryCancelar = $('btnStoryCancelar');
+let opcaoEscolhida = null;
+
+// Só oferece modelos que a pessoa realmente conquistou
+function montarOpcoesStory() {
+  const ops = [];
+
+  const dias = calcularSequencia(carregarDias());
+  if (dias >= 1) {
+    ops.push({
+      modelo: 'sequencia', dados: { dias }, icone: '🔥',
+      titulo: `${dias} ${dias === 1 ? 'dia' : 'dias'} de sequência`,
+      sub: 'Mostre que você estuda todo dia'
+    });
+  }
+
+  let progresso = {};
+  try { progresso = JSON.parse(ls.getItem('progressoModulos')) || {}; } catch (e) {}
+  MEDALHAS.forEach(m => {
+    const ativa = ls.getItem(m.chave) === 'true'
+      || progresso[m.modulo] === 100
+      || (typeof m.regra === 'function' && m.regra());
+    if (ativa) {
+      ops.push({
+        modelo: 'medalha', dados: { chave: m.chave }, icone: '🏅',
+        titulo: `Medalha: ${m.titulo}`, sub: 'Conquista desbloqueada'
+      });
+    }
+  });
+
+  [
+    ['sol', 'Clave de Sol', typeof licoesDeNotasSol !== 'undefined' ? licoesDeNotasSol : []],
+    ['fa',  'Clave de Fá',  typeof licoesDeNotasFa  !== 'undefined' ? licoesDeNotasFa  : []]
+  ].forEach(([clave, nome, lista]) => {
+    const feitas = lista
+      .filter(l => ls.getItem(`status_${clave}_concluido_licao_${l.id}`))
+      .map(l => l.id);
+    if (feitas.length) {
+      const id = Math.max(...feitas);
+      ops.push({
+        modelo: 'licao', dados: { clave, id }, icone: '🎵',
+        titulo: `Lição ${id} concluída`, sub: nome
+      });
+    }
+  });
+
+  return ops;
+}
+
+function escolherOpcao(op, botao) {
+  opcaoEscolhida = op;
+  storyOpcoes.querySelectorAll('.story-opcao').forEach(b => b.classList.remove('selecionado'));
+  botao.classList.add('selecionado');
+  btnStoryPostar.disabled = false;
+  storyMsg.textContent = '';
+}
+
+function fecharStoryModal() {
+  storyModal.classList.remove('active');
+  opcaoEscolhida = null;
+}
+
 function postarStory() {
-  alert('Em breve: aqui vai abrir a tela para criar o seu story.');
+  if (!storyModal) return;
+  if (!token()) { alert('Entre na sua conta para postar um story.'); return; }
+
+  opcaoEscolhida = null;
+  btnStoryPostar.disabled = true;
+  storyMsg.textContent = '';
+  storyMsg.classList.remove('ok');
+  storyOpcoes.innerHTML = '';
+
+  const ops = montarOpcoesStory();
+  if (!ops.length) {
+    storyOpcoes.innerHTML = '<p class="story-vazio">Você ainda não tem nada para compartilhar. Faça uma lição ou ganhe uma medalha e volte aqui! 🎶</p>';
+  }
+  ops.forEach(op => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'story-opcao';
+    b.innerHTML = `
+      <span class="story-opcao-icone">${op.icone}</span>
+      <span class="story-opcao-texto"><strong>${op.titulo}</strong><span>${op.sub}</span></span>`;
+    b.addEventListener('click', () => escolherOpcao(op, b));
+    storyOpcoes.appendChild(b);
+  });
+
+  storyModal.classList.add('active');
+}
+
+async function enviarStory() {
+  if (!opcaoEscolhida) return;
+  const textoOriginal = btnStoryPostar.textContent;
+  btnStoryPostar.disabled = true;
+  btnStoryPostar.textContent = 'Postando…';
+  storyMsg.textContent = '';
+  storyMsg.classList.remove('ok');
+
+  try {
+    let r;
+    try {
+      r = await fetch(API_BASE + '/stories', {
+        method: 'POST',
+        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ modelo: opcaoEscolhida.modelo, dados: opcaoEscolhida.dados })
+      });
+    } catch (e) {
+      throw new Error('Não foi possível falar com o servidor.');
+    }
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 401) throw new Error('Sua sessão expirou. Entre de novo.');
+    if (!r.ok) throw new Error(d.erro || 'Não foi possível postar o story.');
+
+    window.dispatchEvent(new CustomEvent('nw-story'));   // acende o anel na hora
+    storyMsg.classList.add('ok');
+    storyMsg.textContent = 'Story postado! 🎉';
+    setTimeout(fecharStoryModal, 900);
+  } catch (e) {
+    storyMsg.textContent = e.message;
+    btnStoryPostar.disabled = false;
+  } finally {
+    btnStoryPostar.textContent = textoOriginal;
+  }
+}
+
+if (storyModal) {
+  btnStoryPostar.addEventListener('click', enviarStory);
+  btnStoryCancelar.addEventListener('click', fecharStoryModal);
+  storyModal.addEventListener('click', e => { if (e.target === storyModal) fecharStoryModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharStoryModal(); });
 }
 
 if (avatarWrap && avatarTrigger) {

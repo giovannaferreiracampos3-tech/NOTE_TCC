@@ -214,6 +214,20 @@
       </div>
     </div>
   </div>
+
+  <!-- Modal: escolher modelo de story -->
+<div id="storyModal" class="modal-overlay">
+  <div class="modal-content story-modal">
+    <h2>Postar story</h2>
+    <p class="story-sub">Escolha um modelo. Ele fica visível por 24 horas.</p>
+    <div class="story-opcoes" id="storyOpcoes"></div>
+    <p id="storyMsg" class="story-msg" role="status"></p>
+    <div class="modal-actions">
+      <button type="button" id="btnStoryCancelar" class="btn-secondary">Cancelar</button>
+      <button type="button" id="btnStoryPostar" class="btn-primary" disabled>Postar</button>
+    </div>
+  </div>
+</div>
   
  <!-- Script Cropper.js e Script da aplicação -->
  <script src="../js/cropper.min.js"></script>
