@@ -280,3 +280,11 @@ body.dark-mode .jr-modal-caixa .jr-erro{color:#fca5a5}
 .jr .jr-reagir .jr-rea:nth-child(2).ativo .jr-rea-emo i{animation:jr-batida .6s ease-out}
 @keyframes jr-batida{0%{transform:scale(1)}30%{transform:scale(1.35)}60%{transform:scale(.95)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.jr .jr-reagir .jr-rea:nth-child(2).ativo .jr-rea-emo i{animation:none}}
+
+/* ===== Faixa de stories ===== */
+.jr .st-bar{min-width:0;padding:4px 2px 8px}
+.jr .st-item{color:var(--jr-text)}
+.jr .st-ring img{border-color:var(--jr-card)}
+.jr .st-item:hover .st-ring{transform:translateY(-2px)}
+.jr .st-ring{transition:transform .15s}
+@media(prefers-reduced-motion:reduce){.jr .st-ring{transition:none}}

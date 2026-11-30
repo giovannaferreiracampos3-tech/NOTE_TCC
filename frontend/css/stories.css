@@ -1,0 +1,57 @@
+/* ----- Faixa de stories (Journal) ----- */
+.st-bar { display: flex; gap: 14px; overflow-x: auto; padding: 6px 2px 12px; }
+.st-bar[hidden] { display: none; }
+.st-item { flex: 0 0 auto; width: 72px; background: none; border: none; cursor: pointer;
+  text-align: center; font: inherit; color: var(--text-main, #1a1d20); }
+.st-ring { width: 66px; height: 66px; margin: 0 auto 6px; padding: 3px; border-radius: 50%;
+  background: linear-gradient(135deg, #38bdf8 0%, #1d6fe0 55%, #003399 100%); }
+.st-ring img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+  border: 3px solid var(--card-bg, #fff); background: #fff; }
+.st-item span { display: block; font-size: 12px; font-weight: 600; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+
+/* ----- Visualizador ----- */
+.st-overlay { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center;
+  justify-content: center; background: rgba(5, 10, 30, 0.92); }
+.st-view { position: relative; display: flex; flex-direction: column; overflow: hidden;
+  width: min(380px, 100vw); height: min(680px, 100vh); border-radius: 20px; color: #fff;
+  background: linear-gradient(160deg, #1e3c72 0%, #2a5298 55%, #38bdf8 100%); user-select: none; }
+
+.st-bars { display: flex; gap: 4px; padding: 12px 12px 6px; }
+.st-b { flex: 1; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.35); overflow: hidden; }
+.st-b i { display: block; width: 0; height: 100%; background: #fff; }
+.st-b.feito i { width: 100%; }
+.st-b.atual i { animation: st-fill 5s linear forwards; }
+.st-view.pausado .st-b.atual i { animation-play-state: paused; }
+@keyframes st-fill { to { width: 100%; } }
+
+.st-head { position: relative; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 6px 14px; }
+.st-av { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.8); }
+.st-info { flex: 1; min-width: 0; }
+.st-info strong { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-info small { font-size: 12px; opacity: 0.8; }
+.st-x { border: none; background: rgba(255, 255, 255, 0.18); color: #fff; width: 34px; height: 34px;
+  border-radius: 50%; font-size: 16px; cursor: pointer; }
+
+.st-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.st-zona { position: absolute; top: 70px; bottom: 64px; width: 50%; border: none; background: none;
+  cursor: pointer; z-index: 2; }
+.st-esq { left: 0; }
+.st-dir { right: 0; }
+
+.st-card { text-align: center; }
+.st-card h3 { font-size: 30px; font-weight: 800; margin: 14px 0 6px; }
+.st-card p { font-size: 16px; opacity: 0.9; }
+.st-emoji { font-size: 96px; line-height: 1; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.3)); }
+.st-medalha-ic { width: 130px; height: 130px; margin: 0 auto; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; color: #fff;
+  background: linear-gradient(135deg, #f0a500, #ffd22e);
+  border: 5px solid rgba(255, 255, 255, 0.85); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+.st-medalha-ic svg { width: 64px; height: 64px; }
+
+.st-foot { position: relative; z-index: 3; display: flex; gap: 10px; justify-content: center;
+  padding: 12px 14px 16px; min-height: 64px; }
+.st-foot button { border: none; border-radius: 12px; padding: 10px 16px; font-weight: 600;
+  font-size: 13px; cursor: pointer; background: rgba(255, 255, 255, 0.2); color: #fff; }
+.st-foot button.st-del { background: rgba(229, 62, 62, 0.85); }

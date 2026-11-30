@@ -101,5 +101,16 @@ module.exports = function (db) {
     res.json(rows);
   }));
 
+    // ---------- APAGAR MEU STORY ----------
+    router.delete('/:id', seguro(async (req, res) => {
+        const eu = exigir(req, res); if (!eu) return;
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id)) return res.status(400).json({ erro: 'Story inválido.' });
+        const { rowCount } = await db.query(
+          `DELETE FROM stories WHERE id_story = $1 AND id_usuario = $2`, [id, eu]);
+        if (!rowCount) return res.status(404).json({ erro: 'Story não encontrado.' });
+        res.json({ ok: true });
+      }));
+
   return router;
 };

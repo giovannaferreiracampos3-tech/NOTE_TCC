@@ -158,6 +158,7 @@ const avatarWrap = $('avatarWrap');
 const avatarTrigger = $('avatarTrigger');
 const btnPostarStory = $('btnPostarStory');
 let timerStory = null;
+let meusStories = [];
 
 // Pergunta ao servidor se tenho story ativo e programa o anel para sumir na hora certa
 async function atualizarAnelStory() {
@@ -166,6 +167,7 @@ async function atualizarAnelStory() {
     const r = await fetch(API_BASE + '/stories/meus', { headers: authHeaders(), cache: 'no-store' });
     if (!r.ok) return;
     const lista = await r.json();
+    meusStories = lista;
     clearTimeout(timerStory);
     avatarWrap.classList.toggle('tem-story', lista.length > 0);
     if (lista.length) {
@@ -320,9 +322,21 @@ if (avatarWrap && avatarTrigger) {
   };
   const alternar = () => definirAberto(!avatarWrap.classList.contains('aberto'));
 
-  avatarTrigger.addEventListener('click', alternar);
+  const aoClicarFoto = () => {
+    if (meusStories.length && window.NWStories) {
+      definirAberto(false);
+      NWStories.abrir(
+        [{ idUsuario: 'eu', autor: 'Você', autorFoto: ls.getItem(CHAVE_FOTO) || '', meu: true, stories: meusStories.slice() }],
+        0,
+        { onOpcoes: () => setTimeout(() => definirAberto(true), 0) }   // abre o menu da foto depois de fechar o story
+      );
+    } else {
+      alternar();
+    }
+  };
+  avatarTrigger.addEventListener('click', aoClicarFoto);
   avatarTrigger.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(); }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aoClicarFoto(); }
   });
   document.addEventListener('click', e => { if (!avatarWrap.contains(e.target)) definirAberto(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') definirAberto(false); });

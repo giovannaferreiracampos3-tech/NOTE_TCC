@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="../css/journal.css">
   <link rel="stylesheet" href="../css/journal-v4.css">
   <link rel="stylesheet" href="../css/journal-publicar.css">
+  <link rel="stylesheet" href="../css/stories.css">
   <link rel="stylesheet" href="../css/tour.css">
   <link rel="stylesheet" href="../css/responsivo.css">
   <link rel="stylesheet" href="../css/menu-lateral.css">
@@ -92,6 +93,7 @@
               id="jrQ" placeholder="Buscar por título ou conteúdo" aria-label="Buscar publicações" autocomplete="off">
           </form>
         </header>
+        <div id="storiesBar" hidden></div>
         <nav class="jr-acoes" aria-label="Journal">
           <a class="jr-btn" data-nav="home" href="#/"><i class="ph ph-house"></i>Início</a>
           <a class="jr-btn" data-nav="explorar" href="#/explorar"><i class="ph ph-compass"></i>Explorar</a>
@@ -180,6 +182,8 @@
     </main>
   </div>
   <script src="../js/journal.js"></script>
+  <script src="../js/stories.js"></script>
+  <script>NWStories.montarBarra(document.getElementById('storiesBar'));</script>
   <script src="../js/sino.js"></script>
   <script src="../js/auth-guard.js"></script>
   <script src="../js/rodape.js"></script>

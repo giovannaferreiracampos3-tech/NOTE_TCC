@@ -709,7 +709,7 @@ color: #c53030;
   transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
 }
 
-.avatar-wrap:hover .avatar-menu,
+.avatar-wrap:not(.tem-story):hover .avatar-menu,
 .avatar-wrap.aberto .avatar-menu {
   opacity: 1;
   visibility: visible;
