@@ -374,3 +374,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;
    .dark-mode .nw-btn.danger{background:rgba(255,143,163,.14);color:#ff9fb0;box-shadow:0 4px 0 rgba(255,143,163,.25)}
 
    .bar .search { margin-right: 70px; }
+
+@media (min-width:700px){
+  .cs-in{max-width:980px}
+  .cv-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:900px}
+}

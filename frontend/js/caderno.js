@@ -100,37 +100,69 @@
 
     /* capas */
     function nameText(){return esc((S&&S.name)||"")}
-    function coverSvg(kind,u){
-      var t='font-family="Patrick Hand,cursive"';
-      var label='<rect x="96" y="470" width="208" height="46" rx="11" fill="#fdf6e3"/><rect x="102" y="476" width="196" height="34" rx="8" fill="none" stroke="#a9cdf7" stroke-width="1.5" stroke-dasharray="4 4"/>'+note(122,498,.9,"#1c56b8")+'<text class="cv-name" x="214" y="499" text-anchor="middle" font-size="22" fill="#0c2a6b" '+t+'>'+nameText()+'</text>';
-      var o='<svg viewBox="0 0 400 540" role="img" aria-label="Capa '+(kind==="mare"?"Maré Azul":"Recife de Notas")+'">';
-      if(kind==="mare"){
-        o+='<defs><linearGradient id="'+u+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b86e8"/><stop offset="1" stop-color="#12408f"/></linearGradient></defs>';
-        o+='<rect width="400" height="540" fill="url(#'+u+'g)"/>';
-        o+='<g stroke="#fff" stroke-opacity=".16" stroke-width="1.5"><path d="M0 150H400M0 160H400M0 170H400M0 180H400M0 190H400"/></g>';
-        o+='<circle cx="200" cy="268" r="118" fill="#fff" fill-opacity=".12"/><circle cx="200" cy="268" r="92" fill="#fff" fill-opacity=".13"/>';
-        o+='<text x="205" y="96" text-anchor="middle" font-size="60" fill="#fdf6e3" '+t+'>NoteWave</text><text x="205" y="128" text-anchor="middle" font-size="25" fill="#cfe5ff" '+t+'>caderno de música</text>';
-        o+=spark(70,70,10,"#fdf6e3")+spark(340,112,8,"#cfe5ff")+spark(52,222,7,"#cfe5ff")+spark(352,230,9,"#fdf6e3");
-        o+=note(60,170,1.5,"#cfe5ff")+note(330,176,1.7,"#fdf6e3")+note(92,320,1.2,"#a9cdf7")+note(318,318,1.3,"#a9cdf7");
-        o+='<g transform="translate(103 162) scale(.97)">'+mascotG(true)+'</g>';
-        o+=wave(376,9,"#7bb8fb",.92,0,540)+wave(396,9,"#4a93ec",1,-18,540)+wave(418,9,"#2a6fd2",1,10,540)+wave(444,8,"#1a4fb0",1,-8,540)+wave(468,8,"#0f3a8a",1,16,540);
-        o+='<g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"><path d="M40 404q10-6 20 0M300 428q10-6 20 0M150 394q10-6 20 0"/></g>';
-        o+=label;
-      }else{
-        o+='<defs><linearGradient id="'+u+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#9ed3f7"/></linearGradient><linearGradient id="'+u+'w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5dbbea"/><stop offset="1" stop-color="#1b66b8"/></linearGradient></defs>';
-        o+='<rect width="400" height="540" fill="url(#'+u+'s)"/><rect y="270" width="400" height="270" fill="url(#'+u+'w)"/>';
-        o+='<circle cx="338" cy="84" r="52" fill="#ffe8a3" fill-opacity=".35"/><circle cx="338" cy="84" r="31" fill="#ffe8a3"/>';
-        o+='<g fill="#fff" fill-opacity=".9"><ellipse cx="292" cy="170" rx="38" ry="12"/><ellipse cx="318" cy="160" rx="26" ry="14"/><ellipse cx="78" cy="204" rx="34" ry="10"/><ellipse cx="100" cy="196" rx="22" ry="11"/></g>';
-        o+='<text x="34" y="100" font-size="58" fill="#0c2a6b" '+t+'>NoteWave</text><text x="36" y="132" font-size="25" fill="#1c56b8" '+t+'>caderno de música</text>';
-        o+='<path d="M46 268H112L100 284H58Z" fill="#0d2f7d"/><path d="M80 268V206" stroke="#0d2f7d" stroke-width="2.5"/><path d="M83 210V264H114Z" fill="#fdf6e3"/><path d="M77 220V264H52Z" fill="#cfe5ff"/>'+note(94,248,.9,"#1c56b8");
-        o+=note(214,178,1.3,"#1c56b8")+note(248,206,1,"#5e9be6")+spark(60,166,7,"#fff")+spark(236,254,6,"#fff");
-        o+='<g transform="translate(104 188) scale(1.0)">'+mascotG(true)+'</g>';
-        o+=wave(384,9,"#58b6ec",.92,0,540)+wave(406,9,"#3395e0",1,-16,540)+wave(430,9,"#1f72c8",1,12,540)+wave(456,8,"#14529f",1,-10,540)+wave(482,8,"#0d3a85",1,14,540);
-        o+='<g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"><circle cx="70" cy="404" r="5"/><circle cx="82" cy="394" r="3"/><circle cx="330" cy="420" r="6"/><circle cx="318" cy="408" r="3"/></g>';
-        o+=label;
-      }
-      return o+'</svg>';
-    }
+
+function coverSvg(kind,u){
+  var t='font-family="Patrick Hand,cursive"';
+  var label='<rect x="96" y="470" width="208" height="46" rx="11" fill="#fdf6e3"/><rect x="102" y="476" width="196" height="34" rx="8" fill="none" stroke="#a9cdf7" stroke-width="1.5" stroke-dasharray="4 4"/>'+note(122,498,.9,"#1c56b8")+'<text class="cv-name" x="214" y="499" text-anchor="middle" font-size="22" fill="#0c2a6b" '+t+'>'+nameText()+'</text>';
+  var o='<svg viewBox="0 0 400 540" role="img" aria-label="Capa '+(kind==="mare"?"Maré Azul":kind==="surf"?"Wave Surfista":"Recife de Notas")+'">';
+  if(kind==="mare"){
+    o+='<defs><linearGradient id="'+u+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b86e8"/><stop offset="1" stop-color="#12408f"/></linearGradient></defs>';
+    o+='<rect width="400" height="540" fill="url(#'+u+'g)"/>';
+    o+='<g stroke="#fff" stroke-opacity=".16" stroke-width="1.5"><path d="M0 150H400M0 160H400M0 170H400M0 180H400M0 190H400"/></g>';
+    o+='<circle cx="200" cy="268" r="118" fill="#fff" fill-opacity=".12"/><circle cx="200" cy="268" r="92" fill="#fff" fill-opacity=".13"/>';
+    o+='<text x="205" y="96" text-anchor="middle" font-size="60" fill="#fdf6e3" '+t+'>NoteWave</text><text x="205" y="128" text-anchor="middle" font-size="25" fill="#cfe5ff" '+t+'>caderno de música</text>';
+    o+=spark(70,70,10,"#fdf6e3")+spark(340,112,8,"#cfe5ff")+spark(52,222,7,"#cfe5ff")+spark(352,230,9,"#fdf6e3");
+    o+=note(60,170,1.5,"#cfe5ff")+note(330,176,1.7,"#fdf6e3")+note(92,320,1.2,"#a9cdf7")+note(318,318,1.3,"#a9cdf7");
+    o+='<g transform="translate(103 162) scale(.97)">'+mascotG(true)+'</g>';
+    o+=wave(376,9,"#7bb8fb",.92,0,540)+wave(396,9,"#4a93ec",1,-18,540)+wave(418,9,"#2a6fd2",1,10,540)+wave(444,8,"#1a4fb0",1,-8,540)+wave(468,8,"#0f3a8a",1,16,540);
+    o+='<g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"><path d="M40 404q10-6 20 0M300 428q10-6 20 0M150 394q10-6 20 0"/></g>';
+    o+=label;
+  }else if(kind==="surf"){
+    /* céu e mar */
+    o+='<defs><linearGradient id="'+u+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38c3ee"/><stop offset=".6" stop-color="#a4ebf8"/><stop offset="1" stop-color="#fff2bd"/></linearGradient><linearGradient id="'+u+'w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fd8f2"/><stop offset="1" stop-color="#1763b8"/></linearGradient></defs>';
+    o+='<rect width="400" height="540" fill="url(#'+u+'s)"/><rect y="300" width="400" height="240" fill="url(#'+u+'w)"/>';
+    /* sol e nuvens */
+    o+='<circle cx="334" cy="92" r="56" fill="#ffe14a" fill-opacity=".35"/><circle cx="334" cy="92" r="33" fill="#ffe14a"/>';
+    o+='<g fill="#fff" fill-opacity=".92"><ellipse cx="86" cy="196" rx="36" ry="10"/><ellipse cx="108" cy="188" rx="22" ry="11"/><ellipse cx="300" cy="196" rx="34" ry="10"/><ellipse cx="322" cy="188" rx="20" ry="10"/></g>';
+    /* título */
+    o+='<text x="34" y="100" font-size="58" fill="#0c2a6b" '+t+'>NoteWave</text><text x="36" y="132" font-size="25" fill="#1c56b8" '+t+'>caderno de música</text>';
+    o+=note(56,262,1.3,"#1c56b8")+note(346,258,1.2,"#1c56b8")+spark(60,150,7,"#fff")+spark(350,222,6,"#fff");
+    /* prancha (desenhada ANTES do Wave, para os pés ficarem por cima) */
+    o+='<g transform="translate(0 0)"><g transform="rotate(-8 205 363)"><ellipse cx="205" cy="363" rx="122" ry="11" fill="#2ec8ee" stroke="#0d2f7d" stroke-width="3"/><path d="M96 363H314" stroke="#ffe14a" stroke-width="4.5" stroke-linecap="round"/></g></g>';
+    /* Wave com óculos escuros (as lentes escuras cobrem os óculos normais do desenho) */
+    o+='<g transform="translate(103 150) scale(.97)">'+mascotG(true)+'<g transform="rotate(-6 100 122)"><rect x="50" y="108" width="42" height="32" rx="13" fill="#071b4f" stroke="#fff" stroke-width="4.5"/><rect x="104" y="108" width="42" height="32" rx="13" fill="#071b4f" stroke="#fff" stroke-width="4.5"/><path d="M92 120Q98 116 104 120" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M60 114l10 14M114 114l10 14" stroke="#4a79d8" stroke-width="4" stroke-linecap="round" opacity=".75"/></g></g>';
+    /* ondas, espuma e detalhes */
+    o+=wave(380,9,"#7fe3f6",.95,0,540)+wave(400,9,"#43bff0",1,-18,540)+wave(422,9,"#2290dc",1,10,540)+wave(447,8,"#1763b8",1,-8,540)+wave(470,8,"#0f3f8a",1,16,540);
+    o+='<g fill="#fff" fill-opacity=".9"><ellipse cx="112" cy="378" rx="20" ry="5"/><ellipse cx="136" cy="383" rx="12" ry="4"/><ellipse cx="300" cy="374" rx="18" ry="5"/></g>';
+    o+='<g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"><path d="M44 404q10-6 20 0M306 430q10-6 20 0M170 396q10-6 20 0"/></g>';
+    o+=label;
+  }else{
+    o+='<defs><linearGradient id="'+u+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#9ed3f7"/></linearGradient><linearGradient id="'+u+'w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5dbbea"/><stop offset="1" stop-color="#1b66b8"/></linearGradient></defs>';
+    o+='<rect width="400" height="540" fill="url(#'+u+'s)"/><rect y="270" width="400" height="270" fill="url(#'+u+'w)"/>';
+    o+='<circle cx="338" cy="84" r="52" fill="#ffe8a3" fill-opacity=".35"/><circle cx="338" cy="84" r="31" fill="#ffe8a3"/>';
+    o+='<g fill="#fff" fill-opacity=".9"><ellipse cx="292" cy="170" rx="38" ry="12"/><ellipse cx="318" cy="160" rx="26" ry="14"/><ellipse cx="78" cy="204" rx="34" ry="10"/><ellipse cx="100" cy="196" rx="22" ry="11"/></g>';
+    o+='<text x="34" y="100" font-size="58" fill="#0c2a6b" '+t+'>NoteWave</text><text x="36" y="132" font-size="25" fill="#1c56b8" '+t+'>caderno de música</text>';
+    o+='<path d="M46 268H112L100 284H58Z" fill="#0d2f7d"/><path d="M80 268V206" stroke="#0d2f7d" stroke-width="2.5"/><path d="M83 210V264H114Z" fill="#fdf6e3"/><path d="M77 220V264H52Z" fill="#cfe5ff"/>'+note(94,248,.9,"#1c56b8");
+    o+=note(214,178,1.3,"#1c56b8")+note(248,206,1,"#5e9be6")+spark(60,166,7,"#fff")+spark(236,254,6,"#fff");
+    o+='<g transform="translate(104 188) scale(1.0)">'+mascotG(true)+'</g>';
+    o+=wave(384,9,"#58b6ec",.92,0,540)+wave(406,9,"#3395e0",1,-16,540)+wave(430,9,"#1f72c8",1,12,540)+wave(456,8,"#14529f",1,-10,540)+wave(482,8,"#0d3a85",1,14,540);
+    o+='<g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"><circle cx="70" cy="404" r="5"/><circle cx="82" cy="394" r="3"/><circle cx="330" cy="420" r="6"/><circle cx="318" cy="408" r="3"/></g>';
+    o+=label;
+  }
+  return o+'</svg>';
+}
+
+
+
+// -------------------------------------------------------------------------
+// AJUSTES (se o desenho não ficar perfeito de primeira)
+//   Wave muito alto ou baixo em relação à prancha:
+//       troque o 150 em  translate(103 150)  (menor sobe, maior desce)
+//   Prancha muito alta ou baixa:
+//       troque o último 0 em  translate(0 0)  (negativo sobe, positivo desce)
+//   Mais ou menos inclinação da prancha:
+//       troque o -8 em  rotate(-8 205 363)  (por exemplo -4 ou -12)
+// -------------------------------------------------------------------------
 
     /* ---------- estado ---------- */
     var S=null;
@@ -218,7 +250,7 @@
     var root=document.getElementById("root");
 
     function renderCover(){
-      var opts=[{k:"mare",t:"Maré Azul",d:"Azul profundo, com a lua e as ondas da noite"},{k:"recife",t:"Recife de Notas",d:"Dia de sol, veleiro e o Wave boiando no mar"}];
+      var opts=[{k:"mare",t:"Maré Azul",d:"Azul profundo, com a lua e as ondas da noite"},{k:"recife",t:"Recife de Notas",d:"Dia de sol, veleiro e o Wave boiando no mar"},{k:"surf",t:"Wave Surfista",d:"Dia de verão, prancha e o Wave pegando onda"}];
       root.innerHTML='<section class="cover-screen">'+
        '<div class="cs-in gut"><div class="cs-head">'+mascot("",true)+'<div><h1>Escolha a capa do seu caderno</h1><p>São '+TOTAL+' páginas para anotar o que você aprende, o que ainda é difícil e as ideias que aparecem pelo caminho.</p></div></div>'+
        '<div class="cv-grid" role="radiogroup" aria-label="Capa do caderno">'+opts.map(function(o){
