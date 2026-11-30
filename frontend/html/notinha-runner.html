@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- CSS do menu lateral (antes estava carregado com <script>, o que não funciona) -->
+  <!-- CSS do menu lateral -->
   <link rel="stylesheet" href="../css/menu-lateral.css">
 
   <!-- CSS do módulo (não altera nenhum CSS existente da NoteWave) -->
@@ -312,7 +312,6 @@
 
         <nav class="nwr-abas" role="tablist" aria-label="Seções do Notinha Runner">
           <button type="button" id="tab-jogar"        class="nwr-aba is-ativa" role="tab" aria-selected="true"  aria-controls="aba-jogar"        data-aba="jogar">Jogar</button>
-          <button type="button" id="tab-desafios"     class="nwr-aba"          role="tab" aria-selected="false" aria-controls="aba-desafios"     data-aba="desafios">Desafios</button>
           <button type="button" id="tab-loja"         class="nwr-aba"          role="tab" aria-selected="false" aria-controls="aba-loja"         data-aba="loja">Loja</button>
           <button type="button" id="tab-guarda-roupa" class="nwr-aba"          role="tab" aria-selected="false" aria-controls="aba-guarda-roupa" data-aba="guarda-roupa">Guarda-roupa</button>
           <button type="button" id="tab-cenarios"     class="nwr-aba"          role="tab" aria-selected="false" aria-controls="aba-cenarios"     data-aba="cenarios">Cenários</button>
@@ -442,8 +441,6 @@
         </section>
 
         <!-- ===================== OUTRAS ABAS ===================== -->
-        <section class="nwr-painel" id="aba-desafios" role="tabpanel" aria-labelledby="tab-desafios" hidden></section>
-        <section class="nwr-painel" id="aba-desafios" role="tabpanel" aria-labelledby="tab-desafios" hidden></section>
         <!-- Loja, Guarda-roupa e Cenários: montados por js/loja-ui.js -->
         <section class="nwr-painel" id="aba-loja" role="tabpanel" aria-labelledby="tab-loja" hidden></section>
         <section class="nwr-painel" id="aba-guarda-roupa" role="tabpanel" aria-labelledby="tab-guarda-roupa" hidden></section>
@@ -473,8 +470,6 @@
   <script src="../js/som-moedas.js"></script>
   <script src="../js/engine.js"></script>
   <script src="../js/loja-ui.js"></script>
-  <script src="../js/desafios-missoes.js"></script>
-  <script src="../js/desafios-ui.js"></script>
   <script src="../js/app.js"></script>
   <script src="../js/abas-teclado.js"></script>
   <script src="../js/rodape.js"></script>
