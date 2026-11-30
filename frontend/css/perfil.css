@@ -693,3 +693,84 @@ color: #c53030;
 .dark-mode .day-item.completed.semana-cor-3 .day-circle { background: rgba(60, 200, 90, 0.25); }
 .dark-mode .day-item.completed.semana-cor-4 .day-circle { background: rgba(150, 100, 255, 0.25); }
 .dark-mode .day-item.completed.semana-cor-5 .day-circle { background: rgba(255, 90, 150, 0.25); }
+
+/* --- MENU DA FOTO DE PERFIL (abre ao passar o mouse ou tocar) --- */
+.avatar-wrap { position: relative; flex-shrink: 0; }
+
+.avatar-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 50;
+  padding-top: 10px; /* ponte invisível: o menu não fecha ao levar o mouse da foto até ele */
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+}
+
+.avatar-wrap:hover .avatar-menu,
+.avatar-wrap.aberto .avatar-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.avatar-menu-box {
+  min-width: 200px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 14px 34px rgba(0, 51, 153, 0.18);
+}
+
+.avatar-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 14px;
+  border: none;
+  background: none;
+  border-radius: 12px;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.avatar-menu-item i { font-size: 20px; color: var(--primary-blue); }
+
+.avatar-menu-item:hover,
+.avatar-menu-item:focus-visible {
+  background: var(--border-light);
+  color: var(--primary-blue);
+}
+
+.dark-mode .avatar-menu-box { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45); }
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-menu { transition: none; }
+}
+
+/* --- ANEL DE STORY (azul em degradê) --- */
+.avatar-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #38bdf8 0%, #1d6fe0 55%, #003399 100%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.avatar-wrap.tem-story::before { opacity: 1; }
+
+/* a foto fica por cima do anel, com uma bordinha da cor do cartão como "respiro" */
+.avatar-wrap .avatar-container { position: relative; z-index: 1; }
+.avatar-wrap.tem-story .avatar-container { border: 3px solid var(--card-bg); }

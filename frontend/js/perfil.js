@@ -150,6 +150,57 @@
           }, 'image/png');
         });
       }
+
+      // ---------------------------------------------------------------
+// 2b. MENU DA FOTO + ANEL DE STORY
+// ---------------------------------------------------------------
+const avatarWrap = $('avatarWrap');
+const avatarTrigger = $('avatarTrigger');
+const btnPostarStory = $('btnPostarStory');
+let timerStory = null;
+
+// Pergunta ao servidor se tenho story ativo e programa o anel para sumir na hora certa
+async function atualizarAnelStory() {
+  if (!avatarWrap || !token()) return;
+  try {
+    const r = await fetch(API_BASE + '/stories/meus', { headers: authHeaders(), cache: 'no-store' });
+    if (!r.ok) return;
+    const lista = await r.json();
+    clearTimeout(timerStory);
+    avatarWrap.classList.toggle('tem-story', lista.length > 0);
+    if (lista.length) {
+      const restante = Math.max(...lista.map(s => Number(s.segundosRestantes) || 0));
+      timerStory = setTimeout(atualizarAnelStory, (Math.max(restante, 1) + 1) * 1000);
+    }
+  } catch (e) { /* servidor fora do ar: o anel fica como está */ }
+}
+
+// PLACEHOLDER: a tela de criar story é a próxima etapa
+function postarStory() {
+  alert('Em breve: aqui vai abrir a tela para criar o seu story.');
+}
+
+if (avatarWrap && avatarTrigger) {
+  const definirAberto = aberto => {
+    avatarWrap.classList.toggle('aberto', aberto);
+    avatarTrigger.setAttribute('aria-expanded', aberto);
+  };
+  const alternar = () => definirAberto(!avatarWrap.classList.contains('aberto'));
+
+  avatarTrigger.addEventListener('click', alternar);
+  avatarTrigger.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(); }
+  });
+  document.addEventListener('click', e => { if (!avatarWrap.contains(e.target)) definirAberto(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') definirAberto(false); });
+
+  if (btnPostarStory) {
+    btnPostarStory.addEventListener('click', () => { definirAberto(false); postarStory(); });
+  }
+}
+
+atualizarAnelStory();
+window.addEventListener('nw-story', atualizarAnelStory);   // a tela de postar vai disparar isso ao terminar
     
       // ---------------------------------------------------------------
       // 3. MEDALHAS (mesmas chaves e regras da página medalhas.html)

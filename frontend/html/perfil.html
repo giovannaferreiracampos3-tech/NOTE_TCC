@@ -104,10 +104,24 @@
 
 
           <!-- Componente de Avatar / Foto -->
-          <div class="avatar-container" onclick="location.href='../html/avatar.html'" title="Editar avatar">
-            <img id="avatarImage" ... />
-            <div class="avatar-overlay">
-              <i class="ph ph-pencil-simple"></i>
+          <div class="avatar-wrap" id="avatarWrap">
+            <div class="avatar-container" id="avatarTrigger" role="button" tabindex="0"
+                aria-haspopup="menu" aria-expanded="false" aria-controls="avatarMenu" title="Opções da foto">
+                <img id="avatarImage" src="../img/nota.png" alt="Foto de perfil" />
+              <div class="avatar-overlay">
+                <i class="ph ph-pencil-simple"></i>
+              </div>
+            </div>
+
+            <div class="avatar-menu" id="avatarMenu" role="menu">
+              <div class="avatar-menu-box">
+                <a href="../html/avatar.html" class="avatar-menu-item" role="menuitem">
+                  <i class="ph ph-smiley"></i> Editar avatar
+                </a>
+                <button type="button" class="avatar-menu-item" id="btnPostarStory" role="menuitem">
+                  <i class="ph ph-plus-circle"></i> Postar story
+                </button>
+              </div>
             </div>
           </div>
           <!-- Input oculto para carregar a imagem -->
