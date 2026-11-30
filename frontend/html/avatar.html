@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <script src="../js/tema.js"></script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoteWave - Editar avatar</title>
+
+  <!-- Ícones Phosphor -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/avatar.css">
+  <link rel="stylesheet" href="../css/tema.css">
+  <link rel="icon" type="image/png" href="/img/nota.png">
+</head>
+<body>
+
+  <header class="ed-top">
+    <button type="button" class="ed-back" id="voltar" aria-label="Voltar ao perfil"><i class="ph ph-arrow-left"></i></button>
+    <div>
+      <h1>Edite o seu avatar</h1>
+      <p>Monte um personagem com a sua cara.</p>
+    </div>
+  </header>
+
+  <main class="ed-card">
+    <section class="ed-preview">
+      <button type="button" class="ed-random" id="aleatorio"><i class="ph ph-shuffle"></i> Surpreenda-me</button>
+      <div class="ed-stage" id="stage" aria-label="Pré-visualização do avatar"></div>
+    </section>
+
+    <section class="ed-panel">
+      <nav class="ed-tabs" id="tabs" role="tablist" aria-label="Partes do avatar"></nav>
+      <div class="ed-body" id="corpo"></div>
+      <footer class="ed-foot">
+        <span id="status" role="status"></span>
+        <button type="button" class="btn-primary" id="salvar" disabled>Pronto</button>
+      </footer>
+    </section>
+  </main>
+
+  <input type="file" id="fotoInput" accept="image/png,image/jpeg,image/webp" hidden>
+
+  <script src="../js/auth-guard.js"></script>
+  <script src="../js/avatar.js"></script>
+</body>
+</html>
