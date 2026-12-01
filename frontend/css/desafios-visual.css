@@ -1,0 +1,213 @@
+/* Notinha Runner — visual dos desafios e das missões.
+ * Só aparência: nenhuma lógica é alterada. Carregue DEPOIS de desafios-missoes.css.
+ * Para desfazer tudo, é só remover o <link> deste arquivo.
+ *
+ * Ideia visual: a PAUTA. O cabeçalho tem as cinco linhas, e a barra de progresso de cada
+ * desafio é uma linha com uma "cabeça de nota" que vai andando até a meta.
+ * Cor do desafio = dificuldade (azul fácil, amarelo médio, vermelho difícil); verde = pronto.
+ */
+
+/* ===================== cabeçalho "Desafios do dia" ===================== */
+.nwr-des .nwr-des__topo {
+    position: relative; overflow: hidden; color: #fff; border-color: #1f5fd0;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 11px, rgba(255, 255, 255, .15) 11px 12px),
+      linear-gradient(135deg, #1f5fd0, #0d2a66);
+  }
+  .nwr-des .nwr-des__topo h2 { color: #fff; }
+  .nwr-des .nwr-des__topo .nwr-des__sub { color: #cfeaff; }
+  .nwr-des .nwr-des__topo .nwr-des__sub b { color: #fff; }
+  .nwr-des .nwr-des__streak {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
+    font-weight: 800; color: #fff; background: linear-gradient(180deg, #ffb347, #ff8a00);
+    border: 2px solid rgba(255, 255, 255, .75); box-shadow: 0 3px 0 #c76a00;
+  }
+  .nwr-des .nwr-des__streak svg { width: 1.2em; height: 1.2em; flex: none; fill: #fff; filter: drop-shadow(0 1px 0 rgba(150, 70, 0, .5)); }
+  .nwr-des .nwr-des__streak b { color: #fff; }
+  
+  /* ===================== cartão de cada desafio ===================== */
+  .nwr-des .nwr-des__item {
+    --acc: #27c3ff; --acc2: #1b8fe8;            /* cor do desafio (azul = fácil) */
+    position: relative;
+    box-shadow: inset 7px 0 0 var(--acc), 0 4px 0 rgba(27, 100, 180, .14);
+  }
+  .nwr-des .nwr-des__item[data-ch$="-medio"]   { --acc: #ffc928; --acc2: #ff9f1c; }
+  .nwr-des .nwr-des__item[data-ch$="-dificil"] { --acc: #ff7a8a; --acc2: #ff4d63; }
+  .nwr-des .nwr-des__item.is-pronto,
+  .nwr-des .nwr-des__item.is-feito             { --acc: #4be08f; --acc2: #1fbf6a; }   /* verde = pronto / resgatado */
+  
+  .nwr-des .nwr-des__titulo { font-size: 1.08em; }
+  
+  /* selo de dificuldade, com estrelas */
+  .nwr-des .nwr-des__nivel { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-weight: 800; border: 2px solid transparent; }
+  .nwr-des .nwr-des__nivel::before { content: '★'; font-size: .9em; letter-spacing: 1px; }
+  .nwr-des .nwr-des__nivel--facil   { color: #1560b8; background: #dff3ff; border-color: #a9dcff; }
+  .nwr-des .nwr-des__nivel--medio   { color: #8a5a00; background: #fff1bf; border-color: #ffd96b; }
+  .nwr-des .nwr-des__nivel--medio::before   { content: '★★'; }
+  .nwr-des .nwr-des__nivel--dificil { color: #b3203a; background: #ffe0e5; border-color: #ffb0bb; }
+  .nwr-des .nwr-des__nivel--dificil::before { content: '★★★'; }
+  
+  /* recompensa: ficha dourada */
+  .nwr-des .nwr-preco {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 8px; border-radius: 999px; color: #5a3a00; font-weight: 800;
+    background: linear-gradient(180deg, #fff3b8, #ffd54a); border: 2px solid #f5b800; box-shadow: 0 2px 0 #d79a00;
+  }
+  
+  /* etiquetas de estado */
+  .nwr-des .nwr-tag { display: inline-block; padding: 3px 12px; border-radius: 999px; font-weight: 700; background: rgba(120, 170, 230, .2); }
+  .nwr-des .nwr-tag--ok { color: #0a5a30; background: #d6fbe6; box-shadow: inset 0 0 0 2px #7fe3ac; }
+  
+  /* barra de progresso: uma linha com cabeça de nota */
+  .nwr-des .nwr-barra__trilho {
+    position: relative; height: 14px; border-radius: 999px; overflow: visible;
+    background: rgba(120, 170, 230, .26); box-shadow: inset 0 2px 3px rgba(10, 40, 100, .16);
+  }
+  .nwr-des .nwr-barra__preenche {
+    position: relative; height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--acc2), var(--acc)); transition: width .6s ease;
+  }
+  .nwr-des .nwr-barra__preenche::after {                      /* a cabeça da nota */
+    content: ''; position: absolute; right: -5px; top: 50%; width: 22px; height: 17px; margin-top: -8.5px;
+    border-radius: 50%; transform: rotate(-20deg); background: var(--acc2);
+    box-shadow: 0 0 0 3px #fff, 0 3px 0 3px rgba(10, 40, 100, .2);
+  }
+  .nwr-des .nwr-barra__preenche[style*="width:0%"]::after { display: none; }
+  .nwr-des .nwr-barra__num { font-weight: 800; }
+  
+  /* missão musical dentro do desafio */
+  .nwr-des .nwr-des__missao { background: linear-gradient(90deg, rgba(39, 195, 255, .16), rgba(39, 195, 255, .05)); }
+  .nwr-des .nwr-des__missao-ico {
+    display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 50%;
+    background: #fff; box-shadow: 0 2px 0 rgba(27, 143, 232, .3);
+  }
+  
+  /* pronto para resgatar: botão verde que chama atenção */
+  .nwr-des .nwr-des__item.is-pronto .nwr-btn:not(.nwr-btn--suave) {
+    color: #053a1d; background: linear-gradient(180deg, #5ef0a0, #1fbf6a); border-color: #12874a; box-shadow: 0 4px 0 #12874a;
+  }
+  /* resgatado: carimbo de confirmação */
+  .nwr-des .nwr-des__item.is-feito { opacity: .9; }
+  .nwr-des .nwr-des__item.is-feito::after {
+    content: '✓'; position: absolute; top: -9px; left: -9px; display: grid; place-items: center; width: 28px; height: 28px;
+    border-radius: 50%; font-weight: 800; color: #fff; background: #1fbf6a; border: 3px solid #fff; box-shadow: 0 2px 0 rgba(10, 40, 100, .25);
+  }
+  
+  /* ===================== bônus do dia: bilhete dourado ===================== */
+  .nwr-des .nwr-des__bonus {
+    position: relative; color: #5a3a00; border: 3px dashed #f5b800;
+    background: linear-gradient(135deg, #fff6cf, #ffe28a); box-shadow: 0 4px 0 rgba(215, 154, 0, .35);
+  }
+  .nwr-des .nwr-des__bonus .nwr-des__titulo { color: inherit; }
+  .nwr-des .nwr-des__bonus .nwr-des__sub { color: #7a5200; }
+  .nwr-des .nwr-des__bonus.is-feito { color: #0a5a30; border-style: solid; border-color: #4be08f; background: linear-gradient(135deg, #e6fff1, #c7f7dc); box-shadow: 0 4px 0 rgba(31, 191, 106, .3); }
+  .nwr-des .nwr-des__bonus.is-feito .nwr-des__sub { color: #0a5a30; }
+  
+  /* ===================== tema escuro ===================== */
+  .nwr[data-tema='escuro'] .nwr-des .nwr-des__nivel--facil   { color: #9fd9ff; background: rgba(39, 195, 255, .16); border-color: rgba(39, 195, 255, .45); }
+  .nwr[data-tema='escuro'] .nwr-des .nwr-des__nivel--medio   { color: #ffe08a; background: rgba(255, 201, 40, .16); border-color: rgba(255, 201, 40, .45); }
+  .nwr[data-tema='escuro'] .nwr-des .nwr-des__nivel--dificil { color: #ffb0bb; background: rgba(255, 77, 99, .16); border-color: rgba(255, 77, 99, .45); }
+  .nwr[data-tema='escuro'] .nwr-des .nwr-des__item { box-shadow: inset 7px 0 0 var(--acc), 0 4px 0 rgba(0, 0, 0, .35); }
+  .nwr[data-tema='escuro'] .nwr-des .nwr-tag--ok { color: #8cf0b9; background: rgba(75, 224, 143, .16); }
+  .nwr[data-tema='escuro'] .nwr-des .nwr-des__bonus { color: #ffe9a3; background: rgba(255, 201, 40, .13); }
+  .nwr[data-tema='escuro'] .nwr-des .nwr-des__bonus .nwr-des__sub { color: #ffe9a3; }
+  .nwr[data-tema='escuro'] .nwr-des .nwr-des__bonus.is-feito { color: #8cf0b9; background: rgba(75, 224, 143, .13); }
+  .nwr[data-tema='escuro'] .nwr-des .nwr-des__bonus.is-feito .nwr-des__sub { color: #8cf0b9; }
+  
+  /* ===================== janela da missão ===================== */
+  .nwm .nwm__topo { position: relative; overflow: hidden; }
+  .nwm .nwm__topo::after {                                     /* bolhas de onda no canto */
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(circle at 90% 15%, rgba(255, 255, 255, .13) 0 40px, transparent 41px),
+      radial-gradient(circle at 76% 130%, rgba(39, 195, 255, .35) 0 64px, transparent 65px);
+  }
+  .nwm .nwm__topo > * { position: relative; z-index: 1; }
+  .nwm .nwm__etapa {
+    display: inline-block; margin-bottom: 6px; padding: 2px 12px; border-radius: 999px; font-size: 13px;
+    background: rgba(255, 255, 255, .18); border: 1.5px solid rgba(255, 255, 255, .35);
+  }
+  
+  .nwm .nwm-desafio { padding: 8px 12px; border-radius: 14px; background: rgba(120, 170, 230, .14); }
+  
+  /* texto da aula: cartão com marcador lateral e termos destacados */
+  .nwm .nwm-ensino {
+    --dest: #0b4fb3;
+    padding: 14px 16px; border-radius: 18px; border-left: 6px solid var(--nwr-ciano);
+    background: rgba(39, 195, 255, .08);
+  }
+  .nwm .nwm-ensino b {
+    color: var(--dest); padding: 0 2px; border-radius: 3px;
+    background: linear-gradient(transparent 62%, rgba(39, 195, 255, .32) 0);
+  }
+  .nwr[data-tema='escuro'] .nwm .nwm-ensino { --dest: #8fdcff; }
+  
+  /* a pauta de exemplo vira uma "folha" */
+  .nwm .nwm-visual {
+    background: linear-gradient(180deg, #ffffff, #eef7ff);
+    box-shadow: 0 5px 0 rgba(27, 143, 232, .18), 0 12px 26px rgba(20, 80, 140, .14);
+  }
+  
+  .nwm .nwm-aviso { border: 2px solid rgba(255, 201, 40, .55); }
+  
+  /* bolinhas de progresso da prática */
+  .nwm .nwm-pontos i { width: 16px; height: 16px; transition: background-color .2s, transform .2s; }
+  .nwm .nwm-pontos i.ok, .nwm .nwm-pontos i.x { transform: scale(1.1); }
+  
+  /* alternativas: botões "de apertar" */
+  .nwm .nwm-op { border-bottom-width: 6px; }
+  .nwm .nwm-op:hover:not(:disabled) { transform: translateY(-2px); }
+  .nwm .nwm-op:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 3px; }
+  
+  /* resposta: faixa de feedback */
+  .nwm .nwm-fb.ok, .nwm .nwm-fb.x { padding: 8px 14px; border-radius: 14px; }
+  .nwm .nwm-fb.ok { background: rgba(31, 191, 106, .14); }
+  .nwm .nwm-fb.x  { background: rgba(255, 77, 99, .12); }
+  
+  /* resultado */
+  .nwm .nwm-res__titulo { color: #1b8fe8; }
+  .nwr[data-tema='escuro'] .nwm .nwm-res__titulo { color: #7fd8ff; }
+  .nwm .nwm-res__lista { border-left: 6px solid var(--nwr-certo); }
+  .nwm .nwm-res { position: relative; }
+  
+  /* ===================== movimento: só onde responde a uma ação ===================== */
+  @media (prefers-reduced-motion: no-preference) {
+    /* desafio pronto: pulsa de leve para lembrar de resgatar */
+    .nwr-des .nwr-des__item.is-pronto { animation: nwv-pronto 2s ease-out infinite; }
+    .nwr-des .nwr-des__bonus.is-pronto { animation: nwv-bonus 2s ease-out infinite; }
+    @keyframes nwv-pronto {
+      0%, 100% { box-shadow: inset 7px 0 0 var(--acc), 0 4px 0 rgba(27, 100, 180, .14), 0 0 0 0 rgba(31, 191, 106, .45); }
+      60%      { box-shadow: inset 7px 0 0 var(--acc), 0 4px 0 rgba(27, 100, 180, .14), 0 0 0 10px rgba(31, 191, 106, 0); }
+    }
+    @keyframes nwv-bonus {
+      0%, 100% { box-shadow: 0 4px 0 rgba(215, 154, 0, .35), 0 0 0 0 rgba(245, 184, 0, .55); }
+      60%      { box-shadow: 0 4px 0 rgba(215, 154, 0, .35), 0 0 0 12px rgba(245, 184, 0, 0); }
+    }
+  
+    /* prática: acerto salta, erro balança */
+    .nwm .nwm-op.is-certa  { animation: nwv-pop .35s ease-out; }
+    .nwm .nwm-op.is-errada { animation: nwv-shake .4s ease-out; }
+    @keyframes nwv-pop   { 0% { transform: scale(1); } 45% { transform: scale(1.07); } 100% { transform: scale(1); } }
+    @keyframes nwv-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+  
+    /* resultado: estrelas entram com um salto e cai confete */
+    .nwm .nwm-res__estrelas { animation: nwv-estrelas .7s cubic-bezier(.2, 1.5, .4, 1) both; }
+    @keyframes nwv-estrelas { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .nwm .nwm-res::before {
+      content: ''; position: absolute; left: 0; right: 0; top: -6px; height: 140px; pointer-events: none;
+      background:
+        radial-gradient(circle, #ffc928 0 4px, transparent 5px) 6% 10% / 90px 90px no-repeat,
+        radial-gradient(circle, #27c3ff 0 4px, transparent 5px) 24% 60% / 90px 90px no-repeat,
+        radial-gradient(circle, #ff4d63 0 4px, transparent 5px) 42% 5% / 90px 90px no-repeat,
+        radial-gradient(circle, #4be08f 0 4px, transparent 5px) 60% 70% / 90px 90px no-repeat,
+        radial-gradient(circle, #a855e8 0 4px, transparent 5px) 78% 15% / 90px 90px no-repeat,
+        radial-gradient(circle, #ff9f1c 0 4px, transparent 5px) 96% 55% / 90px 90px no-repeat;
+      animation: nwv-confete 1.5s ease-out both;
+    }
+    @keyframes nwv-confete { from { transform: translateY(-50px); opacity: 1; } 70% { opacity: 1; } to { transform: translateY(40px); opacity: 0; } }
+  }
+  
+  /* ===================== celular ===================== */
+  @media (max-width: 520px) {
+    .nwr-des .nwr-des__item { box-shadow: inset 5px 0 0 var(--acc), 0 3px 0 rgba(27, 100, 180, .14); }
+    .nwr-des .nwr-barra__preenche::after { width: 18px; height: 14px; margin-top: -7px; }
+  }
