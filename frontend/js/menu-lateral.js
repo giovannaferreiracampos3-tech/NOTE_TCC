@@ -1,4 +1,4 @@
-/* Menu NoteWave: marca a página atual e controla o botão "Mais" */
+/* Menu NoteWave: marca a página atual, controla o botão "Mais" e mostra a foto/avatar no Perfil */
 (function () {
     var menu = document.getElementById('nwMenu');
     if (!menu) return;
@@ -40,44 +40,71 @@
       if (e.relatedTarget && e.relatedTarget !== botao && !janela.contains(e.relatedTarget)) abrir(false);
     });
     window.addEventListener('resize', function () { abrir(false); marcarMais(); });
-
-        /* foto ou avatar do usuário no botão Perfil */
-        function carregarFoto() {
-            var link = menu.querySelector('a.nw-item[href$="perfil.html"]');
-            if (!link) return;
-            var svg = link.querySelector('svg.nw-ic');
-            var img = link.querySelector('.nw-foto');
-            if (!svg || !img) return;
-      
-            /* >>> TROQUE estes nomes pelos que o seu site usa para salvar a foto <<< */
-            var chaves = ['fotoPerfil', 'userPhoto', 'profilePhoto', 'userAvatar', 'avatar', 'avatarUrl'];
-            var src = null;
-            try {
-              for (var i = 0; i < chaves.length && !src; i++) {
-                src = localStorage.getItem(chaves[i]);
-              }
-            } catch (e) {}
-      
-            if (src) {
-              img.src = src;
-              img.hidden = false;
-              svg.style.display = 'none';
-            } else {
-              img.hidden = true;
-              svg.style.display = '';
-            }
-          }
-          img_erro();
-          function img_erro() {
-            var img = menu.querySelector('.nw-foto');
-            if (img) img.addEventListener('error', function () {
-              img.hidden = true;
-              var svg = img.parentNode.querySelector('svg.nw-ic');
-              if (svg) svg.style.display = '';
-            });
-          }
-          carregarFoto();
-          window.addEventListener('storage', carregarFoto);
+  
+    /* ---------- foto ou avatar do usuário no botão Perfil ---------- */
+    var CHAVE = 'nwMenuFoto';
+    var linkPerfil = menu.querySelector('a.nw-item[href$="perfil.html"]');
+    var svgPerfil = linkPerfil && linkPerfil.querySelector('svg.nw-ic');
+    var imgPerfil = linkPerfil && linkPerfil.querySelector('.nw-foto');
+  
+    function lerGuardada() {
+      try { return localStorage.getItem(CHAVE); } catch (e) { return null; }
+    }
+    function guardar(src) {
+      try { localStorage.setItem(CHAVE, src); } catch (e) {}
+    }
+    function esquecer() {
+      try { localStorage.removeItem(CHAVE); } catch (e) {}
+    }
+    /* a imagem padrão (nota.png) não conta como foto do usuário */
+    function ehPadrao(src) { return !src || /nota\.png/i.test(src); }
+  
+    function mostrar(src) {
+      if (!imgPerfil || !svgPerfil) return;
+      if (src) {
+        imgPerfil.src = src;
+        imgPerfil.hidden = false;
+        svgPerfil.style.display = 'none';
+      } else {
+        imgPerfil.hidden = true;
+        svgPerfil.style.display = '';
+      }
+    }
+  
+    if (imgPerfil) {
+      /* se a imagem quebrar, volta o ícone genérico */
+      imgPerfil.addEventListener('error', function () { mostrar(null); });
+    }
+  
+    /* ao sair da conta, apaga a cópia da foto */
+    var sair = menu.querySelector('.nw-logout');
+    if (sair) sair.addEventListener('click', esquecer);
+  
+    function iniciarFoto() {
+      /* começa mostrando a cópia guardada (se existir) */
+      mostrar(lerGuardada());
+  
+      /* na página de Perfil, acompanha a foto/avatar que está aparecendo lá */
+      var fonte = document.getElementById('avatarImage');
+      if (!fonte) return;
+  
+      function atualizar() {
+        var src = fonte.currentSrc || fonte.src;
+        if (ehPadrao(src)) return;
+        mostrar(src);
+        guardar(src);
+      }
+      atualizar();
+      fonte.addEventListener('load', atualizar);
+      new MutationObserver(atualizar).observe(fonte, { attributes: true, attributeFilter: ['src'] });
+    }
+  
+    /* este arquivo carrega antes do conteúdo da página, então espera o HTML terminar */
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', iniciarFoto);
+    } else {
+      iniciarFoto();
+    }
   
     marcarMais();
     var item = menu.querySelector('.nw-list .active');
