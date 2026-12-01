@@ -1,4 +1,5 @@
-/* NoteWave – Perfil completo: bio, seguidores e seguindo.
+/* NoteWave – Perfil completo: bio, seguidores e seguindo, recorde, desafios,
+   progresso geral, título, instrumento/gênero favoritos e privacidade.
    Abre o meu perfil por padrão; com ?u=ID abre o de outra pessoa. */
    document.addEventListener('DOMContentLoaded', () => {
     const $ = id => document.getElementById(id);
@@ -44,22 +45,83 @@
       b.textContent = perfil.euSigo ? 'Seguindo' : 'Seguir';
       b.className = perfil.euSigo ? 'btn-secondary' : 'btn-primary';
     }
+  
+    // Instrumento e gênero favoritos (etiquetas)
+    function desenharTags() {
+      const box = $('pcTagsLista');
+      box.innerHTML = '';
+      const add = (icone, texto) => {
+        const s = document.createElement('span');
+        s.className = 'pc-tag';
+        s.textContent = icone + ' ' + texto;
+        box.appendChild(s);
+      };
+      if (perfil.instrumento) add(perfil.instrumento.icone, perfil.instrumento.nome);
+      if (perfil.genero) add('🎶', perfil.genero);
+      const tem = box.children.length > 0;
+      $('pcBtnGostos').hidden = !perfil.souEu;
+      $('pcBtnGostos').textContent = tem ? 'Editar gostos' : 'Escolher instrumento e gênero';
+      $('pcTags').hidden = !tem && !perfil.souEu;
+    }
+  
+    function desenharProgresso() {
+      const p = perfil.progressoGeral;
+      $('pcProgresso').hidden = p === null || p === undefined;
+      if (p === null || p === undefined) return;
+      $('pcProgTexto').textContent = p + '%';
+      $('pcProgBarra').style.width = Math.max(0, Math.min(100, p)) + '%';
+    }
+  
     function desenhar() {
+      const restrito = !!perfil.restrito;
+      const stats1 = document.querySelector('.pc-stats:not(#pcStats2)');
+  
       $('pcFoto').src = fotoUrl(perfil.foto);
       $('pcNome').textContent = perfil.nome;
       document.title = 'NoteWave - ' + perfil.nome;
-      $('pcDesde').textContent = perfil.desde
-        ? 'No NoteWave desde ' + new Date(perfil.desde).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
-        : '';
+  
+      // Perfil fechado: esconde o que só quem pode ver enxerga
+      ['pcDesde', 'pcTitulo', 'pcTags', 'pcProgresso'].forEach(id => { if (restrito) $(id).hidden = true; });
+      if (stats1) stats1.hidden = restrito;
+      $('pcStats2').hidden = restrito;
+      $('pcRestrito').hidden = !restrito;
+      $('pcRestrito').textContent = perfil.privacidade === 'seguidores'
+        ? '🔒 Siga ' + perfil.nome + ' para ver o perfil completo.'
+        : '🔒 Este perfil é privado.';
+  
+      if (!restrito) {
+        $('pcDesde').hidden = false;
+        $('pcDesde').textContent = perfil.desde
+          ? 'No NoteWave desde ' + new Date(perfil.desde).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+          : '';
+        $('pcTitulo').hidden = !perfil.titulo;
+        $('pcTitulo').textContent = '🎼 ' + (perfil.titulo || '');
+        $('pcSeq').textContent = perfil.sequencia;
+        $('pcMoedas').textContent = perfil.moedas;
+        $('pcRecorde').textContent = perfil.recorde;
+        $('pcSeqDesafios').textContent = perfil.sequenciaDesafios;
+        $('pcMedalhas').textContent = perfil.medalhas;
+        desenharProgresso();
+        desenharTags();
+      }
+  
       mostrarBio();
-      $('pcSeq').textContent = perfil.sequencia;
-      $('pcMoedas').textContent = perfil.moedas;
       desenharContagens();
       $('pcEditarAvatar').hidden = !perfil.souEu;
       $('pcBtnEditarBio').hidden = !perfil.souEu;
       $('pcAbaBuscar').hidden = !perfil.souEu;
       $('pcBtnSeguir').hidden = perfil.souEu;
       if (!perfil.souEu) pintarSeguir();
+  
+      // Privacidade: só no meu perfil
+      $('pcPriv').hidden = !perfil.souEu;
+      if (perfil.souEu) $('pcSelPriv').value = perfil.privacidade || 'publico';
+    }
+  
+    async function recarregarPerfil() {
+      perfil = await api('/' + encodeURIComponent(perfil.id));
+      desenhar();
+      abrirAba(aba === 'buscar' && !perfil.souEu ? 'seguindo' : aba);
     }
   
     // ---------------- editar bio ----------------
@@ -94,16 +156,84 @@
       finally { b.disabled = false; }
     });
   
+    // ---------------- editar instrumento e gênero ----------------
+    const gostosEdit = $('pcGostosEdit'), gostosMsg = $('pcGostosMsg');
+    let opcoes = null;
+  
+    async function carregarOpcoes() {
+      if (opcoes) return opcoes;
+      const d = await api('/opcoes');
+      const preencher = (sel, itens) => {
+        sel.innerHTML = '';
+        sel.add(new Option('— nenhum —', ''));
+        itens.forEach(t => sel.add(new Option(t, t)));
+      };
+      preencher($('pcSelInstrumento'), d.instrumentos.map(i => i.nome));
+      preencher($('pcSelGenero'), d.generos);
+      opcoes = d;
+      return d;
+    }
+  
+    function fecharGostos() {
+      gostosEdit.hidden = true;
+      $('pcBtnGostos').hidden = !perfil.souEu;
+    }
+  
+    $('pcBtnGostos').addEventListener('click', async () => {
+      gostosMsg.textContent = '';
+      try { await carregarOpcoes(); }
+      catch (e) { alert(e.message); return; }
+      $('pcSelInstrumento').value = perfil.instrumento ? perfil.instrumento.nome : '';
+      $('pcSelGenero').value = perfil.genero || '';
+      gostosEdit.hidden = false;
+      $('pcBtnGostos').hidden = true;
+    });
+    $('pcGostosCancelar').addEventListener('click', fecharGostos);
+    $('pcGostosSalvar').addEventListener('click', async () => {
+      const b = $('pcGostosSalvar');
+      b.disabled = true; gostosMsg.textContent = '';
+      try {
+        const d = await api('/me/gostos', {
+          method: 'PUT',
+          body: JSON.stringify({ instrumento: $('pcSelInstrumento').value, genero: $('pcSelGenero').value })
+        });
+        perfil.instrumento = d.instrumento;
+        perfil.genero = d.genero;
+        desenharTags();
+        fecharGostos();
+      } catch (e) { gostosMsg.textContent = e.message; }
+      finally { b.disabled = false; }
+    });
+  
+    // ---------------- privacidade ----------------
+    $('pcSelPriv').addEventListener('change', async () => {
+      const sel = $('pcSelPriv'), msg = $('pcPrivMsg'), anterior = perfil.privacidade || 'publico';
+      sel.disabled = true; msg.textContent = '';
+      try {
+        const d = await api('/me/privacidade', { method: 'PUT', body: JSON.stringify({ privacidade: sel.value }) });
+        perfil.privacidade = d.privacidade;
+        msg.textContent = 'Salvo ✓';
+        setTimeout(() => { if (msg.textContent === 'Salvo ✓') msg.textContent = ''; }, 2000);
+      } catch (e) {
+        sel.value = anterior;
+        msg.textContent = e.message;
+      } finally { sel.disabled = false; }
+    });
+  
     // ---------------- seguir (botão do perfil de outra pessoa) ----------------
     $('pcBtnSeguir').addEventListener('click', async () => {
       const b = $('pcBtnSeguir');
       b.disabled = true;
       try {
         await api('/' + perfil.id + '/seguir', { method: perfil.euSigo ? 'DELETE' : 'POST' });
-        perfil.euSigo = !perfil.euSigo;
-        perfil.seguidores += perfil.euSigo ? 1 : -1;
-        pintarSeguir(); desenharContagens();
-        if (aba === 'seguidores') abrirAba('seguidores');
+        if (perfil.privacidade && perfil.privacidade !== 'publico') {
+          await recarregarPerfil();            // seguir ou deixar de seguir muda o que dá para ver
+        } else {
+          perfil.euSigo = !perfil.euSigo;
+          perfil.seguidores += perfil.euSigo ? 1 : -1;
+          pintarSeguir(); desenharContagens();
+          if (aba === 'seguidores') abrirAba('seguidores');
+        }
       } catch (e) { alert(e.message); }
       finally { b.disabled = false; }
     });
@@ -112,42 +242,42 @@
     const lista = $('pcLista');
   
     function vazio(texto, comBotaoConvidar) {
-        lista.innerHTML = '';
-        const d = document.createElement('div'); d.className = 'pc-vazio';
-        const img = document.createElement('img'); img.src = '../img/nota.png'; img.alt = '';
-        const p = document.createElement('p'); p.textContent = texto;
-        d.append(img, p);
-        if (comBotaoConvidar) {
-          const b = document.createElement('button');
-          b.type = 'button'; b.className = 'btn-primary pc-convidar';
-          b.innerHTML = '<i class="ph ph-share-network"></i><span>Convidar amigos</span>';
-          b.addEventListener('click', () => convidarAmigos(b));
-          d.appendChild(b);
-        }
-        lista.appendChild(d);
+      lista.innerHTML = '';
+      const d = document.createElement('div'); d.className = 'pc-vazio';
+      const img = document.createElement('img'); img.src = '../img/nota.png'; img.alt = '';
+      const p = document.createElement('p'); p.textContent = texto;
+      d.append(img, p);
+      if (comBotaoConvidar) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn-primary pc-convidar';
+        b.innerHTML = '<i class="ph ph-share-network"></i><span>Convidar amigos</span>';
+        b.addEventListener('click', () => convidarAmigos(b));
+        d.appendChild(b);
       }
-    
-      // Copia o link do NoteWave e abre a tela de compartilhar (quando o aparelho tem)
-      async function convidarAmigos(botao) {
-        const rotulo = botao.querySelector('span');
-        const original = rotulo.textContent;
-        const url = new URL('login.html', location.href).href;
-        const texto = 'Estou aprendendo música no NoteWave! Vem aprender comigo 🎵';
-    
-        let copiou = false;
-        try { await navigator.clipboard.writeText(texto + ' ' + url); copiou = true; } catch (e) {}
-    
-        if (navigator.share) {
-          try { await navigator.share({ title: 'NoteWave', text: texto, url }); return; }
-          catch (e) { if (e && e.name === 'AbortError') return; }
-        }
-        if (copiou) {
-          rotulo.textContent = 'Link copiado! ✓';
-          setTimeout(() => { rotulo.textContent = original; }, 2200);
-        } else {
-          window.prompt('Copie o link e envie para seus amigos:', url);
-        }
+      lista.appendChild(d);
+    }
+  
+    // Copia o link do NoteWave e abre a tela de compartilhar (quando o aparelho tem)
+    async function convidarAmigos(botao) {
+      const rotulo = botao.querySelector('span');
+      const original = rotulo.textContent;
+      const url = new URL('login.html', location.href).href;
+      const texto = 'Estou aprendendo música no NoteWave! Vem aprender comigo 🎵';
+  
+      let copiou = false;
+      try { await navigator.clipboard.writeText(texto + ' ' + url); copiou = true; } catch (e) {}
+  
+      if (navigator.share) {
+        try { await navigator.share({ title: 'NoteWave', text: texto, url }); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }
       }
+      if (copiou) {
+        rotulo.textContent = 'Link copiado! ✓';
+        setTimeout(() => { rotulo.textContent = original; }, 2200);
+      } else {
+        window.prompt('Copie o link e envie para seus amigos:', url);
+      }
+    }
   
     function textoVazio() {
       if (aba === 'seguindo') {
@@ -189,7 +319,7 @@
     }
   
     function desenharLista(itens) {
-        if (!itens.length) { vazio(textoVazio(), aba === 'seguidores' && perfil.souEu); return; }
+      if (!itens.length) { vazio(textoVazio(), aba === 'seguidores' && perfil.souEu); return; }
       lista.innerHTML = '';
       itens.forEach(p => lista.appendChild(linhaPessoa(p)));
     }
@@ -201,6 +331,12 @@
   
     async function abrirAba(nova) {
       aba = nova; pintarAbas();
+      if (perfil.restrito) {
+        vazio(perfil.privacidade === 'seguidores'
+          ? 'Siga ' + perfil.nome + ' para ver quem ela segue e quem a segue.'
+          : 'As listas deste perfil são privadas.');
+        return;
+      }
       if (nova === 'buscar') { vazio('Digite pelo menos 2 letras para encontrar pessoas.'); $('pcQ').focus(); return; }
       lista.textContent = 'Carregando…';
       try {
@@ -226,11 +362,11 @@
         itens.forEach(p => lista.appendChild(linhaPessoa(p)));
       } catch (e) { vazio(e.message); }
     }
-
-      // Em perfil de outra pessoa, volta para a página anterior (lista, busca, Journal...)
-  $('pcVoltar').addEventListener('click', e => {
-    if (perfil && !perfil.souEu && history.length > 1) { e.preventDefault(); history.back(); }
-  });
+  
+    // Em perfil de outra pessoa, volta para a página anterior (lista, busca, Journal...)
+    $('pcVoltar').addEventListener('click', e => {
+      if (perfil && !perfil.souEu && history.length > 1) { e.preventDefault(); history.back(); }
+    });
   
     // ---------------- iniciar ----------------
     (async function iniciar() {

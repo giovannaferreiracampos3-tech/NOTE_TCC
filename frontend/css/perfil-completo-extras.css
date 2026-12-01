@@ -1,0 +1,39 @@
+/* NoteWave – Perfil completo: estilos dos itens novos (carregue DEPOIS do perfil-completo.css) */
+
+/* Título por nível */
+.pc-titulo { font-size: 13px; font-weight: 800; color: var(--primary-blue); padding: 3px 12px; border-radius: 999px;
+    background: rgba(56, 132, 255, 0.12); }
+  
+  /* Instrumento e gênero favoritos */
+  .pc-tags { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .pc-tags-lista { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .pc-tag { font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px; color: var(--text-main);
+    border: 1px solid var(--border-light); background: var(--bg-color); }
+  .pc-link { border: 0; background: none; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; color: var(--primary-blue); }
+  .pc-link:hover { text-decoration: underline; }
+  
+  .pc-gostos-edit { width: 100%; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+  .pc-gostos-edit label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+  .pc-gostos-edit select, .pc-priv select { padding: 9px 12px; border-radius: 12px; border: 1px solid var(--border-light);
+    background: var(--bg-color); color: var(--text-main); font: inherit; font-size: 14px; }
+  .pc-gostos-edit select:focus, .pc-priv select:focus { outline: 0; border-color: var(--primary-blue); box-shadow: 0 0 0 3px rgba(56, 132, 255, 0.15); }
+  
+  /* Privacidade (só no meu perfil) */
+  .pc-priv { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--text-muted); }
+  .pc-priv label { font-weight: 700; }
+  .pc-priv .pc-msg { text-align: left; font-size: 12px; }
+  
+  /* Aviso de perfil fechado */
+  .pc-restrito { font-size: 15px; font-weight: 700; color: var(--text-muted); padding: 10px 16px; border-radius: 14px;
+    background: var(--bg-color); border: 1px dashed var(--border-light); }
+  
+  /* Segunda linha de números: recorde, desafios, medalhas */
+  .pc-stats2 .pc-stat { flex-direction: column; gap: 2px; text-align: center; }
+  
+  /* Progresso geral */
+  .pc-progresso { padding: 16px 20px; background: var(--card-bg); border: 1px solid var(--border-light); border-radius: 24px; }
+  .pc-prog-topo { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px;
+    font-size: 14px; font-weight: 700; color: var(--text-main); }
+  .pc-prog-topo b { font-size: 20px; font-weight: 800; }
+  .pc-prog-trilho { height: 12px; border-radius: 999px; overflow: hidden; background: var(--border-light); }
+  .pc-prog-barra { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #2a5298, #38bdf8); transition: width 0.6s ease; }

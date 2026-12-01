@@ -1,10 +1,40 @@
 /* perfilApi.js – NoteWave – Perfil completo: bio, seguir e seguidores (Express + PostgreSQL)
+   Também entrega: recorde de sequência, sequência de desafios, progresso geral,
+   título por nível, instrumento/gênero favoritos e privacidade do perfil.
    Uso no server.js:  app.use('/api/perfil', require('./perfilApi')(db));  */
    const express = require('express');
    const jwt = require('jsonwebtoken');
+   const { lerDias, sequenciaDeDias, registrarRecorde } = require('./sequencia');
+   
+   // Regras de desafios do Runner (o runnerApi já carrega; o require é só garantia)
+   global.window = global.window || {};
+   require('./regras/desafios.js');
+   const D = (global.window.NWRunner || {}).desafios;
    
    const SEGREDO = process.env.JWT_SECRET;
    const BIO_MAX = 200;
+   
+   // ---------- opções fixas (o servidor só aceita o que está nestas listas) ----------
+   const INSTRUMENTOS = [
+     { nome: 'Violão', icone: '🎸' }, { nome: 'Guitarra', icone: '🎸' }, { nome: 'Baixo', icone: '🎸' },
+     { nome: 'Ukulele', icone: '🪕' }, { nome: 'Piano', icone: '🎹' }, { nome: 'Teclado', icone: '🎹' },
+     { nome: 'Bateria', icone: '🥁' }, { nome: 'Violino', icone: '🎻' }, { nome: 'Saxofone', icone: '🎷' },
+     { nome: 'Trompete', icone: '🎺' }, { nome: 'Flauta', icone: '🎶' }, { nome: 'Canto', icone: '🎤' },
+     { nome: 'Outro', icone: '🎼' }
+   ];
+   const GENEROS = [
+     'MPB', 'Pop', 'Rock', 'Sertanejo', 'Samba', 'Pagode', 'Forró', 'Funk', 'Rap / Hip hop',
+     'Jazz', 'Blues', 'Clássica', 'Gospel', 'Eletrônica', 'Reggae', 'Outro'
+   ];
+   const PRIVACIDADES = ['publico', 'seguidores', 'privado'];
+   
+   // Título pelo número de medalhas (0, 1, 2, 3). Mude os nomes à vontade.
+   const TITULOS = ['Aprendiz', 'Instrumentista', 'Solista', 'Maestro'];
+   
+   // Quantas lições existem em cada clave (licoesDeNotasSol.length e licoesDeNotasFa.length do front).
+   // Se você adicionar ou remover lições, mude estes números. Se algum for 0, o progresso geral some do perfil social.
+   const TOTAL_LICOES = { sol: 14, fa: 14 };
+   const VALOR_ATIVIDADE = 25;
    
    function usuarioDaRequisicao(req) {
      const h = req.headers.authorization || '';
@@ -33,17 +63,57 @@
      return null;
    }
    
-   // Dias seguidos de estudo (fuso de São Paulo). Se ainda não estudou hoje, conta a partir de ontem.
-   function sequenciaDeDias(dias) {
-     const set = new Set(dias.filter(d => typeof d === 'string'));
-     const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
-     const d = new Date(hoje + 'T12:00:00Z');
-     const iso = x => x.toISOString().slice(0, 10);
-     if (!set.has(iso(d))) d.setUTCDate(d.getUTCDate() - 1);
-     let n = 0;
-     while (set.has(iso(d)) && n < 3650) { n++; d.setUTCDate(d.getUTCDate() - 1); }
-     return n;
+   // ---------- cálculos que dependem do progresso salvo na conta ----------
+   
+   // Mesmas regras das medalhas do front (perfil.js / medalhas.html)
+   function contarMedalhas(mapa) {
+     let modulos = {};
+     try { modulos = JSON.parse(mapa.get('progressoModulos')) || {}; } catch (e) { /* sem progresso salvo */ }
+     const recife = ['ouvir', 'pauta', 'sobe', 'teoria'].every(id => Number(mapa.get('status_mar_' + id)) === 3);
+     return [
+       mapa.get('medalha_clave_sol') === 'true' || modulos.modulo1 === 100,
+       mapa.get('medalha_clave_fa') === 'true' || modulos.modulo2 === 100,
+       mapa.get('medalha_recife') === 'true' || recife
+     ].filter(Boolean).length;
    }
+   
+   // Mesma conta do painel: 4 atividades de 25% (leitura Sol, lições Sol, leitura Fá, lições Fá)
+   function progressoGeral(mapa) {
+     if (!TOTAL_LICOES.sol || !TOTAL_LICOES.fa) return null;
+     const feitas = prefixo => {
+       let n = 0;
+       for (const [chave, valor] of mapa) if (chave.startsWith(prefixo) && valor) n++;
+       return n;
+     };
+     const parte = (n, total) => Math.min(n / total, 1) * VALOR_ATIVIDADE;
+     const total =
+       (mapa.get('status_leitura_sol_concluida') === 'true' ? VALOR_ATIVIDADE : 0) +
+       parte(feitas('status_sol_concluido_licao_'), TOTAL_LICOES.sol) +
+       (mapa.get('status_leitura_fa_concluida') === 'true' ? VALOR_ATIVIDADE : 0) +
+       parte(feitas('status_fa_concluido_licao_'), TOTAL_LICOES.fa);
+     return Math.round(total);
+   }
+   
+   // Coluna JSON do Runner pode vir como texto ou já como objeto
+   function lerJson(t) {
+     if (t == null) return null;
+     if (typeof t !== 'string') return t;
+     try { return JSON.parse(t); } catch (e) { return null; }
+   }
+   
+   // Dias seguidos cumprindo desafios (mesma regra do runnerApi.js)
+   function sequenciaDesafios(bruto) {
+     const s = lerJson(bruto), st = s && s.streak;
+     if (!st || !D) return 0;
+     const hoje = D.chaveDia();
+     return (st.ultimo === hoje || st.ultimo === D.diaAnterior(hoje)) ? (st.n | 0) : 0;
+   }
+   
+   const acharInstrumento = nome => INSTRUMENTOS.find(i => i.nome === nome) || null;
+   
+   // Quem pode ver o perfil completo?
+   const podeVer = (souEu, privacidade, euSigo) =>
+     souEu || privacidade === 'publico' || (privacidade === 'seguidores' && !!euSigo);
    
    module.exports = function (db) {
      const router = express.Router();
@@ -60,6 +130,12 @@
    
      // $1 = quem está olhando
      const EU_SIGO = `EXISTS (SELECT 1 FROM seguidores x WHERE x.id_seguidor = $1 AND x.id_seguido = u.id_usuario)`;
+   
+     // ---------- OPÇÕES DOS SELECTS (precisa vir antes de '/:id') ----------
+     router.get('/opcoes', seguro(async (req, res) => {
+       const eu = exigir(req, res); if (!eu) return;
+       res.json({ instrumentos: INSTRUMENTOS, generos: GENEROS, privacidades: PRIVACIDADES });
+     }));
    
      // ---------- BUSCAR PESSOAS (precisa vir antes de '/:id') ----------
      router.get('/busca', seguro(async (req, res) => {
@@ -88,6 +164,28 @@
        res.json({ bio });
      }));
    
+     // ---------- EDITAR INSTRUMENTO E GÊNERO FAVORITOS ----------
+     router.put('/me/gostos', seguro(async (req, res) => {
+       const eu = exigir(req, res); if (!eu) return;
+       const b = req.body || {};
+       const instrumento = String(b.instrumento ?? '').trim();
+       const genero = String(b.genero ?? '').trim();
+       if (instrumento && !acharInstrumento(instrumento)) return res.status(400).json({ erro: 'Instrumento inválido.' });
+       if (genero && !GENEROS.includes(genero)) return res.status(400).json({ erro: 'Gênero inválido.' });
+       await db.query('UPDATE usuarios SET instrumento = $1, genero = $2 WHERE id_usuario = $3',
+         [instrumento || null, genero || null, eu]);
+       res.json({ instrumento: acharInstrumento(instrumento), genero: genero || null });
+     }));
+   
+     // ---------- EDITAR PRIVACIDADE ----------
+     router.put('/me/privacidade', seguro(async (req, res) => {
+       const eu = exigir(req, res); if (!eu) return;
+       const privacidade = String((req.body || {}).privacidade ?? '');
+       if (!PRIVACIDADES.includes(privacidade)) return res.status(400).json({ erro: 'Opção de privacidade inválida.' });
+       await db.query('UPDATE usuarios SET privacidade = $1 WHERE id_usuario = $2', [privacidade, eu]);
+       res.json({ privacidade });
+     }));
+   
      // ---------- VER UM PERFIL ('me' = o meu) ----------
      router.get('/:id', seguro(async (req, res) => {
        const eu = exigir(req, res); if (!eu) return;
@@ -97,7 +195,9 @@
        const { rows: [p] } = await db.query(
          `SELECT u.id_usuario AS id, u.nome, u.foto, u.bio, u.termos_aceitos_em AS desde,
                  (u.papel = 'equipe') AS equipe,
+                 u.privacidade, u.recorde_sequencia AS recorde, u.instrumento, u.genero,
                  COALESCE(r.saldo, 0)::int AS moedas,
+                 r.desafios AS desafios_raw,
                  (SELECT COUNT(*)::int FROM seguidores WHERE id_seguido = u.id_usuario) AS seguidores,
                  (SELECT COUNT(*)::int FROM seguidores WHERE id_seguidor = u.id_usuario) AS seguindo,
                  ${EU_SIGO} AS "euSigo"
@@ -105,13 +205,41 @@
           WHERE u.id_usuario = $2`, [eu, id]);
        if (!p) return res.status(404).json({ erro: 'Perfil não encontrado.' });
    
-       const { rows: [pr] } = await db.query(
-         `SELECT valor FROM progresso_usuario WHERE id_usuario = $1 AND chave = 'noteWave_diasEstudo'`, [id]);
-       let dias = [];
-       try { dias = JSON.parse(pr && pr.valor); } catch (e) {}
-       if (!Array.isArray(dias)) dias = [];
+       const souEu = id === eu;
    
-       res.json({ ...p, souEu: id === eu, sequencia: sequenciaDeDias(dias) });
+       // Perfil fechado para quem está olhando: só o básico
+       if (!podeVer(souEu, p.privacidade, p.euSigo)) {
+         return res.json({
+           id: p.id, nome: p.nome, foto: p.foto, equipe: p.equipe,
+           seguidores: p.seguidores, seguindo: p.seguindo, euSigo: p.euSigo,
+           privacidade: p.privacidade, souEu: false, restrito: true
+         });
+       }
+   
+       // Só as chaves que este perfil usa (o caderno e outros textos grandes ficam de fora)
+       const { rows: linhas } = await db.query(
+         `SELECT chave, valor FROM progresso_usuario
+          WHERE id_usuario = $1 AND (chave ~ '^(status_|medalha_)' OR chave IN ('noteWave_diasEstudo', 'progressoModulos'))`, [id]);
+       const mapa = new Map(linhas.map(l => [l.chave, l.valor]));
+   
+       const dias = lerDias(mapa.get('noteWave_diasEstudo'));
+       const sequencia = sequenciaDeDias(dias);
+       const recordeSalvo = souEu ? await registrarRecorde(db, id, mapa.get('noteWave_diasEstudo')) : p.recorde;
+       const medalhas = contarMedalhas(mapa);
+   
+       const { desafios_raw, ...publico } = p;
+       res.json({
+         ...publico,
+         souEu, restrito: false,
+         sequencia,
+         recorde: Math.max(recordeSalvo, sequencia),
+         sequenciaDesafios: sequenciaDesafios(desafios_raw),
+         medalhas,
+         titulo: TITULOS[Math.min(medalhas, TITULOS.length - 1)],
+         progressoGeral: progressoGeral(mapa),
+         instrumento: acharInstrumento(p.instrumento),
+         genero: p.genero || null
+       });
      }));
    
      // ---------- SEGUIR / DEIXAR DE SEGUIR ----------
@@ -139,6 +267,15 @@
        const eu = exigir(req, res); if (!eu) return;
        const id = req.params.id === 'me' ? eu : Number(req.params.id);
        if (!Number.isInteger(id)) return res.status(400).json({ erro: 'Perfil inválido.' });
+   
+       // As listas seguem a privacidade do perfil
+       const { rows: [alvo] } = await db.query(
+         `SELECT u.privacidade, ${EU_SIGO} AS "euSigo" FROM usuarios u WHERE u.id_usuario = $2`, [eu, id]);
+       if (!alvo) return res.status(404).json({ erro: 'Perfil não encontrado.' });
+       if (!podeVer(id === eu, alvo.privacidade, alvo.euSigo)) {
+         return res.status(403).json({ erro: 'Este perfil é privado.' });
+       }
+   
        const [junta, filtro] = quem === 'seguidores' ? ['s.id_seguidor', 's.id_seguido'] : ['s.id_seguido', 's.id_seguidor'];
        const { rows } = await db.query(
          `SELECT u.id_usuario AS id, u.nome, u.foto, (u.papel = 'equipe') AS equipe,

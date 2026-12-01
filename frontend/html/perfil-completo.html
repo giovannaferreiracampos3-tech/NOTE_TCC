@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="../css/tema.css">
   <link rel="stylesheet" href="../css/responsivo.css">
   <link rel="stylesheet" href="../css/perfil-completo.css">
+  <link rel="stylesheet" href="../css/perfil-completo-extras.css">
   <link rel="icon" type="image/png" href="../img/nota.png">
 </head>
 <body>
@@ -37,6 +38,7 @@
 
           <div class="pc-info">
             <h1 id="pcNome">Carregando…</h1>
+            <p class="pc-titulo" id="pcTitulo" hidden></p>
             <p class="pc-desde" id="pcDesde"></p>
             <p class="pc-bio" id="pcBio"></p>
 
@@ -52,15 +54,41 @@
               </div>
             </div>
 
+            <div class="pc-tags" id="pcTags" hidden>
+              <div class="pc-tags-lista" id="pcTagsLista"></div>
+              <button type="button" id="pcBtnGostos" class="pc-link" hidden>Escolher instrumento e gênero</button>
+              <div class="pc-gostos-edit" id="pcGostosEdit" hidden>
+                <label>Instrumento favorito <select id="pcSelInstrumento"></select></label>
+                <label>Gênero favorito <select id="pcSelGenero"></select></label>
+                <div class="pc-bio-rodape"><span></span><span id="pcGostosMsg" class="pc-msg" role="status"></span></div>
+                <div class="pc-botoes">
+                  <button type="button" id="pcGostosCancelar" class="btn-secondary">Cancelar</button>
+                  <button type="button" id="pcGostosSalvar" class="btn-primary">Salvar</button>
+                </div>
+              </div>
+            </div>
+
             <div class="pc-botoes">
               <button type="button" id="pcBtnEditarBio" class="btn-secondary" hidden><i class="ph ph-pencil-simple"></i>Editar bio</button>
               <button type="button" id="pcBtnSeguir" class="btn-primary" hidden>Seguir</button>
+            </div>
+
+            <div class="pc-priv" id="pcPriv" hidden>
+              <label for="pcSelPriv">Quem pode ver meu perfil</label>
+              <select id="pcSelPriv">
+                <option value="publico">Todos</option>
+                <option value="seguidores">Só quem me segue</option>
+                <option value="privado">Só eu</option>
+              </select>
+              <span id="pcPrivMsg" class="pc-msg" role="status"></span>
             </div>
 
             <div class="pc-contagens">
               <button type="button" data-aba="seguindo"><b id="pcQtdSeguindo">0</b>Segue</button>
               <button type="button" data-aba="seguidores"><b id="pcQtdSeguidores">0</b>Seguidores</button>
             </div>
+
+            <p class="pc-restrito" id="pcRestrito" hidden></p>
           </div>
         </section>
 
@@ -68,6 +96,17 @@
           <div class="pc-stats">
             <div class="pc-stat"><span>🔥</span><b id="pcSeq">0</b><small>dias</small></div>
             <div class="pc-stat"><span>🪙</span><b id="pcMoedas">0</b><small>moedas</small></div>
+          </div>
+
+          <div class="pc-stats pc-stats2" id="pcStats2">
+            <div class="pc-stat" title="Maior sequência de dias estudando"><span>🏆</span><b id="pcRecorde">0</b><small>recorde</small></div>
+            <div class="pc-stat" title="Dias seguidos cumprindo desafios do Runner"><span>🎯</span><b id="pcSeqDesafios">0</b><small>desafios</small></div>
+            <div class="pc-stat" title="Medalhas conquistadas"><span>🏅</span><b id="pcMedalhas">0</b><small>medalhas</small></div>
+          </div>
+
+          <div class="pc-progresso" id="pcProgresso" hidden>
+            <div class="pc-prog-topo"><span>Progresso geral</span><b id="pcProgTexto">0%</b></div>
+            <div class="pc-prog-trilho"><div class="pc-prog-barra" id="pcProgBarra"></div></div>
           </div>
 
           <div class="pc-painel">

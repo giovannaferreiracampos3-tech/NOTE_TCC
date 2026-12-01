@@ -9,6 +9,7 @@ const crypto = require('crypto');
 const { OAuth2Client } = require('google-auth-library');
 const nodemailer = require('nodemailer');
 const rateLimit = require('express-rate-limit');
+const { registrarRecorde } = require('./sequencia');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -429,6 +430,13 @@ app.put('/api/progresso', autenticar, async (req, res) => {
         }
 
         await conn.query('COMMIT');
+
+        // Atualiza o recorde de sequência quando os dias de estudo são salvos
+        if (dados.noteWave_diasEstudo) {
+            try { await registrarRecorde(db, idUsuario, dados.noteWave_diasEstudo); }
+            catch (e) { console.error('ERRO AO REGISTRAR RECORDE:', e.message); }
+        }
+
         return res.json({ ok: true });
     } catch (e) {
         await conn.query('ROLLBACK').catch(() => {});
