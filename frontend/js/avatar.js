@@ -166,7 +166,33 @@
         const esp = s => `<g transform="translate(200 0) scale(-1 1)">${s}</g>`;
         const par = s => s + esp(s);
         const fio = (c, d, w = 2) => `<path d="${d}" fill="none" stroke="${tom(c, -.3)}" stroke-opacity=".45" stroke-width="${w}" stroke-linecap="round"/>`;
-        const bolas = (c, pts) => `<g fill="${c}">${pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
+        /* ---- CACHOS: cada cacho é um círculo com volume (espiral escura + brilho), assim o cabelo
+           parece feito de cachos de verdade e não de bolas lisas. "bolas" agora usa esses cachos. ---- */
+        const lumi = c => { const n = parseInt(c.slice(1), 16); return (n >> 16 & 255) * .3 + (n >> 8 & 255) * .6 + (n & 255) * .1; };
+        const r1 = v => +v.toFixed(1);
+        const curl = (x, y, r, c) => {
+          const sw = lumi(c) < 80 ? tom(c, .34) : tom(c, -.3);   // cabelo escuro: espiral clara; claro: espiral escura
+          return `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="${c}"/>`
+            + `<path d="M${r1(x + r * .5)} ${r1(y - r * .1)}A${r1(r * .5)} ${r1(r * .5)} 0 1 1 ${r1(x - r * .1)} ${r1(y + r * .5)}" fill="none" stroke="${sw}" stroke-opacity=".6" stroke-width="${r1(Math.max(1.4, r * .17))}" stroke-linecap="round"/>`
+            + `<path d="M${r1(x - r * .68)} ${r1(y + r * .02)}A${r1(r * .68)} ${r1(r * .68)} 0 0 1 ${r1(x - r * .02)} ${r1(y - r * .68)}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="${r1(Math.max(1.6, r * .2))}" stroke-linecap="round"/>`;
+        };
+        const curls = (c, pts) => pts.map(([x, y, r]) => curl(x, y, r, c)).join('');
+        const bolas = curls;
+        /* anel de cachos ao longo de um arco de elipse (ângulos em graus; 270 = topo da cabeça) */
+        const anel = (c, cx, cy, rx, ry, n, r, a0, a1) => {
+          let s = '';
+          for (let i = 0; i < n; i++) {
+            const a = (a0 + (a1 - a0) * i / (n - 1)) * Math.PI / 180;
+            s += curl(cx + rx * Math.cos(a), cy + ry * Math.sin(a), r * (i % 2 ? 1.1 : .92), c);
+          }
+          return s;
+        };
+        /* cacho em espiral caindo (cada bolinha menor que a anterior, ziguezagueando) */
+        const espiral = (c, x, y, n, r, dx = 4, dir = 1) => {
+          let s = '';
+          for (let i = 0; i < n; i++) s += curl(x + Math.sin(i * 1.3) * dx * dir, y + i * r * 1.2, r * (1 - i / (n * 1.7)), c);
+          return s;
+        };
         /* O cabelo é desenhado a partir do próprio contorno do rosto (f): preenchimento + borda grossa,
            recortados por uma região (A) que define a linha do cabelo e a costeleta. Assim ele cola na cabeça
            em qualquer formato de rosto. "vol" acrescenta volume por cima. */
@@ -219,7 +245,7 @@
           { back: c => `<path d="${M_MED}" fill="${c}"/>`, front: c => `<path d="${F_LADO}" fill="${c}"/>` },
           /* 3 black power */
           {
-            back: c => `<g fill="${c}"><ellipse cx="100" cy="72" rx="54" ry="48"/>${[...Array(13)].map((_, k) => { const a = (155 + k * 19) * Math.PI / 180; return `<circle cx="${100 + 51 * Math.cos(a)}" cy="${72 + 46 * Math.sin(a)}" r="18"/>`; }).join('')}</g>`,
+            back: c => `<ellipse cx="100" cy="74" rx="54" ry="48" fill="${tom(c, -.15)}"/>` + anel(c, 100, 74, 56, 50, 19, 15, 150, 390) + anel(c, 100, 78, 38, 34, 11, 15, 165, 375),
             front: c => bolas(c, [[72, 58, 11], [86, 50, 12], [100, 47, 12], [114, 50, 12], [128, 58, 11], [62, 72, 9], [138, 72, 9]])
           },
           /* 4 coque */
@@ -231,7 +257,7 @@
           },
           /* 6 cacheado longo */
           {
-            back: c => `<path d="${M_ONDA}" fill="${c}"/>` + bolas(c, [[44, 112, 14], [42, 136, 14], [46, 158, 13], [156, 112, 14], [158, 136, 14], [154, 158, 13], [60, 40, 16], [140, 40, 16], [100, 24, 18]]),
+            back: c => `<path d="${M_ONDA}" fill="${tom(c, -.14)}"/>` + anel(c, 100, 74, 56, 50, 15, 17, 155, 385) + espiral(c, 44, 108, 7, 14, 3, 1) + espiral(c, 156, 108, 7, 14, 3, -1),
             front: c => bolas(c, [[70, 60, 12], [84, 52, 13], [100, 49, 13], [116, 52, 13], [130, 60, 12], [64, 76, 10], [136, 76, 10]])
           },
           /* 7 tranças */
@@ -343,6 +369,57 @@
           {
             back: c => `<path d="${M_MED}" fill="${c}"/>`,
             front: c => `<path d="M50 90C42 40 70 20 102 20C134 20 158 40 150 90H138C138 84 134 78 126 76C116 74 108 62 100 52C92 62 84 74 74 76C66 78 62 84 62 90H50Z" fill="${c}"/>`
+          },
+          /* ---- cacheados novos (38-46) ---- */
+          /* 38 cachos longos: coroa de cachos + cachos em espiral caindo nos ombros */
+          {
+            back: c => `<path d="${M_LONGO}" fill="${tom(c, -.14)}"/>` + anel(c, 100, 72, 56, 50, 15, 17, 158, 382) + espiral(c, 46, 100, 7, 13, 3, 1) + espiral(c, 154, 100, 7, 13, 3, -1),
+            front: c => espiral(c, 55, 100, 8, 12, 3.5, 1) + espiral(c, 145, 100, 8, 12, 3.5, -1)
+              + curls(c, [[66, 72, 10], [76, 60, 11], [89, 52, 12], [103, 49, 12], [117, 52, 12], [129, 60, 11], [136, 72, 10]])
+          },
+          /* 39 cacheado volumoso: cachos grandes até o queixo */
+          {
+            back: c => `<ellipse cx="100" cy="86" rx="58" ry="54" fill="${tom(c, -.14)}"/>` + anel(c, 100, 74, 58, 52, 14, 19, 150, 390)
+              + par(curls(c, [[47, 104, 16], [44, 124, 15], [50, 140, 12]])),
+            front: c => curls(c, [[70, 60, 12], [84, 52, 13], [100, 49, 13], [116, 52, 13], [130, 60, 12], [63, 78, 10], [137, 78, 10]])
+          },
+          /* 40 cacheado com franja de cachos */
+          {
+            back: c => `<path d="${M_BOB}" fill="${tom(c, -.14)}"/>` + anel(c, 100, 72, 54, 48, 13, 16, 160, 380) + par(curls(c, [[48, 106, 14], [46, 126, 13], [52, 142, 11]])),
+            front: c => curls(c, [[72, 62, 10], [82, 58, 10.5], [92, 56, 10], [102, 55, 10.5], [112, 56, 10], [122, 58, 10.5], [132, 62, 10], [64, 76, 9], [136, 76, 9]])
+          },
+          /* 41 dois puffs */
+          {
+            back: c => `<path d="${M_CAP}" fill="${tom(c, -.14)}"/>` + par(curls(c, [[62, 30, 14], [49, 38, 10], [75, 36, 10], [57, 16, 10], [70, 17, 10], [62, 46, 9]])),
+            front: c => `<path d="${F_ARCO}" fill="${c}"/>` + curls(c, [[80, 56, 7], [91, 53, 7], [102, 52, 7], [113, 53, 7], [124, 56, 7]])
+              + par(`<rect x="52" y="40" width="20" height="6" rx="3" fill="#ec4899" transform="rotate(-20 62 43)"/>`)
+          },
+          /* 42 bob cacheado */
+          {
+            back: c => `<path d="${M_BOB}" fill="${tom(c, -.14)}"/>` + anel(c, 100, 72, 56, 50, 15, 16, 155, 385) + par(curls(c, [[46, 108, 15], [45, 128, 14], [51, 142, 12]])),
+            front: c => curls(c, [[68, 70, 10], [78, 58, 11], [91, 52, 12], [104, 50, 12], [117, 53, 12], [129, 60, 11], [136, 72, 10]])
+          },
+          /* 43 cacheado de lado: um lado longo, o outro curto */
+          {
+            back: c => `<path d="${M_MED}" fill="${tom(c, -.14)}"/>` + anel(c, 100, 72, 56, 50, 15, 17, 155, 385) + espiral(c, 47, 104, 9, 13, 3.5, 1) + curls(c, [[153, 106, 14], [155, 124, 12]]),
+            front: c => espiral(c, 57, 86, 5, 11, 3, 1) + curls(c, [[66, 70, 11], [76, 58, 12], [90, 51, 13], [106, 49, 13], [120, 53, 12], [132, 62, 11], [138, 76, 9]])
+          },
+          /* 44 rabo cacheado */
+          {
+            back: c => `<path d="${M_CAP}" fill="${tom(c, -.14)}"/>` + curls(c, [[152, 40, 15], [165, 56, 13], [156, 72, 13]]) + espiral(c, 164, 84, 7, 12, 4, -1),
+            front: c => `<path d="${F_ARCO}" fill="${c}"/>` + curls(c, [[80, 56, 7], [91, 53, 7], [102, 52, 7], [113, 53, 7], [124, 56, 7]])
+              + `<rect x="132" y="38" width="16" height="7" rx="3.5" fill="#ec4899" transform="rotate(-35 140 41)"/>`
+          },
+          /* 45 twist-out: cachos pequenos e definidos */
+          {
+            back: c => `<ellipse cx="100" cy="84" rx="54" ry="50" fill="${tom(c, -.14)}"/>` + anel(c, 100, 74, 55, 49, 20, 12, 150, 390) + anel(c, 100, 78, 40, 34, 12, 12, 160, 380),
+            front: c => curls(c, [[70, 62, 9], [80, 55, 9], [90, 51, 9], [100, 49, 9], [110, 51, 9], [120, 55, 9], [130, 62, 9], [63, 78, 8], [137, 78, 8]])
+          },
+          /* 46 chiquinhas cacheadas */
+          {
+            back: c => `<path d="${M_CAP}" fill="${tom(c, -.14)}"/>` + par(curls(c, [[44, 90, 14], [37, 106, 12], [48, 108, 11]]) + espiral(c, 42, 116, 6, 12, 3, 1)),
+            front: c => `<path d="${F_ARCO}" fill="${c}"/>` + curls(c, [[80, 56, 7], [91, 53, 7], [102, 52, 7], [113, 53, 7], [124, 56, 7]])
+              + par(`<circle cx="52" cy="86" r="6" fill="#ec4899"/>`)
           }
         ];
       
@@ -563,7 +640,8 @@
           boca: ['Sorriso', 'Aberta', 'Neutra', 'Cantando', 'Risadinha', 'Sorriso de lado', 'Beijinho', 'Língua de fora', 'Covinhas', 'Gargalhada'],
           cabelo: ['Careca', 'Curto', 'Liso médio', 'Black power', 'Coque', 'Maria-chiquinha', 'Cacheado longo', 'Tranças', 'Dreads', 'Raspado', 'Hijab', 'Turbante', 'Ondas de surfista',
             'Chanel', 'Longo liso', 'Rabo de cavalo', 'Coques duplos', 'Topete', 'Cachos curtos', 'Franja de lado', 'Moicano', 'Undercut', 'Longo ondulado',
-            'Social', 'Degradê', 'Flat top', 'Espetado', 'Crespo curto', 'Rente com risco', 'Para trás', 'Coque masculino', 'Cacheado com fade', 'Franja francesa', 'Mullet', 'Trancinhas rente', 'Bagunçado', 'Longo com coque alto', 'Franja cortininha'],
+            'Social', 'Degradê', 'Flat top', 'Espetado', 'Crespo curto', 'Rente com risco', 'Para trás', 'Coque masculino', 'Cacheado com fade', 'Franja francesa', 'Mullet', 'Trancinhas rente', 'Bagunçado', 'Longo com coque alto', 'Franja cortininha',
+            'Cachos longos', 'Cacheado volumoso', 'Cacheado com franja', 'Dois puffs', 'Bob cacheado', 'Cacheado de lado', 'Rabo cacheado', 'Twist-out', 'Chiquinhas cacheadas'],
           barba: ['Sem barba', 'Bigode', 'Barba rala', 'Barba cheia', 'Cavanhaque', 'Costeletas', 'Barba longa'],
           oculos: ['Sem óculos', 'Redondo', 'Quadrado', 'Escuro', 'Sol azul-mar', 'Sol coração', 'Gatinho', 'Aviador', 'Hexagonal'],
           acess: ['Nenhum', 'Fone de música', 'Boné com notinha', 'Laço', 'Florzinha', 'Chapéu de palha', 'Hibisco', 'Colar de conchas', 'Aparelho auditivo',
