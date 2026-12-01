@@ -822,3 +822,7 @@ color: #c53030;
 .story-msg { min-height: 18px; font-size: 13px; font-weight: 600; color: #e53e3e; }
 .story-msg.ok { color: #2e9d4a; }
 .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Story já visto: anel cinza */
+.avatar-wrap.tem-story.story-visto::before { background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%); }
+.dark-mode .avatar-wrap.tem-story.story-visto::before { background: linear-gradient(135deg, #475569 0%, #334155 100%); }

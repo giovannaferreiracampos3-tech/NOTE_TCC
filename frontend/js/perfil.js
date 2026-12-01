@@ -160,6 +160,13 @@ const btnPostarStory = $('btnPostarStory');
 let timerStory = null;
 let meusStories = [];
 
+// Anel cinza quando eu já vi todos os meus stories ativos
+function atualizarAnelVisto() {
+  if (!avatarWrap) return;
+  const visto = meusStories.length > 0 && window.NWStories && NWStories.todosVistos(meusStories);
+  avatarWrap.classList.toggle('story-visto', !!visto);
+}
+
 // Pergunta ao servidor se tenho story ativo e programa o anel para sumir na hora certa
 async function atualizarAnelStory() {
   if (!avatarWrap || !token()) return;
@@ -170,6 +177,7 @@ async function atualizarAnelStory() {
     meusStories = lista;
     clearTimeout(timerStory);
     avatarWrap.classList.toggle('tem-story', lista.length > 0);
+    atualizarAnelVisto();
     if (lista.length) {
       const restante = Math.max(...lista.map(s => Number(s.segundosRestantes) || 0));
       timerStory = setTimeout(atualizarAnelStory, (Math.max(restante, 1) + 1) * 1000);
@@ -348,6 +356,7 @@ if (avatarWrap && avatarTrigger) {
 
 atualizarAnelStory();
 window.addEventListener('nw-story', atualizarAnelStory);   // a tela de postar vai disparar isso ao terminar
+window.addEventListener('nw-story-visto', atualizarAnelVisto);
     
       // ---------------------------------------------------------------
       // 3. MEDALHAS (mesmas chaves e regras da página medalhas.html)

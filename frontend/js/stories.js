@@ -8,6 +8,24 @@
     const fotoUrl = p => !p ? '../img/nota.png' : /^https?:|^data:|^blob:/.test(p) ? p : HOST + p;
     const token = () => ls.getItem('token');
     const authHeaders = () => ({ Authorization: 'Bearer ' + token() });
+
+      // ---------- "já vi": guarda no navegador os ids dos stories vistos ----------
+  const CHAVE_VISTOS = 'noteWave_storiesVistos';
+  function lerVistos() {
+    try { const v = JSON.parse(ls.getItem(CHAVE_VISTOS)); return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+  }
+  function marcarVisto(id) {
+    const v = lerVistos();
+    if (v.includes(id)) return;
+    v.push(id);
+    try { ls.setItem(CHAVE_VISTOS, JSON.stringify(v.slice(-300))); } catch (e) {}
+    window.dispatchEvent(new CustomEvent('nw-story-visto'));
+  }
+  function todosVistos(stories) {
+    const v = new Set(lerVistos());
+    return stories.length > 0 && stories.every(s => v.has(s.id));
+  }
   
     const MED = {
       medalha_clave_sol: { titulo: 'Clave de Sol', svg: '<path fill="currentColor" d="M54.5,9 C50.1,9 46.2,16.5 45.1,25.4 C38.3,29.8 33.2,36.5 33.2,46.1 C33.2,58.3 42.1,65.2 50.5,65.2 C59.2,65.2 65.5,58.1 65.5,48.5 C65.5,41.3 61.2,35.4 55.3,32.3 C53.2,23.1 55.4,12.5 58.1,9.8 C56.8,9.2 55.7,9 54.5,9 Z M51.5,59.5 C46.2,59.5 40.8,55.1 40.8,47.2 C40.8,40.5 45.1,34.9 51.2,32.8 C53.2,41.2 57.1,51.8 59.2,56.8 C57.2,58.7 54.5,59.5 51.5,59.5 Z M53.5,67 C48.5,67 44,70.5 44,75.5 C44,80.5 48.5,84.5 53.5,84.5 C58.5,84.5 62.5,80.5 62.5,75.5 C62.5,70.5 58.5,67 53.5,67 Z"/>' },
@@ -77,6 +95,7 @@
       }
       function mostra() {
         const grupo = grupos[g], story = grupo.stories[s];
+        marcarVisto(story.id);
         barras.innerHTML = '';
         grupo.stories.forEach((_, i) => {
           const b = document.createElement('div');
@@ -174,28 +193,36 @@
     }
   
     function montarBarra(el) {
-      if (!el || !token()) return;
-      el.classList.add('st-bar');
-      async function render() {
-        let lista;
-        try { lista = await buscarAtivos(); } catch (e) { return; }
-        const grupos = agrupar(lista);
-        el.innerHTML = '';
-        el.hidden = !grupos.length;
-        grupos.forEach((grupo, i) => {
-          const b = document.createElement('button');
-          b.type = 'button'; b.className = 'st-item';
-          b.innerHTML = '<div class="st-ring"><img alt=""></div><span></span>';
-          b.querySelector('img').src = fotoUrl(grupo.autorFoto);
-          b.querySelector('span').textContent = grupo.meu ? 'Você' : grupo.autor;
-          b.addEventListener('click', () => abrir(grupos, i));
-          el.appendChild(b);
-        });
+        if (!el || !token()) return;
+        el.classList.add('st-bar');
+        let itens = [];
+        const pintar = () => itens.forEach(({ b, grupo }) => b.classList.toggle('visto', todosVistos(grupo.stories)));
+    
+        async function render() {
+          let lista;
+          try { lista = await buscarAtivos(); } catch (e) { return; }
+          const grupos = agrupar(lista);
+          el.innerHTML = '';
+          el.hidden = !grupos.length;
+          itens = [];
+          grupos.forEach((grupo, i) => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'st-item';
+            b.innerHTML = '<div class="st-ring"><img alt=""></div><span></span>';
+            b.querySelector('img').src = fotoUrl(grupo.autorFoto);
+            b.querySelector('span').textContent = grupo.meu ? 'Você' : grupo.autor;
+            b.addEventListener('click', () => abrir(grupos, i));
+            el.appendChild(b);
+            itens.push({ b, grupo });
+          });
+          pintar();
+        }
+        window.addEventListener('nw-story', render);
+        window.addEventListener('nw-story-visto', pintar);   // fica cinza assim que a pessoa vê
+        setInterval(render, 5 * 60 * 1000);
+        render();
       }
-      window.addEventListener('nw-story', render);
-      setInterval(render, 5 * 60 * 1000);   // some sozinho quando o story vence
-      render();
-    }
   
-    window.NWStories = { abrir, montarBarra };
+    
+    window.NWStories = { abrir, montarBarra, todosVistos };
   })();
