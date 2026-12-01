@@ -391,58 +391,99 @@
           `<g transform="translate(72 54) rotate(-20)"><path d="M0 9L-10 -4Q0 -15 10 -4Z" fill="#fbcfe8" stroke="#f472b6" stroke-width="2" stroke-linejoin="round"/><path d="M0 9V-8M-5 6L-5 -6M5 6L5 -6" stroke="#f472b6" stroke-width="1.2"/></g>`
         ];
       
-        const BODY = 'M30 200C30 170 44 154 74 147Q88 143 92 141H108Q112 143 126 147C156 154 170 170 170 200Z';
+        /* Roupas cartoon: ombros definidos, mangas separadas e estampas retrô/musicais
+           (sem aquele corpo de "balão"). Índices 0-11 mantêm a ordem; 12-16 são novos. */
+        const BODY = 'M34 200V180C34 165 43 156 62 151L88 141H112L138 151C157 156 166 165 166 180V200Z';
         const CLIP = `<defs><clipPath id="nwCorpo"><path d="${BODY}"/></clipPath></defs>`;
-        const corpo = c => `<path d="${BODY}" fill="${c}"/>`
-          + `<path d="M126 147C156 154 170 170 170 200H146C146 176 138 158 120 148Z" fill="#000" fill-opacity=".08"/>`
-          + `<path d="M52 164C48 178 48 190 50 200M148 164C152 178 152 190 150 200" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="2.5" stroke-linecap="round"/>`
-          + `<ellipse cx="62" cy="160" rx="14" ry="6" fill="#fff" fill-opacity=".12" transform="rotate(-24 62 160)"/>`;
+        const mangas = `<path d="M34 200V180C34 165 43 156 62 151C58 166 56 184 56 200Z" fill="#000" fill-opacity=".07"/><path d="M166 200V180C166 165 157 156 138 151C142 166 144 184 144 200Z" fill="#000" fill-opacity=".07"/>`
+          + `<path d="M62 151C58 166 56 184 56 200M138 151C142 166 144 184 144 200" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="2" stroke-linecap="round"/>`;
+        const corpo = c => `<path d="${BODY}" fill="${c}"/>` + mangas
+          + `<path d="M66 155Q76 149 87 146" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/>`;
+        /* manga curta: do cotovelo para baixo aparece a pele */
+        const curta = (c, p, y = 176) => `<g clip-path="url(#nwCorpo)"><path d="M0 ${y}H57.5V200H0Z" fill="${p}"/><path d="M142.5 ${y}H200V200H142.5Z" fill="${p}"/></g>`
+          + `<path d="M33 ${y}H58M142 ${y}H167" stroke="${tom(c, -.22)}" stroke-width="3" stroke-linecap="round"/>`
+          + `<path d="M57 ${y + 2}C56 186 56 194 56 200M143 ${y + 2}C144 186 144 194 144 200" fill="none" stroke="#000" stroke-opacity=".13" stroke-width="2"/>`;
+        const punhos = (c, k = -.25) => `<path d="M34.5 190H56M144 190H165.5" stroke="${tom(c, k)}" stroke-width="5" stroke-linecap="round"/>`;
         const gola = (c, p) => `<path d="M85 141Q100 160 115 141Z" fill="${p}"/><path d="M85 141Q100 160 115 141" fill="none" stroke="${tom(c, -.22)}" stroke-width="3.5" stroke-linecap="round"/>`;
         const flapes = (cor, y = 153) => `<path d="M87 139L100 163L76 ${y}Z" fill="${cor}" stroke="#000" stroke-opacity=".15" stroke-width="1.5" stroke-linejoin="round"/><path d="M113 139L100 163L124 ${y}Z" fill="${cor}" stroke="#000" stroke-opacity=".15" stroke-width="1.5" stroke-linejoin="round"/>`;
         const flor = (x, y, s, col) => `<g transform="translate(${x} ${y}) scale(${s})"><g fill="${col}">${[0, 72, 144, 216, 288].map(a => `<ellipse cy="-5" rx="3.6" ry="5" transform="rotate(${a})"/>`).join('')}</g><circle r="2" fill="#fde047"/></g>`;
+        const notinha = (cor, k = 1) => `<g transform="scale(${k})"><ellipse cx="-2" cy="7" rx="4.6" ry="3.4" fill="${cor}" transform="rotate(-20 -2 7)"/><rect x="1.2" y="-8" width="2" height="15" fill="${cor}"/><path d="M3 -8q7 2 5 9q-2-5-5-5z" fill="${cor}"/></g>`;
         const ROUPAS = [
           /* 0 camiseta */
-          (c, p) => corpo(c) + gola(c, p),
+          (c, p) => CLIP + corpo(c) + curta(c, p) + gola(c, p),
           /* 1 moletom */
           (c, p) => corpo(c)
-            + `<path fill-rule="evenodd" fill="${tom(c, -.16)}" d="M64 152Q64 126 90 124H110Q136 126 136 152Q118 168 100 168Q82 168 64 152ZM88 126H112V144Q100 158 88 144Z"/><path d="M88 126H112V144Q100 158 88 144Z" fill="${p}"/><path d="M88 144Q100 158 112 144" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="2"/>`
-            + `<path d="M93 158V178M107 158V178" stroke="#fff" stroke-opacity=".9" stroke-width="2.6" stroke-linecap="round"/><circle cx="93" cy="180" r="2.4" fill="#fff"/><circle cx="107" cy="180" r="2.4" fill="#fff"/>`
-            + `<path d="M62 190Q100 174 138 190V200H62Z" fill="#000" fill-opacity=".08" stroke="#000" stroke-opacity=".12" stroke-width="2" stroke-linejoin="round"/>`,
-          /* 2 gola alta */
-          c => corpo(c)
-            + `<path d="M82 128Q82 122 90 122H110Q118 122 118 128V146Q100 154 82 146Z" fill="${tom(c, -.06)}"/><path d="M83 134Q100 140 117 134M83 141Q100 147 117 141" fill="none" stroke="#000" stroke-opacity=".13" stroke-width="2"/>`,
+            + `<path d="M70 150C66 126 82 118 100 118C118 118 134 126 130 150Q116 164 100 164Q84 164 70 150Z" fill="${tom(c, -.18)}"/>`
+            + `<path d="M86 141Q100 160 114 141Q108 128 100 126Q92 128 86 141Z" fill="${p}"/>`
+            + `<path d="M93 154V178M107 154V178" stroke="#fff" stroke-opacity=".9" stroke-width="2.6" stroke-linecap="round"/><circle cx="93" cy="180" r="2.4" fill="#fff"/><circle cx="107" cy="180" r="2.4" fill="#fff"/>`
+            + `<path d="M64 188Q100 176 136 188V200H64Z" fill="${tom(c, -.12)}" stroke="#000" stroke-opacity=".14" stroke-width="2" stroke-linejoin="round"/>` + punhos(c),
+          /* 2 gola alta retrô */
+          c => CLIP + corpo(c)
+            + `<g clip-path="url(#nwCorpo)"><rect x="0" y="174" width="200" height="11" fill="${tom(c, .4)}" fill-opacity=".75"/>${[...Array(9)].map((_, k) => `<path d="M${40 + k * 15} 179.5l5-4l5 4l-5 4z" fill="${c}"/>`).join('')}</g>`
+            + `<path d="M82 128Q82 121 90 121H110Q118 121 118 128V146Q100 153 82 146Z" fill="${tom(c, -.06)}"/><path d="M83 133Q100 139 117 133M83 139.5Q100 146 117 139.5" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="2"/>` + punhos(c),
           /* 3 camisa */
-          (c, p) => corpo(c) + `<path d="M88 141L100 163L112 141Z" fill="${p}"/>` + flapes(tom(c, .6))
+          (c, p) => corpo(c) + `<path d="M88 141L100 164L112 141Z" fill="${p}"/>` + flapes(tom(c, .6))
             + `<path d="M100 163V200" stroke="#000" stroke-opacity=".15" stroke-width="2"/>` + [175, 187, 198].map(y => `<circle cx="100" cy="${y}" r="1.8" fill="#fff" stroke="#000" stroke-opacity=".2"/>`).join('')
-            + `<rect x="120" y="170" width="18" height="16" rx="2" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="2"/>`,
+            + `<rect x="114" y="172" width="18" height="16" rx="2" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="2"/>` + punhos(c, .45),
           /* 4 camisa havaiana */
-          (c, p) => corpo(c) + flor(62, 178, 1.2, '#fff') + flor(140, 186, 1.2, '#fff') + flor(78, 194, .9, '#fda4af') + flor(124, 172, .9, '#fda4af')
-            + `<path d="M70 166q10-6 16 2q-10 6-16-2zM132 196q-10-6-16 2q10 6 16-2z" fill="#16a34a" fill-opacity=".8"/>`
-            + `<path d="M88 141L100 163L112 141Z" fill="${p}"/>` + flapes('#fff'),
+          (c, p) => CLIP + corpo(c) + curta(c, p, 174) + flor(72, 170, 1.2, '#fff') + flor(130, 178, 1.2, '#fff') + flor(88, 191, .9, '#fda4af') + flor(114, 168, .9, '#fda4af')
+            + `<path d="M80 176q10-6 16 2q-10 6-16-2zM128 194q-10-6-16 2q10 6 16-2z" fill="#16a34a" fill-opacity=".8"/>`
+            + `<path d="M88 141L100 164L112 141Z" fill="${p}"/>` + flapes('#fff'),
           /* 5 regata */
-          (c, p) => `<path d="${BODY}" fill="${p}"/><path d="M126 147C156 154 170 170 170 200H146C146 176 138 158 120 148Z" fill="#000" fill-opacity=".08"/><ellipse cx="62" cy="158" rx="14" ry="6" fill="#fff" fill-opacity=".12" transform="rotate(-24 62 158)"/>`
-            + `<path d="M76 146Q90 143 92 141Q100 158 108 141Q110 143 124 146Q134 158 136 172L140 200H60L64 172Q66 158 76 146Z" fill="${c}" stroke="${tom(c, -.22)}" stroke-width="1.5" stroke-linejoin="round"/>`
-            + `<path d="M64 172Q66 158 76 146M136 172Q134 158 124 146" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="2"/>`,
-          /* 6 camiseta de música */
-          (c, p) => corpo(c) + gola(c, p)
-            + `<g transform="translate(100 180) scale(.9)" fill="#fff" fill-opacity=".95"><ellipse cx="-6" cy="10" rx="6" ry="4.5" transform="rotate(-20 -6 10)"/><ellipse cx="9" cy="7" rx="6" ry="4.5" transform="rotate(-20 9 7)"/><rect x="-1.4" y="-12" width="2.4" height="22"/><rect x="13.4" y="-15" width="2.4" height="22"/><path d="M-1.4 -12L15.8 -15V-10L-1.4 -7Z"/></g>`,
-          /* 7 jaqueta jeans */
-          (c, p) => corpo(c) + `<path d="M86 141Q100 166 114 141L110 200H90Z" fill="#f8fafc"/><path d="M88 141Q100 158 112 141Z" fill="${p}"/>`
-            + `<path d="M84 139L94 172L74 157Z" fill="${tom(c, -.12)}" stroke="#000" stroke-opacity=".2" stroke-width="1.5" stroke-linejoin="round"/><path d="M116 139L106 172L126 157Z" fill="${tom(c, -.12)}" stroke="#000" stroke-opacity=".2" stroke-width="1.5" stroke-linejoin="round"/>`
-            + `<path d="M91 172L89 200M109 172L111 200" stroke="#000" stroke-opacity=".28" stroke-width="2"/><path d="M87 176L86 200M113 176L114 200" stroke="#fde68a" stroke-opacity=".7" stroke-width="1.2" stroke-dasharray="3 3"/>`
-            + `<g fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2"><rect x="60" y="172" width="20" height="16" rx="3"/><rect x="120" y="172" width="20" height="16" rx="3"/></g>`,
+          (c, p) => `<path d="${BODY}" fill="${p}"/><path d="M62 151C58 166 56 184 56 200M138 151C142 166 144 184 144 200" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="2"/>`
+            + `<path d="M68 152C72 150 78 146 84 141H94Q100 156 106 141H116C122 146 128 150 132 152C134 168 136 184 138 200H62C64 184 66 168 68 152Z" fill="${c}"/>`
+            + `<path d="M94 141Q100 156 106 141" fill="none" stroke="${tom(c, -.22)}" stroke-width="3" stroke-linecap="round"/>`
+            + `<path d="M72 150Q66 168 64 190M128 150Q134 168 136 190" fill="none" stroke="${tom(c, -.2)}" stroke-width="2" stroke-linecap="round"/>`,
+          /* 6 camiseta de música (nota + ondas sonoras) */
+          (c, p) => CLIP + corpo(c) + curta(c, p) + gola(c, p)
+            + `<g transform="translate(100 181) scale(.9)" fill="#fff" fill-opacity=".95"><ellipse cx="-6" cy="10" rx="6" ry="4.5" transform="rotate(-20 -6 10)"/><ellipse cx="9" cy="7" rx="6" ry="4.5" transform="rotate(-20 9 7)"/><rect x="-1.4" y="-12" width="2.4" height="22"/><rect x="13.4" y="-15" width="2.4" height="22"/><path d="M-1.4 -12L15.8 -15V-10L-1.4 -7Z"/></g>`
+            + `<g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.2" stroke-linecap="round"><path d="M80 172Q76 180 80 188"/><path d="M73 168Q67 180 73 192"/><path d="M122 172Q126 180 122 188"/><path d="M129 168Q135 180 129 192"/></g>`,
+          /* 7 jaqueta jeans com pins */
+          (c, p) => corpo(c) + `<path d="M88 141Q100 164 112 141L116 200H84Z" fill="#f8fafc"/><path d="M88 141Q100 158 112 141Z" fill="${p}"/>`
+            + `<path d="M84 139L96 174L72 158Z" fill="${tom(c, -.12)}" stroke="#000" stroke-opacity=".2" stroke-width="1.5" stroke-linejoin="round"/><path d="M116 139L104 174L128 158Z" fill="${tom(c, -.12)}" stroke="#000" stroke-opacity=".2" stroke-width="1.5" stroke-linejoin="round"/>`
+            + `<path d="M96 174L84 200M104 174L116 200" stroke="#000" stroke-opacity=".28" stroke-width="2"/><path d="M92 176L81 200M108 176L119 200" stroke="#fde68a" stroke-opacity=".7" stroke-width="1.2" stroke-dasharray="3 3"/>`
+            + `<g fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2"><rect x="62" y="176" width="18" height="14" rx="3"/><rect x="120" y="176" width="18" height="14" rx="3"/></g>`
+            + `<circle cx="121" cy="168" r="5" fill="#ec4899" stroke="#fff" stroke-width="1.2"/><circle cx="72" cy="170" r="4.2" fill="#fde047" stroke="#fff" stroke-width="1.2"/><g transform="translate(72 170)">${notinha('#2a2a3a', .32)}</g>` + punhos(c, -.2),
           /* 8 suéter listrado */
-          (c, p) => `${CLIP}` + corpo(c) + `<g clip-path="url(#nwCorpo)" fill="#fff" fill-opacity=".42"><rect y="158" width="200" height="6"/><rect y="172" width="200" height="6"/><rect y="186" width="200" height="6"/></g>`
-            + `<path d="M86 141Q100 157 114 141Z" fill="${p}"/><path d="M79 141Q100 164 121 141" fill="none" stroke="${tom(c, -.2)}" stroke-width="6" stroke-linecap="round"/>`,
+          (c, p) => CLIP + corpo(c) + `<g clip-path="url(#nwCorpo)" fill="#fff" fill-opacity=".42"><rect y="160" width="200" height="5"/><rect y="170" width="200" height="5"/><rect y="180" width="200" height="5"/><rect y="190" width="200" height="5"/></g>`
+            + `<path d="M86 141Q100 157 114 141Z" fill="${p}"/><path d="M79 141Q100 164 121 141" fill="none" stroke="${tom(c, -.2)}" stroke-width="6" stroke-linecap="round"/>` + punhos(c),
           /* 9 polo */
-          (c, p) => corpo(c) + `<path d="M89 141L100 157L111 141Z" fill="${p}"/><path d="M86 139L100 158L80 152Z" fill="${tom(c, .5)}" stroke="#000" stroke-opacity=".15" stroke-width="1.5" stroke-linejoin="round"/><path d="M114 139L100 158L120 152Z" fill="${tom(c, .5)}" stroke="#000" stroke-opacity=".15" stroke-width="1.5" stroke-linejoin="round"/>`
+          (c, p) => CLIP + corpo(c) + curta(c, p) + `<path d="M89 141L100 157L111 141Z" fill="${p}"/><path d="M86 139L100 158L80 152Z" fill="${tom(c, .5)}" stroke="#000" stroke-opacity=".15" stroke-width="1.5" stroke-linejoin="round"/><path d="M114 139L100 158L120 152Z" fill="${tom(c, .5)}" stroke="#000" stroke-opacity=".15" stroke-width="1.5" stroke-linejoin="round"/>`
             + `<path d="M100 158V178" stroke="#000" stroke-opacity=".18" stroke-width="2"/><circle cx="100" cy="165" r="1.8" fill="#fff"/><circle cx="100" cy="173" r="1.8" fill="#fff"/>`,
           /* 10 camiseta de surf */
-          (c, p) => corpo(c) + gola(c, p) + `<circle cx="100" cy="180" r="15" fill="#fff" fill-opacity=".92"/><path d="M88 182Q94 170 102 172Q110 174 108 181Q104 177 100 180Q96 184 98 188Q90 188 88 182Z" fill="${c}"/><path d="M89 190Q100 185 111 190" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`,
+          (c, p) => CLIP + corpo(c) + curta(c, p) + gola(c, p) + `<circle cx="100" cy="181" r="14" fill="#fff" fill-opacity=".92"/><path d="M89 183Q94 171 102 173Q110 175 108 182Q104 178 100 181Q96 185 98 189Q91 189 89 183Z" fill="${c}"/><path d="M90 191Q100 186 110 191" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`,
           /* 11 macacão */
-          (c, p) => `${CLIP}` + corpo('#f8fafc') + gola('#f8fafc', p)
-            + `<g clip-path="url(#nwCorpo)"><rect x="26" y="168" width="148" height="40" fill="${c}"/></g><rect x="80" y="158" width="40" height="44" rx="5" fill="${tom(c, .08)}" stroke="#000" stroke-opacity=".15" stroke-width="1.5"/>`
-            + `<path d="M84 160L76 146M116 160L124 146" stroke="${c}" stroke-width="9" stroke-linecap="round"/><circle cx="84" cy="162" r="2.6" fill="#fde047"/><circle cx="116" cy="162" r="2.6" fill="#fde047"/><rect x="92" y="170" width="16" height="12" rx="2" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="1.5"/>`
+          (c, p) => CLIP + corpo('#f8fafc') + curta('#f8fafc', p) + gola('#f8fafc', p)
+            + `<g clip-path="url(#nwCorpo)"><rect x="57" y="172" width="86" height="40" fill="${c}"/></g><path d="M80 200V162Q80 156 86 156H114Q120 156 120 162V200Z" fill="${tom(c, .08)}" stroke="#000" stroke-opacity=".15" stroke-width="1.5"/>`
+            + `<path d="M84 158L74 146M116 158L126 146" stroke="${c}" stroke-width="9" stroke-linecap="round"/><circle cx="84" cy="161" r="2.6" fill="#fde047"/><circle cx="116" cy="161" r="2.6" fill="#fde047"/><rect x="92" y="170" width="16" height="12" rx="2" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="1.5"/>`,
+          /* ---- novas ---- */
+          /* 12 jaqueta de banda (estilo college) */
+          (c, p) => corpo(c)
+            + `<path d="M34 200V180C34 165 43 156 62 151C58 166 56 184 56 200Z" fill="#f8fafc"/><path d="M166 200V180C166 165 157 156 138 151C142 166 144 184 144 200Z" fill="#f8fafc"/>`
+            + `<path d="M62 151C58 166 56 184 56 200M138 151C142 166 144 184 144 200" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="2" stroke-linecap="round"/>`
+            + `<path d="M34.4 186H56.2M34.2 192H56M143.8 186H165.6M144 192H165.8" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`
+            + `<path d="M88 141Q100 157 112 141Z" fill="${p}"/><path d="M82 143Q100 168 118 143" fill="none" stroke="${tom(c, -.25)}" stroke-width="7" stroke-linecap="round"/>`
+            + `<path d="M100 162V200" stroke="#fff" stroke-opacity=".85" stroke-width="2"/><path d="M100 162V200" stroke="#000" stroke-opacity=".2" stroke-width="2" stroke-dasharray="2 3"/>`
+            + `<circle cx="78" cy="174" r="9" fill="#fde047" stroke="#fff" stroke-width="1.5"/><g transform="translate(78 174)">${notinha(c, .62)}</g>`,
+          /* 13 camiseta cassete */
+          (c, p) => CLIP + corpo(c) + curta(c, p) + gola(c, p)
+            + `<g transform="translate(100 182)"><rect x="-18" y="-11" width="36" height="22" rx="3.5" fill="#f8fafc"/><rect x="-13" y="-8" width="26" height="10" rx="2" fill="#fde047"/><circle cx="-6" cy="-3" r="3.2" fill="#fff" stroke="#2a2a3a" stroke-width="1.4"/><circle cx="6" cy="-3" r="3.2" fill="#fff" stroke="#2a2a3a" stroke-width="1.4"/><path d="M-10 11L-7 4H7L10 11Z" fill="#2a2a3a" fill-opacity=".75"/><circle cx="-4" cy="8" r="1" fill="#fff"/><circle cx="4" cy="8" r="1" fill="#fff"/></g>`,
+          /* 14 fones no pescoço */
+          (c, p) => CLIP + corpo(c) + curta(c, p) + gola(c, p)
+            + `<path d="M86 142C82 148 80 152 79 156M114 142C118 148 120 152 121 156" fill="none" stroke="#1f2937" stroke-width="4" stroke-linecap="round"/>`
+            + `<rect x="70" y="154" width="15" height="22" rx="6" fill="#1f2937"/><rect x="73" y="158" width="9" height="14" rx="4.5" fill="#38bdf8"/>`
+            + `<rect x="115" y="154" width="15" height="22" rx="6" fill="#1f2937"/><rect x="118" y="158" width="9" height="14" rx="4.5" fill="#38bdf8"/>`,
+          /* 15 retrô anos 80 */
+          (c, p) => CLIP + corpo(c) + curta(c, p)
+            + `<g clip-path="url(#nwCorpo)"><rect x="57" y="162" width="86" height="5" fill="#f472b6"/><rect x="57" y="170" width="86" height="5" fill="#fde047"/><rect x="57" y="178" width="86" height="5" fill="#38bdf8"/></g>`
+            + `<path d="M33 176H58M142 176H167" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/>`
+            + `<path d="M85 141Q100 160 115 141Z" fill="${p}"/><path d="M85 141Q100 160 115 141" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>`,
+          /* 16 cardigã com botões */
+          (c, p) => corpo(c)
+            + `<path d="M88 141Q100 164 112 141Q108 172 108 200H92Q92 172 88 141Z" fill="#f8fafc"/><path d="M89 141Q100 156 111 141Z" fill="${p}"/>`
+            + `<path d="M86 141Q92 172 92 200M114 141Q108 172 108 200" fill="none" stroke="${tom(c, -.22)}" stroke-width="6" stroke-linecap="round"/>`
+            + [166, 180, 194].map(y => `<circle cx="108" cy="${y}" r="2.4" fill="#fde68a" stroke="#000" stroke-opacity=".25" stroke-width="1"/>`).join('')
+            + `<g fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2"><rect x="64" y="178" width="16" height="14" rx="2"/><rect x="120" y="178" width="16" height="14" rx="2"/></g>` + punhos(c)
         ];
       
         const estrela = x => `<path transform="translate(${x} 104)" d="M0 -6L1.8 -1.8L6 0L1.8 1.8L0 6L-1.8 1.8L-6 0L-1.8 -1.8Z" fill="#facc15"/>`;
@@ -503,7 +544,7 @@
           oculos: ['Sem óculos', 'Redondo', 'Quadrado', 'Escuro', 'Sol azul-mar', 'Sol coração', 'Gatinho', 'Aviador', 'Hexagonal'],
           acess: ['Nenhum', 'Fone de música', 'Boné', 'Laço', 'Florzinha', 'Chapéu de palha', 'Hibisco', 'Colar de conchas', 'Aparelho auditivo',
             'Brincos de argola', 'Bandana', 'Coroa de flores', 'Gorro', 'Headset', 'Concha no cabelo'],
-          roupa: ['Camiseta', 'Moletom', 'Gola alta', 'Camisa', 'Camisa havaiana', 'Regata', 'Camiseta de música', 'Jaqueta jeans', 'Suéter listrado', 'Polo', 'Camiseta de surf', 'Macacão'],
+          roupa: ['Camiseta', 'Moletom', 'Gola alta retrô', 'Camisa', 'Camisa havaiana', 'Regata', 'Camiseta de música', 'Jaqueta jeans', 'Suéter listrado', 'Polo', 'Camiseta de surf', 'Macacão', 'Jaqueta de banda', 'Camiseta cassete', 'Fones no pescoço', 'Retrô anos 80', 'Cardigã'],
           fundo: ['Notas roxas', 'Ondas azuis', 'Verde-menta', 'Notas laranja', 'Areia', 'Notas rosa', 'Noite musical', 'Mar profundo', 'Pôr do sol', 'Mar calmo', 'Noite no mar', 'Palmeiras', 'Equalizador', 'Notas coral',
             'Arco-íris', 'Disco de vinil', 'Hora dourada', 'Nuvens', 'Aurora']
         };
