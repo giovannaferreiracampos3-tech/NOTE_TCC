@@ -66,9 +66,26 @@
         }
       });
     }
+
+    // Guarda "dia|id" de cada desafio resgatado, para o Perfil somar no progresso geral
+function registrarResgates() {
+  try {
+    const chave = 'noteWave_desafiosResgatados';
+    let l = JSON.parse(localStorage.getItem(chave));
+    if (!Array.isArray(l)) l = [];
+    let mudou = false;
+    estado.resgatados.forEach(function (id) {
+      const k = estado.dia + '|' + id;
+      if (l.indexOf(k) < 0) { l.push(k); mudou = true; }
+    });
+    if (mudou) localStorage.setItem(chave, JSON.stringify(l.slice(-300)));
+  } catch (e) { /* sem localStorage: só não conta no perfil */ }
+}
   
     function desenhar() {
       if (!estado) return;
+      if (!estado) return;
+      registrarResgates();
       const lista = D.doDia(estado.dia), resg = estado.resgatados;
       const seq = NW.estudo ? NW.estudo.sequencia() : estado.sequencia;
       R.timer.textContent = restante();

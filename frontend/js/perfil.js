@@ -471,9 +471,11 @@ window.addEventListener('nw-story-visto', atualizarAnelVisto);
       }
     
       // ---------------------------------------------------------------
-      // 4. PROGRESSO GERAL (4 atividades de 25% cada)
+      // 4. PROGRESSO GERAL (4 atividades de 20% + desafios 20%)
       // ---------------------------------------------------------------
-      const VALOR_ATIVIDADE = 25;
+      const VALOR_ATIVIDADE = 20;   // 4 atividades × 20% = 80%
+      const VALOR_DESAFIOS = 20;    // desafios valem os 20% restantes
+      const META_DESAFIOS = 30;     // 30 desafios resgatados = 20% completos (ex.: 10 dias × 3)
     
       // Rosca de progresso (0% a 100%)
       function setProgress(percent) {
@@ -487,13 +489,21 @@ window.addEventListener('nw-story-visto', atualizarAnelVisto);
         circle.style.strokeDashoffset = circumference - (percent / 100) * circumference;
         progressText.textContent = `${percent}%`;
       }
-    
+
       // Proporcional: cada lição feita faz a atividade crescer um pouco
       function porcentagemClave(prefixo, listaDeLicoes) {
         if (!Array.isArray(listaDeLicoes) || listaDeLicoes.length === 0) return 0;
         const concluidas = listaDeLicoes.filter(licao => ls.getItem(`${prefixo}${licao.id}`)).length;
         return (concluidas / listaDeLicoes.length) * VALOR_ATIVIDADE;
       }
+    
+     // Cada desafio resgatado enche um pouco (até META_DESAFIOS)
+     function porcentagemDesafios() {
+      let l = [];
+      try { l = JSON.parse(ls.getItem('noteWave_desafiosResgatados')) || []; } catch (e) {}
+      const n = Array.isArray(l) ? l.length : 0;
+      return Math.min(n / META_DESAFIOS, 1) * VALOR_DESAFIOS;
+    }
     
       function porcentagemLeitura(chave) {
         return ls.getItem(chave) === 'true' ? VALOR_ATIVIDADE : 0;
@@ -504,10 +514,11 @@ window.addEventListener('nw-story-visto', atualizarAnelVisto);
         const fa = typeof licoesDeNotasFa !== 'undefined' ? licoesDeNotasFa : [];
     
         const total =
-          porcentagemLeitura('status_leitura_sol_concluida') +    // Leitura (Sol)
-          porcentagemClave('status_sol_concluido_licao_', sol) +  // Clave de Sol
-          porcentagemLeitura('status_leitura_fa_concluida') +     // Leitura (Fá)
-          porcentagemClave('status_fa_concluido_licao_', fa);     // Clave de Fá
+        porcentagemLeitura('status_leitura_sol_concluida') +    // Leitura (Sol)
+        porcentagemClave('status_sol_concluido_licao_', sol) +  // Clave de Sol
+        porcentagemLeitura('status_leitura_fa_concluida') +     // Leitura (Fá)
+        porcentagemClave('status_fa_concluido_licao_', fa) +    // Clave de Fá
+        porcentagemDesafios();                                  // Desafios
     
         return Math.round(total);
       }
