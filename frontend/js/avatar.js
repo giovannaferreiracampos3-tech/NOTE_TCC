@@ -161,41 +161,54 @@
           return `<circle cx="62" cy="98" r="5" fill="#ef4444"/>` + s + `<circle cx="62" cy="188" r="4.5" fill="#ef4444"/>`;
         };
         const mecha = (c, fim) => `<path d="M58 92C52 116 52 ${fim - 26} 58 ${fim}Q67 ${fim + 10} 79 ${fim}C74 ${fim - 22} 74 116 74 98L66 90Z" fill="${c}"/>`;
+      
+        /* massas (atrás do rosto) e franjas (na frente) em cor chapada */
+        const M_CAP = 'M50 94C40 40 66 18 102 18C138 18 160 40 150 94C150 104 146 110 140 112H60C54 110 50 104 50 94Z';
+        const M_BOB = 'M48 98C40 38 66 18 102 18C138 18 164 38 152 98C154 116 152 132 146 142Q136 150 122 142H78Q64 150 54 142C48 132 46 116 48 98Z';
+        const M_MED = 'M48 98C40 38 66 18 102 18C138 18 164 38 152 98C154 122 156 144 158 158Q150 168 136 160H64Q50 168 42 158C44 144 46 122 48 98Z';
+        const M_LONGO = 'M48 98C40 38 66 18 102 18C138 18 164 38 152 98C156 124 158 150 160 172Q152 184 136 178H64Q48 184 40 172C42 150 44 124 48 98Z';
+        const M_ONDA = 'M48 98C38 40 66 18 102 18C138 18 166 40 152 98C162 120 148 140 158 162C162 178 148 190 134 184Q118 176 102 188Q86 176 70 184C54 190 40 178 44 162C54 140 38 120 48 98Z';
+        const F_LADO = 'M50 88C42 40 70 20 102 20C134 20 158 40 150 88C146 76 140 66 128 60C112 70 90 72 72 64C62 70 54 78 50 88Z';
+        const F_RETA = 'M50 96C42 40 70 20 102 20C134 20 158 40 150 96L142 96V76Q102 66 62 76V96Z';
+        const F_ARCO = 'M54 84C44 40 70 20 102 20C134 20 158 40 150 84C142 66 126 56 102 56C78 56 62 66 54 84Z';
+        const F_MEIO = esp('M48 96C40 44 68 20 100 20L100 38C86 46 72 62 68 86C66 92 64 96 62 98Z');
+        const F_MEIO_FULL = 'M52 94C42 44 68 20 100 20C132 20 158 44 148 94C144 90 140 88 138 86C134 62 118 46 100 36C82 46 66 62 62 86C60 88 56 90 52 94Z';
+        const F_LADO2 = 'M50 98C40 44 70 20 104 22C138 24 158 44 150 90C146 74 138 62 126 56C108 62 86 72 66 94C62 100 54 102 50 98Z';
+        const trancaV = c => {
+          let s = `<path d="M55 98H69L67 176Q62 184 57 176Z" fill="${c}"/>`;
+          for (let i = 0; i < 7; i++) s += `<path d="M56 ${104 + i * 10}L62 ${111 + i * 10}L68 ${104 + i * 10}" fill="none" stroke="${tom(c, -.3)}" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+          return s + `<circle cx="62" cy="96" r="5" fill="#ef4444"/><circle cx="62" cy="180" r="4.5" fill="#ef4444"/>`;
+        };
+        const lockD = (x, y, h, c, t = 0) => `<rect x="${x - 5}" y="${y}" width="10" height="${h}" rx="5" fill="${t ? tom(c, -.1) : c}"/>`;
         const CABELOS = [
           { back: () => '', front: () => '' },
           /* 1 curto */
-          { back: () => '', front: (c, f) => hug(1, c, f, A_LADO, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') },
+          { back: c => `<path d="${M_CAP}" fill="${c}"/>`, front: c => `<path d="${F_LADO}" fill="${c}"/>` },
           /* 2 liso médio */
-          {
-            back: c => `<path d="M52 98C46 32 154 32 148 98C148 124 152 148 156 160Q140 168 126 156H74Q60 168 44 160C48 148 52 124 52 98Z" fill="${c}"/>`,
-            front: (c, f) => hug(2, c, f, A_LADO, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') + par(mecha(c, 158))
-          },
+          { back: c => `<path d="${M_MED}" fill="${c}"/>`, front: c => `<path d="${F_LADO}" fill="${c}"/>` },
           /* 3 black power */
           {
-            back: c => `<g fill="${c}"><ellipse cx="100" cy="72" rx="50" ry="44"/>${[...Array(12)].map((_, k) => { const a = (160 + k * 20) * Math.PI / 180; return `<circle cx="${100 + 47 * Math.cos(a)}" cy="${72 + 42 * Math.sin(a)}" r="17"/>`; }).join('')}</g>`,
-            front: (c, f) => hug(3, c, f, A_CURTO, 18) + bolas(c, [[74, 64, 10], [88, 58, 11], [100, 56, 11], [112, 58, 11], [126, 64, 10], [66, 78, 9], [134, 78, 9]])
+            back: c => `<g fill="${c}"><ellipse cx="100" cy="72" rx="54" ry="48"/>${[...Array(13)].map((_, k) => { const a = (155 + k * 19) * Math.PI / 180; return `<circle cx="${100 + 51 * Math.cos(a)}" cy="${72 + 46 * Math.sin(a)}" r="18"/>`; }).join('')}</g>`,
+            front: c => bolas(c, [[72, 58, 11], [86, 50, 12], [100, 47, 12], [114, 50, 12], [128, 58, 11], [62, 72, 9], [138, 72, 9]])
           },
           /* 4 coque */
-          {
-            back: c => `<circle cx="100" cy="20" r="18" fill="${c}"/>`,
-            front: (c, f) => hug(4, c, f, A_MEIO, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') + `<rect x="87" y="32" width="26" height="6" rx="3" fill="#ef4444"/>`
-          },
+          { back: c => `<circle cx="100" cy="16" r="18" fill="${c}"/><path d="${M_CAP}" fill="${c}"/>`, front: c => `<path d="${F_ARCO}" fill="${c}"/><rect x="86" y="28" width="28" height="6" rx="3" fill="#ef4444"/>` },
           /* 5 maria-chiquinha */
           {
-            back: c => par(`<path d="M60 84C40 84 30 110 36 134C40 150 54 158 60 148C66 136 68 112 66 94Z" fill="${c}"/>`),
-            front: (c, f) => hug(5, c, f, A_MEIO, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') + par(`<circle cx="60" cy="90" r="6.5" fill="#ef4444"/>`)
+            back: c => par(`<path d="M62 80C40 80 28 108 34 134C38 152 54 160 62 148C68 136 70 108 68 90Z" fill="${c}"/>`) + `<path d="${M_CAP}" fill="${c}"/>`,
+            front: c => `<path d="${F_LADO}" fill="${c}"/>` + par(`<circle cx="60" cy="88" r="7" fill="#ef4444"/>`)
           },
           /* 6 cacheado longo */
           {
-            back: c => `<path d="M50 100C42 28 158 28 150 100C158 124 154 150 146 168Q130 176 120 160H80Q70 176 54 168C46 150 42 124 50 100Z" fill="${c}"/>` + bolas(c, [[48, 108, 14], [46, 132, 14], [52, 156, 13], [152, 108, 14], [154, 132, 14], [148, 156, 13]]),
-            front: (c, f) => hug(6, c, f, A_CURTO, 18) + bolas(c, [[72, 60, 13], [86, 52, 14], [101, 50, 14], [116, 52, 14], [129, 60, 13], [136, 76, 11], [64, 76, 11]]) + par(bolas(c, [[62, 94, 11], [59, 112, 12], [60, 130, 12], [64, 148, 10]]))
+            back: c => `<path d="${M_ONDA}" fill="${c}"/>` + bolas(c, [[44, 112, 14], [42, 136, 14], [46, 158, 13], [156, 112, 14], [158, 136, 14], [154, 158, 13], [60, 40, 16], [140, 40, 16], [100, 24, 18]]),
+            front: c => bolas(c, [[70, 60, 12], [84, 52, 13], [100, 49, 13], [116, 52, 13], [130, 60, 12], [64, 76, 10], [136, 76, 10]])
           },
           /* 7 tranças */
-          { back: () => '', front: (c, f) => hug(7, c, f, A_MEIO, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') + par(tranca(c)) },
+          { back: c => `<path d="${M_CAP}" fill="${c}"/>`, front: c => `<path d="${F_MEIO_FULL}" fill="${c}"/>` + par(trancaV(c)) },
           /* 8 dreads */
           {
-            back: c => par(dread(44, 72, 78, 3, c) + dread(52, 66, 70, -3, c) + dread(60, 62, 60, 3, c)),
-            front: (c, f) => hug(8, c, f, A_MEIO, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') + par(dread(52, 94, 88, 4, c) + dread(62, 98, 72, -4, c))
+            back: c => `<path d="${M_CAP}" fill="${c}"/>` + par(lockD(44, 80, 76, c, 1) + lockD(53, 70, 70, c, 1)),
+            front: c => `<path d="${F_LADO}" fill="${c}"/>` + par(lockD(52, 90, 90, c) + lockD(62, 96, 74, c, 1))
           },
           /* 9 raspado */
           { back: () => '', front: (c, f) => hug(9, c, f, A_ALTO, 9, '', .92) },
@@ -215,29 +228,20 @@
               + `<g transform="translate(127 44) rotate(28)"><ellipse cx="-8" rx="10" ry="6.5" fill="${tom(c, -.1)}"/><ellipse cx="8" rx="10" ry="6.5" fill="${tom(c, -.1)}"/><circle r="5" fill="${tom(c, .2)}"/></g>`
           },
           /* 12 surfista */
-          {
-            back: c => `<path d="M56 96C46 38 154 38 144 96C150 114 146 128 138 136Q128 142 120 134H80Q72 142 62 136C54 128 50 114 56 96Z" fill="${c}"/>`,
-            front: (c, f) => hug(12, c, f, A_FRANJA, 14, 'M58 86C46 44 70 20 112 26C146 32 152 60 142 86Z') + par(`<path d="M58 96C54 110 56 124 62 132Q68 136 74 128C71 116 70 106 71 98Z" fill="${c}"/>`)
-          },
+          { back: c => `<path d="${M_BOB}" fill="${c}"/>`, front: c => `<path d="${F_LADO}" fill="${c}"/>` },
           /* 13 chanel com franja reta */
-          {
-            back: c => `<path d="M52 98C46 32 154 32 148 98C150 116 150 132 144 140Q134 148 122 140H78Q66 148 56 140C50 132 50 116 52 98Z" fill="${c}"/>`,
-            front: (c, f) => hug(13, c, f, A_RETA, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') + par(`<path d="M58 94C53 112 55 132 63 142Q72 148 80 138C76 124 74 108 74 98L66 92Z" fill="${c}"/>`)
-          },
+          { back: c => `<path d="${M_BOB}" fill="${c}"/>`, front: c => `<path d="${F_RETA}" fill="${c}"/>` },
           /* 14 longo liso */
-          {
-            back: c => `<path d="M52 100C46 28 154 28 148 100L154 178Q150 192 136 192H64Q50 192 46 178Z" fill="${c}"/>`,
-            front: (c, f) => hug(14, c, f, A_MEIO, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') + par(`<path d="M58 92C52 124 52 156 56 180Q64 190 78 180C74 156 74 124 74 100L66 92Z" fill="${c}"/>`)
-          },
+          { back: c => `<path d="${M_LONGO}" fill="${c}"/>`, front: c => `<path d="${F_MEIO_FULL}" fill="${c}"/>` },
           /* 15 rabo de cavalo */
           {
-            back: c => `<path d="M120 38C160 24 192 62 178 124C174 150 152 156 148 140C160 112 156 86 128 76Z" fill="${c}"/>`,
-            front: (c, f) => hug(15, c, f, A_ALTO, 13, 'M60 80C52 36 78 24 102 24C128 24 150 36 142 80Z') + `<rect x="124" y="48" width="14" height="7" rx="3.5" fill="#ec4899" transform="rotate(-30 131 51)"/>`
+            back: c => `<path d="M118 36C162 22 194 62 180 126C176 152 152 158 148 142C162 112 158 86 128 76Z" fill="${c}"/><path d="${M_CAP}" fill="${c}"/>`,
+            front: c => `<path d="${F_ARCO}" fill="${c}"/><rect x="124" y="46" width="14" height="7" rx="3.5" fill="#ec4899" transform="rotate(-30 131 49)"/>`
           },
           /* 16 coques duplos */
           {
-            back: c => par(`<circle cx="66" cy="38" r="18" fill="${c}"/>`),
-            front: (c, f) => hug(16, c, f, A_MEIO, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') + par(`<rect x="57" y="46" width="14" height="5" rx="2.5" fill="#ec4899" transform="rotate(-35 64 48)"/>`)
+            back: c => par(`<circle cx="64" cy="34" r="19" fill="${c}"/>`) + `<path d="${M_CAP}" fill="${c}"/>`,
+            front: c => `<path d="${F_ARCO}" fill="${c}"/>` + par(`<rect x="55" y="44" width="14" height="5" rx="2.5" fill="#ec4899" transform="rotate(-35 62 46)"/>`)
           },
           /* 17 topete */
           {
@@ -246,14 +250,11 @@
           },
           /* 18 cachos curtos */
           {
-            back: c => bolas(c, [[70, 60, 20], [100, 46, 24], [130, 60, 20], [58, 86, 15], [142, 86, 15]]),
-            front: (c, f) => hug(18, c, f, A_CURTO, 16) + bolas(c, [[76, 60, 11], [90, 52, 12], [106, 51, 12], [121, 57, 11], [130, 70, 9], [70, 72, 9]])
+            back: c => bolas(c, [[68, 58, 22], [100, 44, 26], [132, 58, 22], [54, 88, 16], [146, 88, 16], [58, 108, 12], [142, 108, 12]]),
+            front: c => bolas(c, [[74, 60, 12], [88, 52, 13], [104, 50, 13], [120, 55, 12], [130, 68, 10], [68, 72, 10]])
           },
           /* 19 franja de lado */
-          {
-            back: c => `<path d="M56 100C50 40 150 40 144 100L148 126Q140 136 128 130H72Q60 136 52 126Z" fill="${c}"/>`,
-            front: (c, f) => hug(19, c, f, A_FRANJA, 14, 'M58 84C46 40 74 20 108 24C142 28 154 52 142 84Z') + par(`<path d="M58 96C55 110 57 126 63 136Q70 140 76 132C72 118 71 106 72 98L66 92Z" fill="${c}"/>`)
-          },
+          { back: c => `<path d="${M_BOB}" fill="${c}"/>`, front: c => `<path d="${F_LADO2}" fill="${c}"/>` },
           /* 20 moicano */
           {
             back: () => '',
@@ -266,8 +267,8 @@
           },
           /* 22 longo ondulado */
           {
-            back: c => `<path d="M50 98C42 28 158 28 150 98C160 120 142 140 152 164C156 178 142 192 128 186Q114 180 100 188Q86 180 72 186C58 192 44 178 48 164C58 140 40 120 50 98Z" fill="${c}"/>`,
-            front: (c, f) => hug(22, c, f, A_MEIO, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') + par(`<path d="M58 92C52 120 52 150 58 170Q66 178 78 168C74 148 74 122 74 100L66 92Z" fill="${c}"/>` + bolas(c, [[56, 118, 9], [54, 138, 10], [58, 158, 10], [64, 172, 9]]))
+            back: c => `<path d="${M_ONDA}" fill="${c}"/>`,
+            front: c => `<path d="${F_MEIO_FULL}" fill="${c}"/>`
           },
           /* ---- masculinos e novos ---- */
           /* 23 social */
