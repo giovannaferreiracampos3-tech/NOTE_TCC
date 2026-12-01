@@ -362,33 +362,54 @@
           `<g fill="#fff" fill-opacity=".18" stroke="#7c3aed" stroke-width="3.5" stroke-linejoin="round"><polygon points="84,77 96,83 96,97 84,103 72,97 72,83"/><polygon points="116,77 128,83 128,97 116,103 104,97 104,83"/></g><path d="M96 88H104" stroke="#7c3aed" stroke-width="3.5"/>`
         ];
       
+        /* Acessórios cartoon. Os de cabeça que cobrem o cabelo (boné, chapéu de palha, gorro, boina, bucket)
+           "escondem" o cabelo que passaria por cima deles (veja CHAPEUS / nwSemChapeu em svgAvatar).
+           Índices 0-14 mantêm a ordem; 15-19 são novos. */
+        const ctr = 'stroke="#000" stroke-opacity=".2" stroke-width="1.8" stroke-linejoin="round"';
+        const notaMini = (cor, k = 1) => `<g transform="scale(${k})"><ellipse cx="-2" cy="7" rx="4.6" ry="3.4" fill="${cor}" transform="rotate(-20 -2 7)"/><rect x="1.2" y="-8" width="2" height="15" fill="${cor}"/><path d="M3 -8q7 2 5 9q-2-5-5-5z" fill="${cor}"/></g>`;
+        const CHAPEUS = [2, 5, 12, 15, 16];
         const FONE = `<path d="M60 92C56 18 144 18 140 92" fill="none" stroke="#1f2937" stroke-width="7" stroke-linecap="round"/><rect x="52" y="80" width="18" height="34" rx="8" fill="#003399"/><rect x="130" y="80" width="18" height="34" rx="8" fill="#003399"/><rect x="56" y="85" width="6" height="24" rx="3" fill="#38bdf8"/><rect x="138" y="85" width="6" height="24" rx="3" fill="#38bdf8"/>`;
         const ACESS = [
           '',
+          /* 1 fone de música */
           FONE,
-          `<path d="M62 70C60 20 140 20 138 70Z" fill="#ef4444"/><rect x="58" y="62" width="84" height="16" rx="8" fill="#b91c1c"/><circle cx="100" cy="22" r="9" fill="#fecaca"/>`,
-          `<g transform="translate(74 42)"><path d="M0 0L-20 -11V11Z" fill="#ec4899"/><path d="M0 0L20 -11V11Z" fill="#ec4899"/><circle r="5.5" fill="#be185d"/></g>`,
+          /* 2 boné com notinha */
+          `<path d="M62 67C58 20 142 20 138 67C120 62 80 62 62 67Z" fill="#ef4444" ${ctr}/><path d="M100 24V63M82 28C78 40 76 52 78 63M118 28C122 40 124 52 122 63" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="1.6"/><circle cx="100" cy="25" r="4.5" fill="#b91c1c"/><g transform="translate(100 46)">${notaMini('#fff', .7)}</g><path d="M52 66C70 58 130 58 148 66C144 72 56 72 52 66Z" fill="#b91c1c" ${ctr}/><path d="M60 65C78 60 122 60 140 65" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/>`,
+          /* 3 laço */
+          `<g transform="translate(74 36) scale(1.15)"><path d="M0 0L-20 -11V11Z" fill="#ec4899" ${ctr}/><path d="M0 0L20 -11V11Z" fill="#ec4899" ${ctr}/><circle r="5.5" fill="#be185d"/></g>`,
+          /* 4 florzinha */
           `<g transform="translate(124 46)" fill="#fb7185"><circle cy="-8" r="6.5"/><circle cx="7.6" cy="-2.5" r="6.5"/><circle cx="4.7" cy="6.5" r="6.5"/><circle cx="-4.7" cy="6.5" r="6.5"/><circle cx="-7.6" cy="-2.5" r="6.5"/><circle r="5" fill="#fde047"/></g>`,
-          /* chapéu de palha */
-          `<ellipse cx="100" cy="62" rx="64" ry="13" fill="#e9c46a"/><path d="M68 62C66 24 134 24 132 62Z" fill="#f4d58d"/><path d="M68 56Q100 64 132 56V63Q100 71 68 63Z" fill="#0ea5e9"/>`,
-          /* hibisco */
+          /* 5 chapéu de palha */
+          `<ellipse cx="100" cy="58" rx="62" ry="11" fill="#e9c46a" ${ctr}/><path d="M68 58C64 16 136 16 132 58Z" fill="#f4d58d" ${ctr}/><path d="M67 50Q100 58 133 50V57Q100 65 67 57Z" fill="#0ea5e9"/><path d="M48 58Q100 69 152 58M60 63Q100 72 140 63" fill="none" stroke="#b9892f" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round"/>`,
+          /* 6 hibisco */
           `<g transform="translate(70 54) rotate(-15)"><g fill="#ff5d73">${[0, 72, 144, 216, 288].map(a => `<ellipse cy="-9" rx="7.5" ry="10" transform="rotate(${a})"/>`).join('')}</g><circle r="4" fill="#fde047"/><path d="M0 0L9 -14" stroke="#fde047" stroke-width="2" stroke-linecap="round"/></g>`,
-          /* colar de conchas */
+          /* 7 colar de conchas */
           `<path d="M76 142Q100 174 124 142" fill="none" stroke="#fde68a" stroke-width="5" stroke-dasharray="0.1 8" stroke-linecap="round"/><path d="M100 172L91 160Q100 150 109 160Z" fill="#fbcfe8" stroke="#f472b6" stroke-width="2" stroke-linejoin="round"/><path d="M100 172V158M95 169L96 158M105 169L104 158" stroke="#f472b6" stroke-width="1.2"/>`,
-          /* aparelho auditivo */
+          /* 8 aparelho auditivo */
           `<path d="M57 88C49 92 49 108 59 112" fill="none" stroke="#d4a373" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="108" r="3.5" fill="#64748b"/>`,
-          /* novos: brincos de argola */
+          /* 9 brincos de argola */
           `<g fill="none" stroke="#fbbf24" stroke-width="2.6"><circle cx="64" cy="105" r="5.5"/><circle cx="136" cy="105" r="5.5"/></g>`,
-          /* bandana */
-          `<path d="M63 68C72 56 128 56 137 68L137 78C128 70 72 70 63 78Z" fill="#ef4444"/><g fill="#fff" fill-opacity=".85"><circle cx="78" cy="66" r="2"/><circle cx="92" cy="62" r="2"/><circle cx="108" cy="62" r="2"/><circle cx="122" cy="66" r="2"/></g><path d="M136 72L150 66L146 80Z" fill="#dc2626"/>`,
-          /* coroa de flores */
+          /* 10 bandana */
+          `<path d="M60 64C70 48 130 48 140 64V71C130 60 70 60 60 71Z" fill="#ef4444" ${ctr}/><g fill="#fff" fill-opacity=".9"><circle cx="76" cy="60" r="2"/><circle cx="90" cy="55" r="2"/><circle cx="106" cy="55" r="2"/><circle cx="122" cy="58" r="2"/><circle cx="130" cy="64" r="1.6"/></g><path d="M139 62L156 54L153 70Z" fill="#dc2626" ${ctr}/><path d="M139 66L154 72L146 80Z" fill="#b91c1c" ${ctr}/>`,
+          /* 11 coroa de flores */
           `<g stroke="#15803d" stroke-width="3" fill="none"><path d="M64 64Q100 40 136 64"/></g>${[[68, 62, '#f472b6'], [82, 52, '#fde047'], [100, 47, '#fb7185'], [118, 52, '#fde047'], [132, 62, '#f472b6']].map(([x, y, c]) => `<g transform="translate(${x} ${y})"><g fill="${c}">${[0, 72, 144, 216, 288].map(a => `<circle cy="-4" r="3.4" transform="rotate(${a})"/>`).join('')}</g><circle r="2.2" fill="#fff"/></g>`).join('')}`,
-          /* gorro de lã */
-          `<path d="M62 70C58 20 142 20 138 70Z" fill="#f97316"/><rect x="59" y="58" width="82" height="14" rx="7" fill="#ea580c"/><circle cx="100" cy="21" r="9" fill="#fed7aa"/>`,
-          /* headset com microfone */
+          /* 12 gorro com pompom */
+          `<path d="M62 62C58 18 142 18 138 62Z" fill="#f97316" ${ctr}/>${[...Array(7)].map((_, k) => `<path d="M${72 + k * 9.4} 52l3.4-3.2l3.4 3.2l-3.4 3.2z" fill="#fff" fill-opacity=".75"/>`).join('')}<path d="M64 44Q100 34 136 44" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/><rect x="57" y="56" width="86" height="13" rx="6.5" fill="#ea580c" ${ctr}/><path d="${[...Array(8)].map((_, k) => `M${68 + k * 9.2} 58.5V66.5`).join('')}" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="1.6" stroke-linecap="round"/><circle cx="100" cy="26" r="9" fill="#fed7aa" ${ctr}/>`,
+          /* 13 headset com microfone */
           FONE + `<path d="M56 112Q58 132 84 128" fill="none" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/><circle cx="87" cy="128" r="4.5" fill="#1f2937"/>`,
-          /* concha no cabelo */
-          `<g transform="translate(72 54) rotate(-20)"><path d="M0 9L-10 -4Q0 -15 10 -4Z" fill="#fbcfe8" stroke="#f472b6" stroke-width="2" stroke-linejoin="round"/><path d="M0 9V-8M-5 6L-5 -6M5 6L5 -6" stroke="#f472b6" stroke-width="1.2"/></g>`
+          /* 14 concha no cabelo */
+          `<g transform="translate(72 54) rotate(-20)"><path d="M0 9L-10 -4Q0 -15 10 -4Z" fill="#fbcfe8" stroke="#f472b6" stroke-width="2" stroke-linejoin="round"/><path d="M0 9V-8M-5 6L-5 -6M5 6L5 -6" stroke="#f472b6" stroke-width="1.2"/></g>`,
+          /* ---- novos ---- */
+          /* 15 boina */
+          `<path d="M50 64C44 30 78 14 108 18C140 22 152 46 144 64C120 69 74 69 50 64Z" fill="#be123c" ${ctr}/><path d="M52 62C76 67 122 67 142 62" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2.6" stroke-linecap="round"/><path d="M92 28C100 24 112 24 118 30" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3.5" stroke-linecap="round"/><rect x="104" y="12" width="7" height="8" rx="3" fill="#9f1239"/>`,
+          /* 16 chapéu bucket com notinha */
+          `<path d="M64 62L68 28C84 20 116 20 132 28L136 62Z" fill="#38bdf8" ${ctr}/><path d="M64 54H136V62H64Z" fill="#0ea5e9"/><g transform="translate(100 40)">${notaMini('#fff', .8)}</g><path d="M72 36Q100 30 128 36" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.4" stroke-linecap="round"/><path d="M46 66C58 56 142 56 154 66C150 72 138 68 100 68C62 68 50 72 46 66Z" fill="#0ea5e9" ${ctr}/>`,
+          /* 17 faixa anos 80 */
+          `<path d="M58 68C70 46 130 46 142 68" fill="none" stroke="#f472b6" stroke-width="9" stroke-linecap="round"/><path d="M58 68C70 46 130 46 142 68" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" transform="translate(0 -2.6)"/><path d="M58 68C70 46 130 46 142 68" fill="none" stroke="#fde047" stroke-width="1.6" transform="translate(0 2.6)"/>`,
+          /* 18 notinhas voando */
+          nota(42, 54, .85, '#ec4899', 1) + nota(160, 46, .9, '#38bdf8', 1) + nota(150, 20, .6, '#fde047', 1) + nota(50, 24, .6, '#a855f7', 1),
+          /* 19 orelhas de gato */
+          `<path d="M62 62C78 46 122 46 138 62" fill="none" stroke="#1f2937" stroke-width="5" stroke-linecap="round"/><path d="M62 56L60 24L86 42Z" fill="#1f2937" ${ctr}/><path d="M66 50L65 34L78 42Z" fill="#f9a8d4"/><path d="M138 56L140 24L114 42Z" fill="#1f2937" ${ctr}/><path d="M134 50L135 34L122 42Z" fill="#f9a8d4"/>`
         ];
       
         /* Roupas cartoon: ombros definidos, mangas separadas e estampas retrô/musicais
@@ -513,9 +534,12 @@
         // ---------- Monta o avatar completo ----------
         function svgAvatar(c, vb = '0 0 200 200') {
           const p = PELES[c.pele], hc = CORES_CABELO[c.corCabelo], rc = CORES_ROUPA[c.corRoupa], H = CABELOS[c.cabelo];
+          const cobre = CHAPEUS.includes(c.acess);
+          const CLIP_CHAPEU = '<defs><clipPath id="nwSemChapeu"><path d="M0 200V96H42Q44 78 56 70H144Q156 78 158 96H200V200Z"/></clipPath></defs>';
+          const sh = x => cobre ? `<g clip-path="url(#nwSemChapeu)">${x}</g>` : x;
           const orelha = x => `<circle cx="${x}" cy="94" r="8" fill="${p}"/><circle cx="${x}" cy="94" r="4" fill="#ff5a7a" fill-opacity=".22"/>`;
           return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">`
-            + fundoSvg(c.fundo) + H.back(hc, FACES[c.formato])
+            + fundoSvg(c.fundo) + (cobre ? CLIP_CHAPEU : '') + sh(H.back(hc, FACES[c.formato]))
             + `<rect x="88" y="110" width="24" height="36" fill="${p}"/><ellipse cx="100" cy="129" rx="12" ry="7" fill="#000" fill-opacity=".14"/>`
             + ROUPAS[c.roupa](rc, p)
             + orelha(64) + orelha(136)
@@ -526,7 +550,7 @@
             + `<path d="M101 93Q104 100 102 103" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="2.2" stroke-linecap="round"/><path d="M96 104.5Q100 107.5 104 104.5" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2.2" stroke-linecap="round"/>`
             + `<g transform="translate(84 88)">${OLHOS[c.olhos](0)}</g><g transform="translate(116 88)">${OLHOS[c.olhos](1)}</g>`
             + `<g transform="translate(84 73)">${SOBRANCELHAS[c.sobrancelha]}</g><g transform="translate(116 73) scale(-1 1)">${SOBRANCELHAS[c.sobrancelha]}</g>`
-            + BARBAS[c.barba](hc) + BOCAS[c.boca] + H.front(hc, FACES[c.formato]) + OCULOS[c.oculos] + ACESS[c.acess]
+            + BARBAS[c.barba](hc) + BOCAS[c.boca] + sh(H.front(hc, FACES[c.formato])) + OCULOS[c.oculos] + ACESS[c.acess]
             + '</svg>';
         }
       
@@ -542,8 +566,9 @@
             'Social', 'Degradê', 'Flat top', 'Espetado', 'Crespo curto', 'Rente com risco', 'Para trás', 'Coque masculino', 'Cacheado com fade', 'Franja francesa', 'Mullet', 'Trancinhas rente', 'Bagunçado', 'Longo com coque alto', 'Franja cortininha'],
           barba: ['Sem barba', 'Bigode', 'Barba rala', 'Barba cheia', 'Cavanhaque', 'Costeletas', 'Barba longa'],
           oculos: ['Sem óculos', 'Redondo', 'Quadrado', 'Escuro', 'Sol azul-mar', 'Sol coração', 'Gatinho', 'Aviador', 'Hexagonal'],
-          acess: ['Nenhum', 'Fone de música', 'Boné', 'Laço', 'Florzinha', 'Chapéu de palha', 'Hibisco', 'Colar de conchas', 'Aparelho auditivo',
-            'Brincos de argola', 'Bandana', 'Coroa de flores', 'Gorro', 'Headset', 'Concha no cabelo'],
+          acess: ['Nenhum', 'Fone de música', 'Boné com notinha', 'Laço', 'Florzinha', 'Chapéu de palha', 'Hibisco', 'Colar de conchas', 'Aparelho auditivo',
+            'Brincos de argola', 'Bandana', 'Coroa de flores', 'Gorro com pompom', 'Headset', 'Concha no cabelo',
+            'Boina', 'Chapéu bucket', 'Faixa anos 80', 'Notinhas voando', 'Orelhas de gato'],
           roupa: ['Camiseta', 'Moletom', 'Gola alta retrô', 'Camisa', 'Camisa havaiana', 'Regata', 'Camiseta de música', 'Jaqueta jeans', 'Suéter listrado', 'Polo', 'Camiseta de surf', 'Macacão', 'Jaqueta de banda', 'Camiseta cassete', 'Fones no pescoço', 'Retrô anos 80', 'Cardigã'],
           fundo: ['Notas roxas', 'Ondas azuis', 'Verde-menta', 'Notas laranja', 'Areia', 'Notas rosa', 'Noite musical', 'Mar profundo', 'Pôr do sol', 'Mar calmo', 'Noite no mar', 'Palmeiras', 'Equalizador', 'Notas coral',
             'Arco-íris', 'Disco de vinil', 'Hora dourada', 'Nuvens', 'Aurora']
