@@ -630,6 +630,7 @@ app.use('/api/runner', require('./runnerApi')(db));
 // Journal (artigos, reações, favoritos, comentários, denúncias)
 app.use('/api/journal', require('./journalApi')(db, transporter));
 app.use('/api/stories', require('./storiesApi')(db));
+app.use('/api/perfil', require('./perfilApi')(db));
 
 // Imagens de capa dos artigos publicados
 app.use('/uploads', express.static(require('path').join(__dirname, 'uploads')));
