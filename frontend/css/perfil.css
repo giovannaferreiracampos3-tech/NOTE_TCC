@@ -829,6 +829,7 @@ color: #c53030;
 
 .btn-desafio {
   display: flex;
+  width: 100%;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -843,6 +844,7 @@ color: #c53030;
   box-shadow: 0 4px 0 #c76a00;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
+
 .btn-desafio i { font-size: 20px; }
 .btn-desafio:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #c76a00; }
 .btn-desafio:active { transform: translateY(3px); box-shadow: 0 1px 0 #c76a00; }
