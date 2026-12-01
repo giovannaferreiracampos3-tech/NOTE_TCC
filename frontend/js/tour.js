@@ -2,7 +2,7 @@
 // NOTEWAVE — TOUR GUIADO (multipágina)
 //
 // Ordem do tour (segue o menu lateral):
-//   Perfil -> Trilha de Aulas -> Caderno -> Jornal -> Doações
+//   Perfil -> Trilha de Aulas -> Caderno -> NoteBlog -> Doações
 //   -> Notinha Runner -> Medalhas -> Configurações
 //
 // COMO FUNCIONA:
@@ -73,7 +73,7 @@ const tourRoutes = {
         {
             target: '.sidebar',
             title: 'Menu Lateral',
-            description: 'Use o menu para navegar entre Perfil, Trilha de Aulas, Caderno, Jornal, Doações, Notinha Runner, Medalhas e Configurações a qualquer momento.',
+            description: 'Use o menu para navegar entre Perfil, Trilha de Aulas, Caderno, NoteBlog, Doações, Notinha Runner, Medalhas e Configurações a qualquer momento.',
             imagem: '../img/explicacao.png'
         }
     ],
@@ -180,12 +180,12 @@ const tourRoutes = {
     ],
 
     // ---------------------------------------------
-    // JORNAL
+    // NoteBlog
     // ---------------------------------------------
     journal: [
         {
             target: '.jr-head',
-            title: 'Jornal NoteWave',
+            title: 'NoteBlog NoteWave',
             description: 'Aqui você encontra leituras, descobertas e histórias de quem vive a música. É um espaço para aprender lendo e também para compartilhar o que você sabe.',
             imagem: '../img/oi.png'
         },
@@ -197,7 +197,7 @@ const tourRoutes = {
         },
         {
             target: 'nav.jr-acoes',
-            title: 'Navegando pelo Jornal',
+            title: 'Navegando pelo NoteBlog',
             description: 'Use estes botões para ir ao Início, Explorar, Meus favoritos, Comunidade, Meus posts ou Publicar.',
             imagem: '../img/mao.png'
         },
@@ -456,7 +456,7 @@ const paginasTour = {
     perfil:        { arquivo: 'perfil.html',          nome: 'Perfil' },
     trilha:        { arquivo: 'trilha_de_aulas.html', nome: 'Trilha de Aulas' },
     caderno:       { arquivo: 'caderno.html',         nome: 'Caderno' },
-    journal:       { arquivo: 'journal.html',         nome: 'Jornal' },
+    journal:       { arquivo: 'journal.html',         nome: 'NoteBlog' },
     doacoes:       { arquivo: 'doacao.html',          nome: 'Doações' },
     runner:        { arquivo: 'notinha-runner.html',  nome: 'Notinha Runner' },
     medalhas:      { arquivo: 'medalhas.html',        nome: 'Medalhas' },
@@ -713,7 +713,7 @@ function exibirBannerBoasVindas(pageKey) {
                 ${montarFoto(IMAGEM_BOAS_VINDAS, 'NoteWave')}
                 <div class="nw-tour-balao">
                     <h3 id="nw-welcome-titulo">Bem-vindo ao NoteWave!</h3>
-                    <p>Quer fazer um tour pela plataforma? Vou te mostrar o Perfil, a Trilha de Aulas, o Caderno, o Jornal, as Doações, o Notinha Runner, as Medalhas e as Configurações.</p>
+                    <p>Quer fazer um tour pela plataforma? Vou te mostrar o Perfil, a Trilha de Aulas, o Caderno, o NoteBlog, as Doações, o Notinha Runner, as Medalhas e as Configurações.</p>
                     <div class="nw-tour-rodape">
                         <div class="nw-tour-acoes">
                             <button id="btn-skip-tour" class="nw-tour-btn nw-tour-btn--claro">Agora não</button>

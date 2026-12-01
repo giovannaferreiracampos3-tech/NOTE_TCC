@@ -119,7 +119,7 @@ module.exports = function (db, transporter) {
     res.json({ equipe: rows[0]?.papel === 'equipe' });
   }));
 
-    // ---------- NOTIFICAÇÕES DO JORNAL (comentários nos seus artigos) ----------
+    // ---------- NOTIFICAÇÕES DO NoteBlog (comentários nos seus artigos) ----------
     router.get('/notificacoes', seguro(async (req, res) => {
       const eu = exigir(req, res); if (!eu) return;
       const { rows } = await db.query(

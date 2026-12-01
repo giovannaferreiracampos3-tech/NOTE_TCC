@@ -1,4 +1,4 @@
-/* NoteWave – sininho de notificações (doações + jornal), igual em todas as páginas internas */
+/* NoteWave – sininho de notificações (doações + NoteBlog), igual em todas as páginas internas */
 (function () {
     'use strict';
     var API = 'https://note-tcc-backend.vercel.app/api';

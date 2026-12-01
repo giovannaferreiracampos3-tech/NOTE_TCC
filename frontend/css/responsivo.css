@@ -108,7 +108,7 @@
      .sidebar .nav-item span { display: none; }
      .sidebar .nav-item { padding: 8px; }
    
-     /* ---------- JORNAL ---------- */
+     /* ---------- NoteBlog ---------- */
      .jr-busca { min-width: 0; max-width: none; width: 100%; }
      .jr-destaque .capa { min-height: 180px; }
      .jr-notinha { flex-direction: column; text-align: center; }
@@ -159,10 +159,10 @@
     }
   }
 
-  /* ===== MOBILE (celular): só Jornal, Doações e Caderno ===== */
+  /* ===== MOBILE (celular): só NoteBlog, Doações e Caderno ===== */
 @media (max-width: 600px) {
 
-    /* ---------- JORNAL ---------- */
+    /* ---------- NoteBlog ---------- */
     .main-content.jr .jr-wrap,
     .main-content.jr .jr-view { gap: 22px; }
     .main-content.jr .jr-head p { font-size: 14px; }

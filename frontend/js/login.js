@@ -15,7 +15,7 @@ async function iniciarSessao(data, username) {
         localStorage.setItem("token", token);
     } else {
         localStorage.removeItem("token");
-        console.warn("[NoteWave] O servidor não devolveu um token no login. Sem ele, o Jornal e o progresso na conta não funcionam: o server.js precisa enviar { token }.");
+        console.warn("[NoteWave] O servidor não devolveu um token no login. Sem ele, o NoteBlog e o progresso na conta não funcionam: o server.js precisa enviar { token }.");
     }
     localStorage.setItem("noteWave_user", username);
 
