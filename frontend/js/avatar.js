@@ -136,64 +136,75 @@
         const par = s => s + esp(s);
         const fio = (c, d, w = 2) => `<path d="${d}" fill="none" stroke="${tom(c, -.3)}" stroke-opacity=".45" stroke-width="${w}" stroke-linecap="round"/>`;
         const bolas = (c, pts) => `<g fill="${c}">${pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
-        /* calotas de cabelo: a lateral tem espessura e desce sobre a têmpora e o topo da orelha */
-        const TOPO = 'M58 96C48 58 68 26 102 26C136 26 154 58 142 96Q138 103 134 97C134 84 132 72 124 64C112 70 94 68 82 60C72 64 68 80 66 97Q62 103 58 96Z';
-        const TOPO_C = 'M58 96C48 58 68 26 100 26C132 26 152 58 142 96Q138 103 134 97C134 84 130 70 120 62C112 66 104 70 100 66C96 70 88 66 80 62C70 70 66 84 66 97Q62 103 58 96Z';
-        const TOPO_B = 'M58 100C46 54 68 26 100 26C132 26 154 54 142 100Q138 106 134 100L133 74Q100 66 67 74L66 100Q62 106 58 100Z';
-        const BRILHO = d => BR(d);
-        const FRANJA = c => `<path d="${TOPO}" fill="${c}"/>` + fio(c, 'M106 30C114 40 120 50 124 62') + BRILHO('M68 52Q78 36 98 32');
-        const dread = (x, y, h, s, c, w = 9) => `<path d="M${x} ${y}C${x + s} ${y + h * .3} ${x - s} ${y + h * .65} ${x} ${y + h}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="M${x} ${y}C${x + s} ${y + h * .3} ${x - s} ${y + h * .65} ${x} ${y + h}" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="1.4 9"/><path d="M${x - 2} ${y + 4}C${x + s - 2} ${y + h * .3} ${x - s - 2} ${y + h * .65} ${x - 2} ${y + h - 6}" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.8" stroke-linecap="round"/>`;
+        /* O cabelo é desenhado a partir do próprio contorno do rosto (f): preenchimento + borda grossa,
+           recortados por uma região (A) que define a linha do cabelo e a costeleta. Assim ele cola na cabeça
+           em qualquer formato de rosto. "vol" acrescenta volume por cima. */
+        const hug = (id, c, f, A, w = 14, vol = '', op = 1) =>
+          `<defs><clipPath id="nwh${id}"><path d="${A}"/></clipPath></defs><g clip-path="url(#nwh${id})"><g opacity="${op}" fill="${c}"><path d="${f}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>${vol ? `<path d="${vol}"/>` : ''}</g></g>`;
+        /* regiões de cabelo (acima da linha do cabelo + costeletas) */
+        const A_CURTO = 'M30 0H170V94H131C131 82 127 70 118 65C108 60 92 60 82 65C73 70 69 82 69 94H30Z';
+        const A_LADO = 'M30 0H170V94H131C131 80 126 68 116 62C104 58 92 62 84 68C74 72 69 82 69 94H30Z';
+        const A_MEIO = 'M30 0H170V94H131C131 80 126 68 116 62C108 60 102 64 100 70C98 64 92 60 84 62C74 68 69 80 69 94H30Z';
+        const A_ALTO = 'M30 0H170V92H133C133 76 124 56 100 54C76 56 67 76 67 92H30Z';
+        const A_RETA = 'M30 0H170V100H131V70Q100 64 69 70V100H30Z';
+        const A_ANG = 'M30 0H170V96H133V74L124 62H76L67 74V96H30Z';
+        const A_TOPO = 'M30 0H170V76H136C134 62 122 56 100 56C78 56 66 62 64 76H30Z';
+        const A_FRANJA = 'M30 0H170V94H131C131 80 126 68 116 62C104 62 90 68 78 78C72 84 69 90 69 96H30Z';
+        const FADE = (id, c, f) => hug(id + 'f', c, f, A_CURTO, 0, '', .32);
+        const dread = (x, y, h, s, c, w = 9) => `<path d="M${x} ${y}C${x + s} ${y + h * .3} ${x - s} ${y + h * .65} ${x} ${y + h}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="M${x} ${y}C${x + s} ${y + h * .3} ${x - s} ${y + h * .65} ${x} ${y + h}" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="1.4 9"/>`;
         const tranca = c => {
           let s = '';
-          for (let i = 0; i < 7; i++) s += `<ellipse cx="${62 + (i % 2 ? 2.5 : -2.5)}" cy="${106 + i * 11}" rx="${8 - i * .5}" ry="7" fill="${i % 2 ? c : tom(c, -.15)}"/>`;
-          return `<circle cx="62" cy="100" r="5" fill="#ef4444"/>` + s + `<circle cx="62" cy="184" r="4.5" fill="#ef4444"/>`;
+          for (let i = 0; i < 9; i++) {
+            const y = 104 + i * 9, x = 62 + (i % 2 ? -1.5 : 1.5), r = 9 - i * .45;
+            s += `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="5.6" transform="rotate(${i % 2 ? 30 : -30} ${x} ${y})" fill="${c}" stroke="${tom(c, -.3)}" stroke-opacity=".5" stroke-width="1.3"/>`;
+          }
+          return `<circle cx="62" cy="98" r="5" fill="#ef4444"/>` + s + `<circle cx="62" cy="188" r="4.5" fill="#ef4444"/>`;
         };
-        /* mecha lateral: nasce na costeleta e cobre a orelha */
-        const mecha = (c, fim, cur = 0) => `<path d="M58 92C52 ${116 + cur} 52 ${fim - 26} ${58} ${fim}Q67 ${fim + 10} 79 ${fim}C74 ${fim - 22} 74 ${116} 74 98L66 90Z" fill="${c}"/>`;
+        const mecha = (c, fim) => `<path d="M58 92C52 116 52 ${fim - 26} 58 ${fim}Q67 ${fim + 10} 79 ${fim}C74 ${fim - 22} 74 116 74 98L66 90Z" fill="${c}"/>`;
         const CABELOS = [
           { back: () => '', front: () => '' },
           /* 1 curto */
-          { back: () => '', front: FRANJA },
+          { back: () => '', front: (c, f) => hug(1, c, f, A_LADO, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') },
           /* 2 liso médio */
           {
-            back: c => `<path d="M54 96C46 30 154 30 146 96C148 122 152 144 158 158Q142 168 128 154H72Q58 168 42 158C48 144 52 122 54 96Z" fill="${c}"/>`,
-            front: c => FRANJA(c) + par(mecha(c, 156) + fio(c, 'M64 108C62 128 63 142 66 152'))
+            back: c => `<path d="M52 98C46 32 154 32 148 98C148 124 152 148 156 160Q140 168 126 156H74Q60 168 44 160C48 148 52 124 52 98Z" fill="${c}"/>`,
+            front: (c, f) => hug(2, c, f, A_LADO, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') + par(mecha(c, 158))
           },
           /* 3 black power */
           {
             back: c => `<g fill="${c}"><ellipse cx="100" cy="72" rx="50" ry="44"/>${[...Array(12)].map((_, k) => { const a = (160 + k * 20) * Math.PI / 180; return `<circle cx="${100 + 47 * Math.cos(a)}" cy="${72 + 42 * Math.sin(a)}" r="17"/>`; }).join('')}</g>`,
-            front: c => bolas(c, [[74, 60, 12], [87, 53, 13], [100, 50, 13], [113, 53, 13], [126, 60, 12], [67, 74, 10], [133, 74, 10], [63, 90, 9], [137, 90, 9]]) + BRILHO('M80 40Q96 33 114 38')
+            front: (c, f) => hug(3, c, f, A_CURTO, 18) + bolas(c, [[74, 64, 10], [88, 58, 11], [100, 56, 11], [112, 58, 11], [126, 64, 10], [66, 78, 9], [134, 78, 9]])
           },
           /* 4 coque */
           {
-            back: c => `<circle cx="100" cy="22" r="18" fill="${c}"/><path d="M89 26Q100 12 112 24" fill="none" stroke="${tom(c, -.3)}" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>`,
-            front: c => FRANJA(c) + `<rect x="87" y="32" width="26" height="6" rx="3" fill="#ef4444"/>`
+            back: c => `<circle cx="100" cy="20" r="18" fill="${c}"/>`,
+            front: (c, f) => hug(4, c, f, A_MEIO, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') + `<rect x="87" y="32" width="26" height="6" rx="3" fill="#ef4444"/>`
           },
           /* 5 maria-chiquinha */
           {
-            back: c => par(`<path d="M60 84C40 84 30 110 36 134C40 150 54 158 60 148C66 136 68 112 66 94Z" fill="${c}"/>` + fio(c, 'M52 100C46 116 46 134 52 148')),
-            front: c => FRANJA(c) + par(`<circle cx="60" cy="90" r="6.5" fill="#ef4444"/>`)
+            back: c => par(`<path d="M60 84C40 84 30 110 36 134C40 150 54 158 60 148C66 136 68 112 66 94Z" fill="${c}"/>`),
+            front: (c, f) => hug(5, c, f, A_MEIO, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') + par(`<circle cx="60" cy="90" r="6.5" fill="#ef4444"/>`)
           },
           /* 6 cacheado longo */
           {
             back: c => `<path d="M50 100C42 28 158 28 150 100C158 124 154 150 146 168Q130 176 120 160H80Q70 176 54 168C46 150 42 124 50 100Z" fill="${c}"/>` + bolas(c, [[48, 108, 14], [46, 132, 14], [52, 156, 13], [152, 108, 14], [154, 132, 14], [148, 156, 13]]),
-            front: c => bolas(c, [[72, 60, 13], [86, 52, 14], [101, 50, 14], [116, 52, 14], [129, 60, 13], [136, 76, 11], [64, 76, 11]]) + par(bolas(c, [[62, 94, 11], [59, 112, 12], [60, 130, 12], [64, 148, 10]])) + BRILHO('M80 42Q96 36 114 40')
+            front: (c, f) => hug(6, c, f, A_CURTO, 18) + bolas(c, [[72, 60, 13], [86, 52, 14], [101, 50, 14], [116, 52, 14], [129, 60, 13], [136, 76, 11], [64, 76, 11]]) + par(bolas(c, [[62, 94, 11], [59, 112, 12], [60, 130, 12], [64, 148, 10]]))
           },
           /* 7 tranças */
-          { back: () => '', front: c => FRANJA(c) + par(tranca(c)) },
+          { back: () => '', front: (c, f) => hug(7, c, f, A_MEIO, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') + par(tranca(c)) },
           /* 8 dreads */
           {
             back: c => par(dread(44, 72, 78, 3, c) + dread(52, 66, 70, -3, c) + dread(60, 62, 60, 3, c)),
-            front: c => FRANJA(c) + par(dread(52, 94, 88, 4, c) + dread(62, 98, 72, -4, c))
+            front: (c, f) => hug(8, c, f, A_MEIO, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') + par(dread(52, 94, 88, 4, c) + dread(62, 98, 72, -4, c))
           },
           /* 9 raspado */
-          { back: () => '', front: c => `<path d="M64 92C60 54 78 40 100 40C122 40 140 54 136 92Q134 98 131 93C130 74 120 60 100 58C80 60 70 74 69 93Q66 98 64 92Z" fill="${c}"/>` },
+          { back: () => '', front: (c, f) => hug(9, c, f, A_ALTO, 9, '', .92) },
           /* 10 hijab */
           {
             back: () => '',
             front: c => `<path fill-rule="evenodd" fill="${c}" d="M50 96C44 24 156 24 150 96C152 124 162 150 152 178Q100 192 48 178C38 150 48 124 50 96ZM68 90C68 62 82 54 100 54C118 54 132 62 132 90C132 112 120 126 100 128C80 126 68 112 68 90Z"/>`
               + `<path d="M68 90C68 62 82 54 100 54C118 54 132 62 132 90C132 112 120 126 100 128C80 126 68 112 68 90Z" fill="none" stroke="${tom(c, -.25)}" stroke-width="2"/>`
-              + `<path d="M62 142Q100 166 138 142M70 158Q100 174 130 158" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="3" stroke-linecap="round"/>` + BRILHO('M62 62Q80 36 106 36')
+              + `<path d="M62 142Q100 166 138 142M70 158Q100 174 130 158" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="3" stroke-linecap="round"/>`
           },
           /* 11 turbante */
           {
@@ -206,59 +217,91 @@
           /* 12 surfista */
           {
             back: c => `<path d="M56 96C46 38 154 38 144 96C150 114 146 128 138 136Q128 142 120 134H80Q72 142 62 136C54 128 50 114 56 96Z" fill="${c}"/>`,
-            front: c => `<path d="M58 96C46 54 70 22 112 28C146 34 152 62 142 96Q138 103 134 97C134 84 130 72 120 64C104 56 84 62 70 76C68 84 67 92 66 97Q62 103 58 96Z" fill="${c}"/>` + fio(c, 'M98 30C108 36 118 46 122 60') + BRILHO('M72 50Q88 32 116 34') + par(`<path d="M58 96C54 110 56 124 62 132Q68 136 74 128C71 116 70 106 71 98Z" fill="${c}"/>`)
+            front: (c, f) => hug(12, c, f, A_FRANJA, 14, 'M58 86C46 44 70 20 112 26C146 32 152 60 142 86Z') + par(`<path d="M58 96C54 110 56 124 62 132Q68 136 74 128C71 116 70 106 71 98Z" fill="${c}"/>`)
           },
           /* 13 chanel com franja reta */
           {
             back: c => `<path d="M52 98C46 32 154 32 148 98C150 116 150 132 144 140Q134 148 122 140H78Q66 148 56 140C50 132 50 116 52 98Z" fill="${c}"/>`,
-            front: c => `<path d="${TOPO_B}" fill="${c}"/>` + par(`<path d="M58 94C53 112 55 132 63 142Q72 148 80 138C76 124 74 108 74 98L66 92Z" fill="${c}"/>`) + fio(c, 'M84 38Q82 56 82 70') + fio(c, 'M118 38Q120 56 120 70') + BRILHO('M70 54Q84 38 104 36')
+            front: (c, f) => hug(13, c, f, A_RETA, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') + par(`<path d="M58 94C53 112 55 132 63 142Q72 148 80 138C76 124 74 108 74 98L66 92Z" fill="${c}"/>`)
           },
           /* 14 longo liso */
           {
             back: c => `<path d="M52 100C46 28 154 28 148 100L154 178Q150 192 136 192H64Q50 192 46 178Z" fill="${c}"/>`,
-            front: c => `<path d="${TOPO_C}" fill="${c}"/>` + par(`<path d="M58 92C52 124 52 156 56 180Q64 190 78 180C74 156 74 124 74 100L66 92Z" fill="${c}"/>` + fio(c, 'M64 108C62 134 62 158 65 176')) + BRILHO('M72 56Q80 42 94 36')
+            front: (c, f) => hug(14, c, f, A_MEIO, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') + par(`<path d="M58 92C52 124 52 156 56 180Q64 190 78 180C74 156 74 124 74 100L66 92Z" fill="${c}"/>`)
           },
           /* 15 rabo de cavalo */
           {
-            back: c => `<path d="M120 38C160 24 192 62 178 124C174 150 152 156 148 140C160 112 156 86 128 76Z" fill="${c}"/>` + fio(c, 'M150 66C168 84 170 108 160 130'),
-            front: c => FRANJA(c) + `<rect x="124" y="48" width="14" height="7" rx="3.5" fill="#ec4899" transform="rotate(-30 131 51)"/>`
+            back: c => `<path d="M120 38C160 24 192 62 178 124C174 150 152 156 148 140C160 112 156 86 128 76Z" fill="${c}"/>`,
+            front: (c, f) => hug(15, c, f, A_ALTO, 13, 'M60 80C52 36 78 24 102 24C128 24 150 36 142 80Z') + `<rect x="124" y="48" width="14" height="7" rx="3.5" fill="#ec4899" transform="rotate(-30 131 51)"/>`
           },
           /* 16 coques duplos */
           {
-            back: c => par(`<circle cx="66" cy="38" r="18" fill="${c}"/><path d="M56 42Q66 28 78 38" fill="none" stroke="${tom(c, -.3)}" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>`),
-            front: c => `<path d="${TOPO_C}" fill="${c}"/>` + BRILHO('M72 54Q82 40 98 36') + par(`<rect x="57" y="46" width="14" height="5" rx="2.5" fill="#ec4899" transform="rotate(-35 64 48)"/>`)
+            back: c => par(`<circle cx="66" cy="38" r="18" fill="${c}"/>`),
+            front: (c, f) => hug(16, c, f, A_MEIO, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') + par(`<rect x="57" y="46" width="14" height="5" rx="2.5" fill="#ec4899" transform="rotate(-35 64 48)"/>`)
           },
           /* 17 topete */
           {
             back: () => '',
-            front: c => `<path d="M58 96C42 50 64 10 106 12C146 14 156 52 142 96Q138 103 134 97C134 80 130 66 116 56C98 48 76 58 68 76C67 84 66 92 66 97Q62 103 58 96Z" fill="${c}"/>` + fio(c, 'M84 24C78 34 76 44 78 54') + fio(c, 'M106 20C102 32 102 42 106 50') + BRILHO('M72 36Q86 18 112 20')
+            front: (c, f) => hug(17, c, f, A_ALTO, 13, 'M56 86C40 44 62 8 108 10C150 12 158 48 142 86Z')
           },
           /* 18 cachos curtos */
           {
             back: c => bolas(c, [[70, 60, 20], [100, 46, 24], [130, 60, 20], [58, 86, 15], [142, 86, 15]]),
-            front: c => bolas(c, [[76, 60, 11], [90, 52, 12], [106, 51, 12], [121, 57, 11], [130, 70, 9], [70, 72, 9]]) + par(bolas(c, [[63, 88, 9], [62, 100, 7]])) + BRILHO('M82 42Q98 36 114 40')
+            front: (c, f) => hug(18, c, f, A_CURTO, 16) + bolas(c, [[76, 60, 11], [90, 52, 12], [106, 51, 12], [121, 57, 11], [130, 70, 9], [70, 72, 9]])
           },
           /* 19 franja de lado */
           {
             back: c => `<path d="M56 100C50 40 150 40 144 100L148 126Q140 136 128 130H72Q60 136 52 126Z" fill="${c}"/>`,
-            front: c => `<path d="M58 98C46 52 74 22 108 26C140 30 154 56 142 98Q138 105 134 99C132 82 128 68 116 62C110 70 88 78 70 92C69 95 68 98 66 100Q62 104 58 98Z" fill="${c}"/>` + fio(c, 'M100 32C110 40 116 52 116 62') + BRILHO('M76 48Q92 32 118 38')
-              + par(`<path d="M58 96C55 110 57 126 63 136Q70 140 76 132C72 118 71 106 72 98L66 92Z" fill="${c}"/>`)
+            front: (c, f) => hug(19, c, f, A_FRANJA, 14, 'M58 84C46 40 74 20 108 24C142 28 154 52 142 84Z') + par(`<path d="M58 96C55 110 57 126 63 136Q70 140 76 132C72 118 71 106 72 98L66 92Z" fill="${c}"/>`)
           },
           /* 20 moicano */
           {
             back: () => '',
-            front: c => `<path d="M64 80C62 52 80 42 100 42C120 42 138 52 136 80C132 64 118 56 100 56C82 56 68 64 64 80Z" fill="${c}" fill-opacity=".3"/><path d="M86 58L88 26L94 40L97 10L104 38L108 8L112 40L116 26L116 58Z" fill="${c}"/>` + fio(c, 'M100 14V50', 1.6) + BRILHO('M92 40L96 22')
+            front: (c, f) => FADE(20, c, f) + `<path d="M86 58L88 26L94 40L97 10L104 38L108 8L112 40L116 26L116 58Z" fill="${c}"/>`
           },
           /* 21 undercut */
           {
             back: () => '',
-            front: c => `<path d="M64 80C62 52 80 42 100 42C120 42 138 52 136 80C132 64 118 56 100 56C82 56 68 64 64 80Z" fill="${c}" fill-opacity=".3"/><path d="M60 72C54 42 78 24 106 26C132 28 148 46 138 74C134 58 124 46 106 44C86 44 70 54 60 72Z" fill="${c}"/>` + fio(c, 'M96 28C90 36 90 42 94 46') + BRILHO('M74 42Q90 28 118 32')
+            front: (c, f) => FADE(21, c, f) + hug(21, c, f, A_TOPO, 14, 'M58 78C50 36 76 20 106 22C136 24 150 42 142 78Z')
           },
           /* 22 longo ondulado */
           {
             back: c => `<path d="M50 98C42 28 158 28 150 98C160 120 142 140 152 164C156 178 142 192 128 186Q114 180 100 188Q86 180 72 186C58 192 44 178 48 164C58 140 40 120 50 98Z" fill="${c}"/>`,
-            front: c => `<path d="${TOPO_C}" fill="${c}"/>` + par(`<path d="M58 92C52 120 52 150 58 170Q66 178 78 168C74 148 74 122 74 100L66 92Z" fill="${c}"/>` + bolas(c, [[56, 118, 9], [54, 138, 10], [58, 158, 10], [64, 172, 9]])) + BRILHO('M72 56Q80 42 94 38')
-          }
+            front: (c, f) => hug(22, c, f, A_MEIO, 14, 'M60 80C52 34 76 24 102 24C128 24 150 34 142 80Z') + par(`<path d="M58 92C52 120 52 150 58 170Q66 178 78 168C74 148 74 122 74 100L66 92Z" fill="${c}"/>` + bolas(c, [[56, 118, 9], [54, 138, 10], [58, 158, 10], [64, 172, 9]]))
+          },
+          /* ---- masculinos e novos ---- */
+          /* 23 social */
+          { back: () => '', front: (c, f) => hug(23, c, f, A_LADO, 12, 'M60 78C54 40 78 30 104 30C130 30 148 40 140 78Z') + fio(c, 'M92 36Q97 48 102 60', 2.4) },
+          /* 24 degradê */
+          { back: () => '', front: (c, f) => FADE(24, c, f) + hug(24, c, f, A_TOPO, 12, 'M60 74C54 38 78 28 104 28C130 28 146 40 140 74Z') },
+          /* 25 flat top */
+          { back: () => '', front: (c, f) => FADE(25, c, f) + hug(25, c, f, A_TOPO, 12, 'M62 74V32Q62 22 72 22H128Q138 22 138 32V74Z') },
+          /* 26 espetado */
+          { back: () => '', front: (c, f) => hug(26, c, f, A_LADO, 12, 'M58 80L62 38L72 54L78 22L90 46L100 14L110 46L122 22L128 54L138 38L142 80Z') },
+          /* 27 crespo curto */
+          { back: () => '', front: (c, f) => hug(27, c, f, A_CURTO, 24) + bolas(c, [[70, 48, 10], [84, 40, 10], [100, 37, 10], [116, 40, 10], [130, 48, 10], [62, 62, 8], [138, 62, 8]]) },
+          /* 28 rente com risco */
+          { back: () => '', front: (c, f) => hug(28, c, f, A_ANG, 10, '', .95) },
+          /* 29 para trás */
+          { back: () => '', front: (c, f) => hug(29, c, f, A_ALTO, 13, 'M58 84C46 42 66 16 104 16C142 16 156 46 142 84Z') + fio(c, 'M84 58C80 44 82 32 90 24') + fio(c, 'M102 56C100 42 102 30 108 22') + fio(c, 'M118 58C120 46 124 34 130 28') },
+          /* 30 coque masculino */
+          {
+            back: c => `<circle cx="100" cy="18" r="15" fill="${c}"/>`,
+            front: (c, f) => FADE(30, c, f) + hug(30, c, f, A_TOPO, 12, 'M60 74C54 40 78 30 104 30C130 30 146 40 140 74Z') + `<rect x="90" y="26" width="20" height="5" rx="2.5" fill="#1f2937"/>`
+          },
+          /* 31 cacheado com degradê */
+          { back: () => '', front: (c, f) => FADE(31, c, f) + hug(31, c, f, A_TOPO, 14) + bolas(c, [[72, 42, 12], [86, 34, 13], [102, 32, 13], [118, 34, 13], [130, 42, 12], [68, 56, 9], [134, 56, 9]]) },
+          /* 32 franja francesa */
+          { back: () => '', front: (c, f) => hug(32, c, f, 'M30 0H170V98H131V68Q100 62 69 68V98H30Z', 12, 'M60 78C54 42 78 32 104 32C130 32 148 42 140 78Z') },
+          /* 33 mullet */
+          {
+            back: c => `<path d="M54 100C46 130 52 152 64 162Q100 172 136 162C148 152 154 130 146 100Z" fill="${c}"/>`,
+            front: (c, f) => hug(33, c, f, A_LADO, 13, 'M60 78C54 38 78 28 104 28C130 28 148 38 140 78Z') + par(`<path d="M58 92C54 112 56 130 62 146Q68 150 74 142C71 128 72 112 72 96Z" fill="${c}"/>`)
+          },
+          /* 34 trancinhas rente */
+          { back: () => '', front: (c, f) => hug(34, c, f, A_CURTO, 11) + fio(c, 'M80 62C78 54 80 46 85 40', 2.2) + fio(c, 'M92 60C91 52 92 44 96 38', 2.2) + fio(c, 'M104 60C105 52 106 44 110 38', 2.2) + fio(c, 'M116 62C118 54 120 46 124 42', 2.2) + fio(c, 'M70 76C68 64 70 54 76 46', 2.2) + fio(c, 'M130 76C132 64 130 54 124 46', 2.2) },
+          /* 35 bagunçado */
+          { back: () => '', front: (c, f) => hug(35, c, f, A_LADO, 13, 'M54 84C44 48 56 22 84 20L92 30L104 16L116 28L130 20C150 28 152 54 144 84Z') }
         ];
       
         const heart = x => `<path d="M${x} 100C${x - 14} 91 ${x - 12} 80 ${x - 5} 80C${x - 2} 80 ${x} 82 ${x} 84C${x} 82 ${x + 2} 80 ${x + 5} 80C${x + 12} 80 ${x + 14} 91 ${x} 100Z"/>`;
@@ -389,7 +432,7 @@
           const p = PELES[c.pele], hc = CORES_CABELO[c.corCabelo], rc = CORES_ROUPA[c.corRoupa], H = CABELOS[c.cabelo];
           const orelha = x => `<circle cx="${x}" cy="94" r="8" fill="${p}"/><circle cx="${x}" cy="94" r="4" fill="#000" fill-opacity=".09"/>`;
           return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">`
-            + fundoSvg(c.fundo) + H.back(hc)
+            + fundoSvg(c.fundo) + H.back(hc, FACES[c.formato])
             + `<rect x="88" y="110" width="24" height="36" fill="${p}"/><ellipse cx="100" cy="129" rx="12" ry="7" fill="#000" fill-opacity=".14"/>`
             + ROUPAS[c.roupa](rc, p)
             + orelha(64) + orelha(136)
@@ -400,7 +443,7 @@
             + `<path d="M101 93Q104 100 102 103" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="2.2" stroke-linecap="round"/><path d="M96 104.5Q100 107.5 104 104.5" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2.2" stroke-linecap="round"/>`
             + `<g transform="translate(84 88)">${OLHOS[c.olhos](0)}</g><g transform="translate(116 88)">${OLHOS[c.olhos](1)}</g>`
             + `<g transform="translate(84 76)">${SOBRANCELHAS[c.sobrancelha]}</g><g transform="translate(116 76) scale(-1 1)">${SOBRANCELHAS[c.sobrancelha]}</g>`
-            + BARBAS[c.barba](hc) + BOCAS[c.boca] + H.front(hc) + OCULOS[c.oculos] + ACESS[c.acess]
+            + BARBAS[c.barba](hc) + BOCAS[c.boca] + H.front(hc, FACES[c.formato]) + OCULOS[c.oculos] + ACESS[c.acess]
             + '</svg>';
         }
       
@@ -412,7 +455,8 @@
           sobrancelha: ['Fina', 'Grossa', 'Arqueada', 'Sem sobrancelha', 'Surpresa', 'Reta', 'Triste', 'Brava'],
           boca: ['Sorriso', 'Aberta', 'Neutra', 'Cantando', 'Sorriso aberto', 'Sorriso de lado', 'Beijinho', 'Língua de fora', 'Covinhas', 'Gargalhada'],
           cabelo: ['Careca', 'Curto', 'Liso médio', 'Black power', 'Coque', 'Maria-chiquinha', 'Cacheado longo', 'Tranças', 'Dreads', 'Raspado', 'Hijab', 'Turbante', 'Ondas de surfista',
-            'Chanel', 'Longo liso', 'Rabo de cavalo', 'Coques duplos', 'Topete', 'Cachos curtos', 'Franja de lado', 'Moicano', 'Undercut', 'Longo ondulado'],
+            'Chanel', 'Longo liso', 'Rabo de cavalo', 'Coques duplos', 'Topete', 'Cachos curtos', 'Franja de lado', 'Moicano', 'Undercut', 'Longo ondulado',
+            'Social', 'Degradê', 'Flat top', 'Espetado', 'Crespo curto', 'Rente com risco', 'Para trás', 'Coque masculino', 'Cacheado com fade', 'Franja francesa', 'Mullet', 'Trancinhas rente', 'Bagunçado'],
           barba: ['Sem barba', 'Bigode', 'Barba rala', 'Barba cheia', 'Cavanhaque', 'Costeletas', 'Barba longa'],
           oculos: ['Sem óculos', 'Redondo', 'Quadrado', 'Escuro', 'Sol azul-mar', 'Sol coração', 'Gatinho', 'Aviador', 'Hexagonal'],
           acess: ['Nenhum', 'Fone de música', 'Boné', 'Laço', 'Florzinha', 'Chapéu de palha', 'Hibisco', 'Colar de conchas', 'Aparelho auditivo',
