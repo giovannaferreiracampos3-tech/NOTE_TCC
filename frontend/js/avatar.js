@@ -5,6 +5,7 @@
    - Itens novos foram sempre ADICIONADOS ao fim das listas, então avatares já salvos continuam com as mesmas escolhas
    - Mudanças desta versão: rosto com formato mais natural (queixo, orelhas, nariz, brilho),
      olhos fofinhos estilo desenho (2 novos: arco-íris e sonolento), bocas menores e mais simples,
+     linha do cabelo limpa (sem quina na testa, orelhas à mostra), 2 cabelos novos, sobrancelhas mais suaves, legenda no preview,
      cabelos com brilho, 10 cabelos novos, 2 formatos de rosto, 3 sobrancelhas,
      2 barbas, 4 detalhes de pele, 3 óculos, 6 acessórios, 5 roupas e 5 cenários */
      document.addEventListener('DOMContentLoaded', () => {
@@ -119,7 +120,7 @@
           /* 10 Sonolento */
           s => { const d = s ? 1 : -1; return `<path d="M-6.5 -1.5Q0 6.5 6.5 -1.5" fill="none" stroke="${TINTA}" stroke-width="3.2" stroke-linecap="round"/><path d="M${d * 5.8} 0.6l${d * 3} 2.2" stroke="${TINTA}" stroke-width="2" stroke-linecap="round"/>`; }
         ];
-        const brow = (d, w) => `<path d="${d}" fill="none" stroke="${TINTA}" stroke-opacity=".75" stroke-width="${w}" stroke-linecap="round"/>`;
+        const brow = (d, w) => `<path d="${d}" fill="none" stroke="#5b3f33" stroke-opacity=".85" stroke-width="${w}" stroke-linecap="round"/>`;
         const SOBRANCELHAS = [brow('M-8 2Q0 -3 8 0', 2.5), brow('M-8 1Q0 -3 8 -1', 4.5), brow('M-8 3Q-1 -5 8 1', 2.8), '', brow('M-8 -1Q0 -7 8 -3', 2.8),
           /* novas */ brow('M-8 0H8', 3), brow('M-8 4Q0 1 8 -3', 2.8), brow('M-8 -3Q0 -1 8 4', 3.2)];
       
@@ -196,12 +197,12 @@
         const M_MED = 'M48 98C40 38 66 18 102 18C138 18 164 38 152 98C154 122 156 144 158 158Q150 168 136 160H64Q50 168 42 158C44 144 46 122 48 98Z';
         const M_LONGO = 'M48 98C40 38 66 18 102 18C138 18 164 38 152 98C156 124 158 150 160 172Q152 184 136 178H64Q48 184 40 172C42 150 44 124 48 98Z';
         const M_ONDA = 'M48 98C38 40 66 18 102 18C138 18 166 40 152 98C162 120 148 140 158 162C162 178 148 190 134 184Q118 176 102 188Q86 176 70 184C54 190 40 178 44 162C54 140 38 120 48 98Z';
-        const F_LADO = 'M50 88C42 40 70 20 102 20C134 20 158 40 150 88C146 76 140 66 128 60C112 70 90 72 72 64C62 70 54 78 50 88Z';
+        const F_LADO = 'M50 86C42 40 70 20 102 20C134 20 158 40 150 86H137C137 72 126 60 106 58C90 56 78 62 72 74C68 80 65 86 64 86H50Z';
         const F_RETA = 'M50 96C42 40 70 20 102 20C134 20 158 40 150 96L142 96V76Q102 66 62 76V96Z';
         const F_ARCO = 'M54 84C44 40 70 20 102 20C134 20 158 40 150 84C142 66 126 56 102 56C78 56 62 66 54 84Z';
         const F_MEIO = esp('M48 96C40 44 68 20 100 20L100 38C86 46 72 62 68 86C66 92 64 96 62 98Z');
-        const F_MEIO_FULL = 'M52 94C42 44 68 20 100 20C132 20 158 44 148 94C144 90 140 88 138 86C134 62 118 46 100 36C82 46 66 62 62 86C60 88 56 90 52 94Z';
-        const F_LADO2 = 'M50 98C40 44 70 20 104 22C138 24 158 44 150 90C146 74 138 62 126 56C108 62 86 72 66 94C62 100 54 102 50 98Z';
+        const F_MEIO_FULL = 'M52 94C42 44 68 20 100 20C132 20 158 44 148 94C144 90 140 88 138 86C134 68 120 54 100 50C80 54 66 68 62 86C60 88 56 90 52 94Z';
+        const F_LADO2 = 'M50 90C40 44 70 20 104 22C138 24 158 44 150 90H138C136 76 130 64 118 58C104 62 86 70 70 84C66 88 65 90 64 90H50Z';
         const trancaV = c => {
           let s = `<path d="M55 98H69L67 176Q62 184 57 176Z" fill="${c}"/>`;
           for (let i = 0; i < 7; i++) s += `<path d="M56 ${104 + i * 10}L62 ${111 + i * 10}L68 ${104 + i * 10}" fill="none" stroke="${tom(c, -.3)}" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -330,7 +331,17 @@
           /* 34 trancinhas rente */
           { back: () => '', front: (c, f) => hug(34, c, f, A_CURTO, 11) + fio(c, 'M80 62C78 54 80 46 85 40', 2.2) + fio(c, 'M92 60C91 52 92 44 96 38', 2.2) + fio(c, 'M104 60C105 52 106 44 110 38', 2.2) + fio(c, 'M116 62C118 54 120 46 124 42', 2.2) + fio(c, 'M70 76C68 64 70 54 76 46', 2.2) + fio(c, 'M130 76C132 64 130 54 124 46', 2.2) },
           /* 35 bagunçado */
-          { back: () => '', front: (c, f) => hug(35, c, f, A_LADO, 13, 'M54 84C44 48 56 22 84 20L92 30L104 16L116 28L130 20C150 28 152 54 144 84Z') }
+          { back: () => '', front: (c, f) => hug(35, c, f, A_LADO, 13, 'M54 84C44 48 56 22 84 20L92 30L104 16L116 28L130 20C150 28 152 54 144 84Z') },
+          /* 36 longo com coque alto */
+          {
+            back: c => `<circle cx="100" cy="14" r="19" fill="${c}"/><path d="${M_LONGO}" fill="${c}"/>`,
+            front: c => `<path d="${F_LADO}" fill="${c}"/><rect x="87" y="25" width="26" height="6" rx="3" fill="#ec4899"/>`
+          },
+          /* 37 franja cortininha */
+          {
+            back: c => `<path d="${M_MED}" fill="${c}"/>`,
+            front: c => `<path d="M50 90C42 40 70 20 102 20C134 20 158 40 150 90H138C138 84 134 78 126 76C116 74 108 62 100 52C92 62 84 74 74 76C66 78 62 84 62 90H50Z" fill="${c}"/>`
+          }
         ];
       
         const heart = x => `<path d="M${x} 100C${x - 14} 91 ${x - 12} 80 ${x - 5} 80C${x - 2} 80 ${x} 82 ${x} 84C${x} 82 ${x + 2} 80 ${x + 5} 80C${x + 12} 80 ${x + 14} 91 ${x} 100Z"/>`;
@@ -459,7 +470,7 @@
         // ---------- Monta o avatar completo ----------
         function svgAvatar(c, vb = '0 0 200 200') {
           const p = PELES[c.pele], hc = CORES_CABELO[c.corCabelo], rc = CORES_ROUPA[c.corRoupa], H = CABELOS[c.cabelo];
-          const orelha = x => `<circle cx="${x}" cy="94" r="8" fill="${p}"/><circle cx="${x}" cy="94" r="4" fill="#000" fill-opacity=".09"/>`;
+          const orelha = x => `<circle cx="${x}" cy="94" r="8" fill="${p}"/><circle cx="${x}" cy="94" r="4" fill="#ff5a7a" fill-opacity=".22"/>`;
           return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">`
             + fundoSvg(c.fundo) + H.back(hc, FACES[c.formato])
             + `<rect x="88" y="110" width="24" height="36" fill="${p}"/><ellipse cx="100" cy="129" rx="12" ry="7" fill="#000" fill-opacity=".14"/>`
@@ -471,7 +482,7 @@
             + DETALHES[c.detalhe]()
             + `<path d="M101 93Q104 100 102 103" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="2.2" stroke-linecap="round"/><path d="M96 104.5Q100 107.5 104 104.5" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2.2" stroke-linecap="round"/>`
             + `<g transform="translate(84 88)">${OLHOS[c.olhos](0)}</g><g transform="translate(116 88)">${OLHOS[c.olhos](1)}</g>`
-            + `<g transform="translate(84 76)">${SOBRANCELHAS[c.sobrancelha]}</g><g transform="translate(116 76) scale(-1 1)">${SOBRANCELHAS[c.sobrancelha]}</g>`
+            + `<g transform="translate(84 73)">${SOBRANCELHAS[c.sobrancelha]}</g><g transform="translate(116 73) scale(-1 1)">${SOBRANCELHAS[c.sobrancelha]}</g>`
             + BARBAS[c.barba](hc) + BOCAS[c.boca] + H.front(hc, FACES[c.formato]) + OCULOS[c.oculos] + ACESS[c.acess]
             + '</svg>';
         }
@@ -485,7 +496,7 @@
           boca: ['Sorriso', 'Aberta', 'Neutra', 'Cantando', 'Risadinha', 'Sorriso de lado', 'Beijinho', 'Língua de fora', 'Covinhas', 'Gargalhada'],
           cabelo: ['Careca', 'Curto', 'Liso médio', 'Black power', 'Coque', 'Maria-chiquinha', 'Cacheado longo', 'Tranças', 'Dreads', 'Raspado', 'Hijab', 'Turbante', 'Ondas de surfista',
             'Chanel', 'Longo liso', 'Rabo de cavalo', 'Coques duplos', 'Topete', 'Cachos curtos', 'Franja de lado', 'Moicano', 'Undercut', 'Longo ondulado',
-            'Social', 'Degradê', 'Flat top', 'Espetado', 'Crespo curto', 'Rente com risco', 'Para trás', 'Coque masculino', 'Cacheado com fade', 'Franja francesa', 'Mullet', 'Trancinhas rente', 'Bagunçado'],
+            'Social', 'Degradê', 'Flat top', 'Espetado', 'Crespo curto', 'Rente com risco', 'Para trás', 'Coque masculino', 'Cacheado com fade', 'Franja francesa', 'Mullet', 'Trancinhas rente', 'Bagunçado', 'Longo com coque alto', 'Franja cortininha'],
           barba: ['Sem barba', 'Bigode', 'Barba rala', 'Barba cheia', 'Cavanhaque', 'Costeletas', 'Barba longa'],
           oculos: ['Sem óculos', 'Redondo', 'Quadrado', 'Escuro', 'Sol azul-mar', 'Sol coração', 'Gatinho', 'Aviador', 'Hexagonal'],
           acess: ['Nenhum', 'Fone de música', 'Boné', 'Laço', 'Florzinha', 'Chapéu de palha', 'Hibisco', 'Colar de conchas', 'Aparelho auditivo',
@@ -675,6 +686,22 @@
             btn.textContent = 'Pronto';
           }
         };
+      
+        // ---------- Legenda do preview ----------
+        if (!document.getElementById('nw-legenda-css')) {
+          const st = document.createElement('style');
+          st.id = 'nw-legenda-css';
+          st.textContent = '.ed-legenda{position:absolute;z-index:3;left:50%;bottom:62px;transform:translateX(-50%);padding:9px 20px;border-radius:999px;background:#fff;color:#4b3f8f;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 8px 20px rgba(0,51,153,.18)}'
+            + '.dark-mode .ed-legenda{background:var(--card-bg);color:var(--text-main)}';
+          document.head.appendChild(st);
+        }
+        const previa = $('stage').parentElement;
+        if (previa && !previa.querySelector('.ed-legenda')) {
+          const leg = document.createElement('div');
+          leg.className = 'ed-legenda';
+          leg.textContent = '100% você. 100% NoteWave.';
+          previa.appendChild(leg);
+        }
       
         desenharAbas();
         desenharCorpo();

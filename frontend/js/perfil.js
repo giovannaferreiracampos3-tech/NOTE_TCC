@@ -194,6 +194,29 @@ const btnStoryPostar = $('btnStoryPostar');
 const btnStoryCancelar = $('btnStoryCancelar');
 let opcaoEscolhida = null;
 
+// Missões musicais do Notinha Runner: id → [ícone, nome]
+const MISSOES_NM = {
+  'partidas-facil':   ['🎹', 'Aquecimento no Piano'],
+  'moedas-facil':     ['🎼', 'Caça-Notas na Pauta'],
+  'acertos-facil':    ['🥁', 'Siga o Pulso'],
+  'acertos-medio':    ['👂', 'Detetive de Intervalos'],
+  'pontos-medio':     ['🪜', 'Monte a Escala'],
+  'sequencia-medio':  ['⏱️', 'Figuras e Tempos'],
+  'estrelas-medio':   ['🎭', 'Maior ou Menor?'],
+  'estrelas-dificil': ['🧠', 'Maestro da Memória'],
+  'semErros-dificil': ['🎻', 'Clave de Fá'],
+  'sequencia-dificil': ['🎧', 'Ditado Rítmico'],
+  'partidas-dificil': ['🎶', 'Ode à Alegria']
+};
+
+// Lista "dia|id" das missões concluídas (a mesma que o Notinha Runner grava)
+function missoesConcluidas() {
+  try {
+    const l = JSON.parse(ls.getItem('noteWave_missoesFeitas'));
+    return Array.isArray(l) ? l : [];
+  } catch (e) { return []; }
+}
+
 // Só oferece modelos que a pessoa realmente conquistou
 function montarOpcoesStory() {
   const ops = [];
@@ -236,6 +259,41 @@ function montarOpcoesStory() {
       });
     }
   });
+
+    /* ----- novos modelos de NoteMoment ----- */
+
+  // 1) Uma opção para cada missão musical já concluída
+  const feitasMissoes = missoesConcluidas();
+  const idsMissoes = [];
+  feitasMissoes.forEach(k => {
+    const id = String(k).split('|')[1];
+    if (id && MISSOES_NM[id] && !idsMissoes.includes(id)) idsMissoes.push(id);
+  });
+  idsMissoes.forEach(id => {
+    ops.push({
+      modelo: 'missao', dados: { id }, icone: MISSOES_NM[id][0],
+      titulo: `Missão: ${MISSOES_NM[id][1]}`, sub: 'Missão musical concluída'
+    });
+  });
+
+  // 2) Progresso geral do curso
+  const pct = calcularProgressoGeral();
+  if (pct >= 1) {
+    ops.push({
+      modelo: 'progresso', dados: { pct }, icone: '📈',
+      titulo: `${pct}% do curso concluído`, sub: 'Mostre até onde você já chegou'
+    });
+  }
+
+  // 3) Marco de missões: o maior entre 1, 5, 10 e 15 que a pessoa já alcançou
+  const marco = [15, 10, 5, 1].find(n => feitasMissoes.length >= n);
+  if (marco) {
+    ops.push({
+      modelo: 'marco', dados: { n: marco }, icone: '🏆',
+      titulo: marco === 1 ? '1 missão musical concluída' : `${marco} missões musicais concluídas`,
+      sub: 'Marco de treino'
+    });
+  }
 
   return ops;
 }
