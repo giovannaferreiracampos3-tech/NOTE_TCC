@@ -4,8 +4,9 @@
    - As escolhas ficam em localStorage ('noteWave_avatarConfig') para poder editar de novo
    - Itens novos foram sempre ADICIONADOS ao fim das listas, então avatares já salvos continuam com as mesmas escolhas
    - Mudanças desta versão: rosto com formato mais natural (queixo, orelhas, nariz, brilho),
-     olhos com mais vida, cabelos com brilho, 10 cabelos novos, 2 formatos de rosto, 4 olhos, 3 sobrancelhas,
-     4 bocas, 2 barbas, 4 detalhes de pele, 3 óculos, 6 acessórios, 5 roupas e 5 cenários */
+     olhos fofinhos estilo desenho (2 novos: arco-íris e sonolento), bocas menores e mais simples,
+     cabelos com brilho, 10 cabelos novos, 2 formatos de rosto, 3 sobrancelhas,
+     2 barbas, 4 detalhes de pele, 3 óculos, 6 acessórios, 5 roupas e 5 cenários */
      document.addEventListener('DOMContentLoaded', () => {
         const $ = id => document.getElementById(id);
         const ls = window.localStorage;
@@ -89,34 +90,61 @@
         }
       
         // ---------- Peças ----------
+        /* Olhos fofinhos estilo desenho. As 9 primeiras posições mantêm o "jeito" de antes
+           (avatares salvos continuam iguais); 2 olhos novos foram adicionados no fim. */
+        const OLHO_FOFO = `<ellipse rx="5.8" ry="7" fill="${TINTA}"/><ellipse cy="3.2" rx="3.6" ry="2.4" fill="#fff" fill-opacity=".14"/><circle cx="-1.9" cy="-2.6" r="2.5" fill="#fff"/><circle cx="2.1" cy="2.6" r="1.2" fill="#fff"/>`;
+        const OLHO_FECHADO = `<path d="M-6.5 3Q0 -6 6.5 3" fill="none" stroke="${TINTA}" stroke-width="3.2" stroke-linecap="round"/>`;
         const OLHOS = [
-          () => `<circle r="5.8" fill="${TINTA}"/><circle cx="-1.8" cy="-2" r="2" fill="#fff"/><circle cx="2" cy="2" r="1" fill="#fff" fill-opacity=".8"/>`,
-          () => `<path d="M-7 2Q0 -8 7 2" fill="none" stroke="${TINTA}" stroke-width="3.5" stroke-linecap="round"/>`,
-          () => `<circle r="7" fill="${TINTA}"/><path d="M0 -4.5L1.3 -1.3L4.5 0L1.3 1.3L0 4.5L-1.3 1.3L-4.5 0L-1.3 -1.3Z" fill="#fff"/>`,
-          () => `<path d="M-6.5 0A6.5 6.5 0 0 0 6.5 0Z" fill="${TINTA}"/><path d="M-7 0H7" stroke="${TINTA}" stroke-width="2" stroke-linecap="round"/>`,
-          s => s ? `<path d="M-7 2Q0 -8 7 2" fill="none" stroke="${TINTA}" stroke-width="3.5" stroke-linecap="round"/>` : `<circle r="5.8" fill="${TINTA}"/><circle cx="-1.8" cy="-2" r="2" fill="#fff"/><circle cx="2" cy="2" r="1" fill="#fff" fill-opacity=".8"/>`,
-          /* novos */
-          s => { const d = s ? 1 : -1; return `<circle r="5.5" fill="${TINTA}"/><circle cx="-1.6" cy="-1.8" r="1.9" fill="#fff"/><path d="M${d * 4.5} -3.5l${d * 5} -3.5M${d * 5.8} -0.5l${d * 6} -1.8" stroke="${TINTA}" stroke-width="2" stroke-linecap="round"/>`; },
-          () => `<path d="M-8 0Q0 -8 8 0Q0 7 -8 0Z" fill="#fff"/><circle r="4.3" fill="#6b4226"/><circle r="2.2" fill="${TINTA}"/><circle cx="-1.3" cy="-1.5" r="1.2" fill="#fff"/><path d="M-8.5 0.5Q0 -9 8.5 0.5" fill="none" stroke="${TINTA}" stroke-width="2.2" stroke-linecap="round"/>`,
-          () => `<path d="M0 6C-9 0 -8 -7 -3.5 -7C-1.5 -7 0 -5.5 0 -4C0 -5.5 1.5 -7 3.5 -7C8 -7 9 0 0 6Z" fill="#ef4444"/><circle cx="-3" cy="-3" r="1.5" fill="#fff" fill-opacity=".8"/>`,
-          () => `<circle r="7.5" fill="${TINTA}"/><circle cx="-2.2" cy="-2.6" r="2.6" fill="#fff"/><circle cx="2.4" cy="2.4" r="1.3" fill="#fff"/>`
+          /* 0 Fofinho */
+          () => OLHO_FOFO,
+          /* 1 Sorridente */
+          () => OLHO_FECHADO,
+          /* 2 Brilhante */
+          () => `<ellipse rx="6.4" ry="7.6" fill="${TINTA}"/><g transform="translate(-1 -1.6) scale(.85)"><path d="M0 -4.5L1.3 -1.3L4.5 0L1.3 1.3L0 4.5L-1.3 1.3L-4.5 0L-1.3 -1.3Z" fill="#fff"/></g><circle cx="2.4" cy="3.4" r="1.2" fill="#fff"/>`,
+          /* 3 Tranquilo */
+          () => `<path d="M-6.5 0A6.5 6.5 0 0 0 6.5 0Z" fill="${TINTA}"/><path d="M-7.5 0H7.5" stroke="${TINTA}" stroke-width="2.4" stroke-linecap="round"/><circle cx="-2" cy="2.8" r="1.4" fill="#fff"/>`,
+          /* 4 Piscadinha (olho direito fecha) */
+          s => s ? OLHO_FECHADO : OLHO_FOFO,
+          /* 5 Cílios */
+          s => { const d = s ? 1 : -1; return OLHO_FOFO + `<path d="M${d * 5} -4.5l${d * 4.5} -3M${d * 6} -1.4l${d * 5} -1.4" stroke="${TINTA}" stroke-width="2" stroke-linecap="round"/>`; },
+          /* 6 Olhos de desenho (branco + íris marrom) */
+          () => `<ellipse rx="7.4" ry="8" fill="#fff" stroke="${TINTA}" stroke-opacity=".3" stroke-width="1.4"/><circle cy="1" r="5" fill="#8b5e1a"/><circle cy="1" r="2.6" fill="${TINTA}"/><circle cx="-1.8" cy="-1.4" r="1.7" fill="#fff"/><circle cx="2" cy="3" r=".9" fill="#fff" fill-opacity=".8"/>`,
+          /* 7 Apaixonado */
+          () => `<path d="M0 6C-9 0 -8 -7 -3.5 -7C-1.5 -7 0 -5.5 0 -4C0 -5.5 1.5 -7 3.5 -7C8 -7 9 0 0 6Z" fill="#ef4444"/><ellipse cx="-3.2" cy="-3.2" rx="2" ry="1.4" fill="#fff" fill-opacity=".9" transform="rotate(-30 -3.2 -3.2)"/><circle cx="3" cy="1.6" r=".9" fill="#fff" fill-opacity=".7"/>`,
+          /* 8 Olhão fofo */
+          () => `<ellipse rx="7.6" ry="8.4" fill="#fff" stroke="${TINTA}" stroke-opacity=".3" stroke-width="1.4"/><circle cy=".8" r="5.6" fill="${TINTA}"/><circle cx="-2.2" cy="-2.2" r="2.4" fill="#fff"/><circle cx="2" cy="3" r="1.2" fill="#fff"/>`,
+          /* ---- novos ---- */
+          /* 9 Arco-íris */
+          () => `<defs><linearGradient id="nwIris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f97316"/><stop offset=".5" stop-color="#84cc16"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><ellipse rx="7" ry="8" fill="url(#nwIris)" stroke="${TINTA}" stroke-opacity=".35" stroke-width="1.4"/><ellipse cy="1" rx="3.2" ry="3.8" fill="${TINTA}"/><g transform="translate(-1.6 -2) scale(.7)"><path d="M0 -4.5L1.3 -1.3L4.5 0L1.3 1.3L0 4.5L-1.3 1.3L-4.5 0L-1.3 -1.3Z" fill="#fff"/></g><circle cx="2.8" cy="3.4" r="1.1" fill="#fff"/>`,
+          /* 10 Sonolento */
+          s => { const d = s ? 1 : -1; return `<path d="M-6.5 -1.5Q0 6.5 6.5 -1.5" fill="none" stroke="${TINTA}" stroke-width="3.2" stroke-linecap="round"/><path d="M${d * 5.8} 0.6l${d * 3} 2.2" stroke="${TINTA}" stroke-width="2" stroke-linecap="round"/>`; }
         ];
         const brow = (d, w) => `<path d="${d}" fill="none" stroke="${TINTA}" stroke-opacity=".75" stroke-width="${w}" stroke-linecap="round"/>`;
         const SOBRANCELHAS = [brow('M-8 2Q0 -3 8 0', 2.5), brow('M-8 1Q0 -3 8 -1', 4.5), brow('M-8 3Q-1 -5 8 1', 2.8), '', brow('M-8 -1Q0 -7 8 -3', 2.8),
           /* novas */ brow('M-8 0H8', 3), brow('M-8 4Q0 1 8 -3', 2.8), brow('M-8 -3Q0 -1 8 4', 3.2)];
       
+        /* Bocas menores e mais simples */
         const BOCAS = [
-          `<path d="M92 111Q100 119 108 111" fill="none" stroke="#7a3b2e" stroke-width="3" stroke-linecap="round"/>`,
-          `<path d="M92 110Q100 125 108 110Z" fill="#7a2e2e"/><path d="M95 118Q100 113 105 118Q100 123 95 118Z" fill="#ff7a8a" fill-opacity=".8"/>`,
-          `<path d="M94 114H106" stroke="#7a3b2e" stroke-width="3" stroke-linecap="round"/>`,
-          `<ellipse cx="100" cy="113" rx="5" ry="6.5" fill="#7a2e2e"/>`, /* cantando */
-          `<path d="M89 109Q100 126 111 109Z" fill="#7a2e2e"/><path d="M92 109H108Q106 114 100 114Q94 114 92 109Z" fill="#fff"/>`,
-          `<path d="M92 113Q101 119 110 108" fill="none" stroke="#7a3b2e" stroke-width="3" stroke-linecap="round"/>`,
-          /* novas */
-          `<path d="M96 112Q100 107 104 112Q100 117 96 112Z" fill="#e0556d"/>`,
-          `<path d="M91 109Q100 119 109 109Z" fill="#7a2e2e"/><path d="M96 113Q100 127 104 113Z" fill="#ff7a8a"/><path d="M100 114V120" stroke="#e0556d" stroke-width="1.2"/>`,
-          `<path d="M91 110Q100 120 109 110" fill="none" stroke="#7a3b2e" stroke-width="3" stroke-linecap="round"/><path d="M89 108Q87 111 90 114M111 108Q113 111 110 114" fill="none" stroke="#7a3b2e" stroke-opacity=".5" stroke-width="1.8" stroke-linecap="round"/>`,
-          `<path d="M88 107Q100 133 112 107Z" fill="#7a2e2e"/><path d="M91 107H109Q107 111 100 111Q93 111 91 107Z" fill="#fff"/><path d="M95 121Q100 115 105 121Q100 125 95 121Z" fill="#ff7a8a"/>`
+          /* 0 Sorriso */
+          `<path d="M93 111Q100 117 107 111" fill="none" stroke="#8a3b3b" stroke-width="2.8" stroke-linecap="round"/>`,
+          /* 1 Aberta */
+          `<path d="M93 110H107Q107 120 100 120Q93 120 93 110Z" fill="#8b2635"/><ellipse cx="100" cy="116.8" rx="3.2" ry="2" fill="#ff8fa3"/>`,
+          /* 2 Neutra */
+          `<path d="M96 113H104" stroke="#8a3b3b" stroke-width="2.8" stroke-linecap="round"/>`,
+          /* 3 Cantando */
+          `<ellipse cx="100" cy="114" rx="4" ry="5" fill="#8b2635"/><ellipse cx="100" cy="116.6" rx="2.4" ry="1.8" fill="#ff8fa3"/>`,
+          /* 4 Risadinha (sorriso aberto com dentinhos) */
+          `<path d="M92 109H108Q107 119 100 119Q93 119 92 109Z" fill="#8b2635"/><path d="M92.6 109H107.4Q107.2 112.4 100 112.4Q92.8 112.4 92.6 109Z" fill="#fff"/>`,
+          /* 5 Sorriso de lado */
+          `<path d="M94 112.5Q101 117 107 109.5" fill="none" stroke="#8a3b3b" stroke-width="2.8" stroke-linecap="round"/>`,
+          /* 6 Beijinho */
+          `<path d="M97 112.5Q100 109.5 103 112.5Q100 116.5 97 112.5Z" fill="#e0556d"/><circle cx="99" cy="112" r=".8" fill="#fff" fill-opacity=".7"/>`,
+          /* 7 Língua de fora */
+          `<path d="M97.5 113V117.6Q97.5 121.2 100 121.2Q102.5 121.2 102.5 117.6V113Z" fill="#ff7a8a"/><path d="M100 114V118" stroke="#e0556d" stroke-width="1.2" stroke-linecap="round"/><path d="M93 110Q100 116 107 110" fill="none" stroke="#8a3b3b" stroke-width="2.8" stroke-linecap="round"/>`,
+          /* 8 Covinhas */
+          `<path d="M93 110Q100 117 107 110" fill="none" stroke="#8a3b3b" stroke-width="2.8" stroke-linecap="round"/><path d="M91 108.5Q89.5 110.5 91.5 112.5M109 108.5Q110.5 110.5 108.5 112.5" fill="none" stroke="#8a3b3b" stroke-opacity=".5" stroke-width="1.8" stroke-linecap="round"/>`,
+          /* 9 Gargalhada */
+          `<path d="M90 107Q100 127 110 107Z" fill="#8b2635"/><ellipse cx="100" cy="114" rx="4.5" ry="2.4" fill="#ff8fa3"/><path d="M91.5 107H108.5Q106.5 111 100 111Q93.5 111 91.5 107Z" fill="#fff"/>`
         ];
       
         const RING = 'M64 96C64 142 90 144 100 144C110 144 136 142 136 96C136 116 120 128 100 128C80 128 64 116 64 96Z';
@@ -452,9 +480,9 @@
         const NOMES = {
           formato: ['Redondo', 'Oval', 'Quadrado', 'Coração', 'Bochechudo'],
           detalhe: ['Nenhum', 'Sardas', 'Vitiligo', 'Sinal', 'Protetor colorido', 'Bochechas coradas', 'Covinhas', 'Estrelinhas', 'Glitter'],
-          olhos: ['Clássico', 'Sorridente', 'Brilhante', 'Tranquilo', 'Piscadinha', 'Cílios', 'Amendoado', 'Apaixonado', 'Olhão fofo'],
+          olhos: ['Fofinho', 'Sorridente', 'Brilhante', 'Tranquilo', 'Piscadinha', 'Cílios', 'Olhos de desenho', 'Apaixonado', 'Olhão fofo', 'Arco-íris', 'Sonolento'],
           sobrancelha: ['Fina', 'Grossa', 'Arqueada', 'Sem sobrancelha', 'Surpresa', 'Reta', 'Triste', 'Brava'],
-          boca: ['Sorriso', 'Aberta', 'Neutra', 'Cantando', 'Sorriso aberto', 'Sorriso de lado', 'Beijinho', 'Língua de fora', 'Covinhas', 'Gargalhada'],
+          boca: ['Sorriso', 'Aberta', 'Neutra', 'Cantando', 'Risadinha', 'Sorriso de lado', 'Beijinho', 'Língua de fora', 'Covinhas', 'Gargalhada'],
           cabelo: ['Careca', 'Curto', 'Liso médio', 'Black power', 'Coque', 'Maria-chiquinha', 'Cacheado longo', 'Tranças', 'Dreads', 'Raspado', 'Hijab', 'Turbante', 'Ondas de surfista',
             'Chanel', 'Longo liso', 'Rabo de cavalo', 'Coques duplos', 'Topete', 'Cachos curtos', 'Franja de lado', 'Moicano', 'Undercut', 'Longo ondulado',
             'Social', 'Degradê', 'Flat top', 'Espetado', 'Crespo curto', 'Rente com risco', 'Para trás', 'Coque masculino', 'Cacheado com fade', 'Franja francesa', 'Mullet', 'Trancinhas rente', 'Bagunçado'],
