@@ -132,83 +132,130 @@
           c => `<path d="M64 96C64 152 86 166 100 168C114 166 136 152 136 96C136 116 120 128 100 128C80 128 64 116 64 96Z" fill="${c}"/>` + BIGODE(c)
         ];
       
-        const FRANJA = c => `<path d="M62 82C58 38 82 30 100 30C118 30 142 38 138 82C130 64 114 58 100 58C86 58 70 64 62 82Z" fill="${c}"/>` + BR('M76 64Q86 54 102 53');
-        const trança = x => [0, 1, 2, 3, 4].map(i => `<circle cx="${x + (i % 2 ? 2 : -2)}" cy="${92 + i * 14}" r="${7 - i * .5}"/>`).join('');
+        const esp = s => `<g transform="translate(200 0) scale(-1 1)">${s}</g>`;
+        const par = s => s + esp(s);
+        const fio = (c, d, w = 2) => `<path d="${d}" fill="none" stroke="${tom(c, -.3)}" stroke-opacity=".5" stroke-width="${w}" stroke-linecap="round"/>`;
+        const bolas = (c, pts) => `<g fill="${c}">${pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
+        const TOPO = 'M60 92C52 44 76 26 102 26C128 26 148 44 140 92C138 76 132 66 122 60C112 66 94 68 80 62C70 66 62 78 60 92Z';
+        const FRANJA = c => `<path d="${TOPO}" fill="${c}"/>` + fio(c, 'M104 30C112 40 118 50 122 60') + fio(c, 'M90 32C86 44 82 54 80 62') + BR('M68 54Q78 38 98 33');
+        const dread = (x, y, h, s, c, w = 9) => `<path d="M${x} ${y}C${x + s} ${y + h * .3} ${x - s} ${y + h * .65} ${x} ${y + h}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="M${x} ${y}C${x + s} ${y + h * .3} ${x - s} ${y + h * .65} ${x} ${y + h}" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="1.4 9"/><path d="M${x - 2} ${y + 4}C${x + s - 2} ${y + h * .3} ${x - s - 2} ${y + h * .65} ${x - 2} ${y + h - 6}" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.8" stroke-linecap="round"/>`;
+        const tranca = c => {
+          let s = `<circle cx="60" cy="96" r="4.5" fill="#ef4444"/>`;
+          for (let i = 0; i < 7; i++) s += `<ellipse cx="${60 + (i % 2 ? 2.5 : -2.5)}" cy="${104 + i * 11}" rx="${8 - i * .5}" ry="7" fill="${i % 2 ? c : tom(c, -.15)}"/>`;
+          return s + `<circle cx="60" cy="182" r="4.5" fill="#ef4444"/>`;
+        };
         const CABELOS = [
           { back: () => '', front: () => '' },
-          { back: () => '', front: FRANJA },
-          { back: c => `<rect x="56" y="36" width="88" height="120" rx="36" fill="${c}"/>`, front: FRANJA },
+          /* 1 curto */
+          { back: () => '', front: c => FRANJA(c) },
+          /* 2 liso médio */
           {
-            back: c => `<g fill="${c}"><circle cx="68" cy="62" r="28"/><circle cx="100" cy="46" r="32"/><circle cx="132" cy="62" r="28"/><circle cx="56" cy="98" r="22"/><circle cx="144" cy="98" r="22"/><circle cx="60" cy="128" r="16"/><circle cx="140" cy="128" r="16"/></g>`,
-            front: c => `<g fill="${c}"><circle cx="78" cy="58" r="17"/><circle cx="100" cy="52" r="18"/><circle cx="122" cy="58" r="17"/><circle cx="66" cy="76" r="12"/><circle cx="134" cy="76" r="12"/></g>` + BR('M84 46Q96 40 108 44')
+            back: c => `<path d="M54 96C48 30 152 30 146 96C148 120 152 140 158 154Q142 162 128 150H72Q58 162 42 154C48 140 52 120 54 96Z" fill="${tom(c, -.12)}"/>`,
+            front: c => FRANJA(c) + par(`<path d="M60 88C55 112 55 134 60 152Q66 158 74 150C72 130 72 106 72 90Z" fill="${c}"/>` + fio(c, 'M66 100C64 120 65 136 68 148'))
           },
-          { back: c => `<circle cx="100" cy="26" r="17" fill="${c}"/><circle cx="100" cy="26" r="8" fill="#000" fill-opacity=".1"/>`, front: FRANJA },
-          { back: c => `<g fill="${c}"><circle cx="48" cy="104" r="17"/><circle cx="152" cy="104" r="17"/></g>`, front: c => FRANJA(c) + `<circle cx="58" cy="84" r="5" fill="#ef4444"/><circle cx="142" cy="84" r="5" fill="#ef4444"/>` },
-          { /* cacheado longo */
-            back: c => `<g fill="${c}"><rect x="52" y="40" width="96" height="90" rx="40"/><circle cx="54" cy="104" r="17"/><circle cx="146" cy="104" r="17"/><circle cx="54" cy="128" r="15"/><circle cx="146" cy="128" r="15"/><circle cx="60" cy="146" r="13"/><circle cx="140" cy="146" r="13"/></g>`,
-            front: c => `<g fill="${c}"><circle cx="72" cy="66" r="13"/><circle cx="88" cy="56" r="14"/><circle cx="106" cy="54" r="14"/><circle cx="124" cy="60" r="14"/><circle cx="133" cy="76" r="10"/><circle cx="67" cy="80" r="9"/></g>`
+          /* 3 black power */
+          {
+            back: c => `<g fill="${tom(c, -.1)}"><ellipse cx="100" cy="72" rx="50" ry="44"/>${[...Array(12)].map((_, k) => { const a = (160 + k * 20) * Math.PI / 180; return `<circle cx="${100 + 47 * Math.cos(a)}" cy="${72 + 42 * Math.sin(a)}" r="17"/>`; }).join('')}</g>`,
+            front: c => bolas(c, [[74, 60, 12], [87, 53, 13], [100, 50, 13], [113, 53, 13], [126, 60, 12], [66, 74, 9], [134, 74, 9]]) + BR('M80 40Q96 33 114 38')
           },
-          { /* tranças */
-            back: c => `<g fill="${c}"><rect x="60" y="38" width="80" height="60" rx="30"/>${trança(56)}${trança(144)}</g>`,
-            front: FRANJA
+          /* 4 coque */
+          {
+            back: c => `<circle cx="100" cy="24" r="18" fill="${c}"/><path d="M89 28Q100 14 112 26" fill="none" stroke="${tom(c, -.3)}" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"/>`,
+            front: c => FRANJA(c) + `<rect x="88" y="34" width="24" height="5" rx="2.5" fill="#ef4444"/>`
           },
-          { /* dreads */
-            back: c => `<g fill="${c}"><rect x="60" y="38" width="80" height="60" rx="30"/>${[[50, 100], [58, 112], [66, 92], [134, 92], [142, 112], [150, 100]].map(([x, h]) => `<rect x="${x}" y="52" width="9" height="${h}" rx="4.5"/>`).join('')}</g>`,
-            front: FRANJA
+          /* 5 maria-chiquinha */
+          {
+            back: c => par(`<path d="M56 84C38 84 30 110 36 134C40 150 52 158 58 148C64 136 66 110 64 90Z" fill="${tom(c, -.05)}"/>` + fio(c, 'M52 100C46 116 46 134 52 148')),
+            front: c => FRANJA(c) + par(`<circle cx="58" cy="88" r="6" fill="#ef4444"/>`)
           },
-          { back: () => '', front: c => `<path d="M64 78C62 50 80 40 100 40C120 40 138 50 136 78C132 62 118 54 100 54C82 54 68 62 64 78Z" fill="${c}" fill-opacity=".85"/>` },
-          { /* hijab */
+          /* 6 cacheado longo */
+          {
+            back: c => `<path d="M50 100C42 28 158 28 150 100C158 124 154 150 146 168Q130 176 120 160H80Q70 176 54 168C46 150 42 124 50 100Z" fill="${tom(c, -.14)}"/>` + bolas(tom(c, -.08), [[48, 108, 14], [46, 132, 14], [52, 156, 13], [152, 108, 14], [154, 132, 14], [148, 156, 13]]),
+            front: c => bolas(c, [[72, 60, 13], [86, 52, 14], [101, 50, 14], [116, 52, 14], [129, 60, 13], [136, 76, 11], [64, 76, 11]]) + par(bolas(c, [[60, 100, 11], [57, 118, 12], [60, 136, 11], [64, 152, 9]])) + BR('M80 42Q96 36 114 40')
+          },
+          /* 7 tranças */
+          { back: () => '', front: c => FRANJA(c) + par(tranca(c)) },
+          /* 8 dreads */
+          {
+            back: c => par(dread(44, 72, 78, 3, tom(c, -.14)) + dread(52, 66, 70, -3, tom(c, -.14)) + dread(60, 62, 60, 3, tom(c, -.14))),
+            front: c => FRANJA(c) + par(dread(50, 90, 90, 4, c) + dread(60, 96, 74, -4, c) + dread(66, 70, 40, 2, c, 7))
+          },
+          /* 9 raspado */
+          { back: () => '', front: c => `<path d="M63 82C60 52 78 40 100 40C122 40 140 52 137 82C134 68 122 56 100 55C78 56 66 68 63 82Z" fill="${c}" fill-opacity=".85"/>` },
+          /* 10 hijab */
+          {
             back: () => '',
-            front: c => `<path fill-rule="evenodd" fill="${c}" d="M48 100C42 28 158 28 152 100C152 142 140 164 100 172C60 164 48 142 48 100ZM70 92C70 62 84 54 100 54C116 54 130 62 130 92C130 118 118 128 100 128C82 128 70 118 70 92Z"/><path d="M60 140Q100 160 140 140" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="3"/>` + BR('M64 60Q80 40 104 40')
+            front: c => `<path fill-rule="evenodd" fill="${c}" d="M50 96C44 24 156 24 150 96C152 124 162 150 152 178Q100 192 48 178C38 150 48 124 50 96ZM68 90C68 62 82 54 100 54C118 54 132 62 132 90C132 112 120 126 100 128C80 126 68 112 68 90Z"/>`
+              + `<path d="M68 90C68 62 82 54 100 54C118 54 132 62 132 90C132 112 120 126 100 128C80 126 68 112 68 90Z" fill="none" stroke="${tom(c, -.25)}" stroke-width="2"/>`
+              + `<path d="M62 142Q100 166 138 142M70 158Q100 174 130 158" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="3" stroke-linecap="round"/>` + BR('M62 62Q80 36 106 36')
           },
-          { /* turbante */
+          /* 11 turbante */
+          {
             back: () => '',
-            front: c => `<path d="M60 80C52 28 148 28 140 80C124 66 76 66 60 80Z" fill="${c}"/><path d="M64 62C90 48 118 48 138 64M62 72C90 58 120 58 140 74" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="3"/><circle cx="132" cy="50" r="9" fill="${c}"/><circle cx="132" cy="50" r="4" fill="#000" fill-opacity=".15"/>`
+            front: c => `<path d="M56 90C44 22 156 22 144 90C132 76 68 76 56 90Z" fill="${c}"/>`
+              + `<path d="M58 84C82 62 122 58 144 74" fill="none" stroke="${tom(c, .2)}" stroke-width="10" stroke-linecap="round"/>`
+              + `<path d="M56 66C86 42 124 42 144 58" fill="none" stroke="${tom(c, -.2)}" stroke-width="10" stroke-linecap="round"/>`
+              + `<path d="M68 44C88 30 114 30 132 40" fill="none" stroke="${tom(c, .1)}" stroke-width="9" stroke-linecap="round"/>`
+              + `<path d="M70 62C84 80 112 82 134 66" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="2.5" stroke-linecap="round"/>`
+              + `<g transform="translate(128 52) rotate(30)"><ellipse cx="-8" rx="10" ry="6.5" fill="${tom(c, -.08)}"/><ellipse cx="8" rx="10" ry="6.5" fill="${tom(c, -.08)}"/><circle r="5" fill="${tom(c, .25)}"/></g>` + BR('M66 50Q86 34 112 34')
           },
-          { /* ondas de surfista */
-            back: c => `<path d="M58 90C52 40 148 40 142 90C146 110 140 124 132 128L68 128C60 124 54 110 58 90Z" fill="${c}"/>`,
-            front: c => `<path d="M60 84C54 40 96 24 124 34C146 42 144 66 138 84C134 66 118 52 96 54C78 56 66 66 60 84Z" fill="${c}"/>` + BR('M78 46Q96 34 118 40')
+          /* 12 surfista */
+          {
+            back: c => `<path d="M56 94C48 38 152 38 144 94C150 112 146 126 138 134Q128 140 120 132H80Q72 140 62 134C54 126 50 112 56 94Z" fill="${tom(c, -.1)}"/>`,
+            front: c => `<path d="M60 90C50 42 90 20 126 32C150 40 150 68 140 90C136 70 124 56 104 56C84 56 68 66 60 90Z" fill="${c}"/>` + fio(c, 'M96 30C106 36 116 46 120 58') + fio(c, 'M80 34C86 42 88 50 86 58') + BR('M72 50Q88 32 116 34')
           },
-          /* ---- novos ---- */
-          { /* 13 chanel */
-            back: c => `<path d="M54 100C46 30 154 30 146 100L148 130Q146 138 136 138H64Q54 138 52 130Z" fill="${c}"/>`,
-            front: c => `<path d="M62 84C58 40 84 32 102 32C122 32 142 42 138 84C134 66 118 56 98 58C84 60 68 68 62 84Z" fill="${c}"/>` + BR('M74 62Q88 46 110 46')
+          /* 13 chanel com franja reta */
+          {
+            back: c => `<path d="M52 98C46 32 154 32 148 98C150 116 150 130 144 138Q134 146 122 138H78Q66 146 56 138C50 130 50 116 52 98Z" fill="${tom(c, -.1)}"/>`,
+            front: c => `<path d="M62 92C54 40 80 28 100 28C120 28 146 40 138 92L134 74Q100 84 66 74Z" fill="${c}"/>`
+              + par(`<path d="M60 88C57 108 58 124 66 136Q74 140 78 130C72 118 70 102 71 90Z" fill="${c}"/>`) + fio(c, 'M84 40Q82 58 82 72') + fio(c, 'M118 40Q120 58 120 72') + BR('M70 56Q84 40 104 38')
           },
-          { /* 14 longo liso, repartido ao meio */
-            back: c => `<path d="M52 100C46 28 154 28 148 100L152 176Q150 190 138 190H62Q50 190 48 176Z" fill="${tom(c, -.12)}"/>`,
-            front: c => `<path d="M100 36C78 38 62 54 62 94C70 72 86 58 100 55C114 58 130 72 138 94C138 54 122 38 100 36Z" fill="${c}"/><path d="M56 96L58 148Q57 168 68 176L77 170L71 96Z" fill="${c}"/><path d="M144 96L142 148Q143 168 132 176L123 170L129 96Z" fill="${c}"/>` + BR('M76 58Q84 48 94 44')
+          /* 14 longo liso */
+          {
+            back: c => `<path d="M52 100C46 28 154 28 148 100L154 178Q150 192 136 192H64Q50 192 46 178Z" fill="${tom(c, -.14)}"/>`,
+            front: c => `<path d="M100 30C74 32 58 52 58 94C66 72 84 58 100 56C116 58 134 72 142 94C142 52 126 32 100 30Z" fill="${c}"/>`
+              + par(`<path d="M58 90C53 120 52 152 56 178Q64 186 76 178C70 152 72 120 72 96Z" fill="${c}"/>` + fio(c, 'M64 104C62 130 62 156 65 174')) + BR('M74 58Q80 44 94 38')
           },
-          { /* 15 rabo de cavalo */
-            back: c => `<path d="M128 46C168 36 188 70 174 120C170 142 152 144 150 132C160 104 156 78 128 68Z" fill="${tom(c, -.1)}"/>`,
-            front: c => FRANJA(c) + `<circle cx="130" cy="54" r="5.5" fill="#ec4899"/>`
+          /* 15 rabo de cavalo */
+          {
+            back: c => `<path d="M126 44C162 30 192 66 178 124C174 150 152 156 148 140C162 112 158 84 126 72Z" fill="${tom(c, -.08)}"/>` + fio(c, 'M150 66C168 84 170 108 160 130'),
+            front: c => FRANJA(c) + `<rect x="123" y="50" width="12" height="7" rx="3.5" fill="#ec4899" transform="rotate(-25 129 53)"/>`
           },
-          { /* 16 coques duplos */
-            back: c => `<g fill="${c}"><circle cx="68" cy="36" r="17"/><circle cx="132" cy="36" r="17"/></g><g fill="#000" fill-opacity=".1"><circle cx="68" cy="36" r="7"/><circle cx="132" cy="36" r="7"/></g>`,
-            front: FRANJA
+          /* 16 coques duplos */
+          {
+            back: c => par(`<circle cx="66" cy="38" r="18" fill="${c}"/><path d="M56 42Q66 28 78 38" fill="none" stroke="${tom(c, -.3)}" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"/>`),
+            front: c => FRANJA(c) + par(`<rect x="58" y="48" width="14" height="5" rx="2.5" fill="#ec4899" transform="rotate(-35 65 50)"/>`)
           },
-          { /* 17 topete */
+          /* 17 topete */
+          {
             back: () => '',
-            front: c => `<path d="M62 84C52 40 68 16 100 16C134 16 150 40 138 84C134 66 124 52 100 50C76 52 66 66 62 84Z" fill="${c}"/>` + BR('M74 40Q86 26 106 26')
+            front: c => `<path d="M60 92C48 42 66 12 104 12C140 12 154 42 140 92C138 72 130 58 114 50C92 44 70 58 60 92Z" fill="${c}"/>` + fio(c, 'M84 24C78 34 76 44 78 54') + fio(c, 'M104 20C100 32 100 42 104 50') + fio(c, 'M122 26C124 34 124 42 120 50') + BR('M72 36Q86 18 112 20')
           },
-          { /* 18 cachos curtos */
-            back: c => `<g fill="${c}"><circle cx="70" cy="60" r="20"/><circle cx="100" cy="46" r="24"/><circle cx="130" cy="60" r="20"/><circle cx="60" cy="86" r="14"/><circle cx="140" cy="86" r="14"/></g>`,
-            front: c => `<g fill="${c}"><circle cx="76" cy="62" r="11"/><circle cx="90" cy="55" r="11"/><circle cx="106" cy="54" r="11"/><circle cx="121" cy="59" r="11"/><circle cx="130" cy="72" r="8"/><circle cx="70" cy="74" r="8"/></g>`
+          /* 18 cachos curtos */
+          {
+            back: c => bolas(tom(c, -.12), [[70, 60, 20], [100, 46, 24], [130, 60, 20], [58, 86, 15], [142, 86, 15]]),
+            front: c => bolas(c, [[76, 60, 11], [90, 52, 12], [106, 51, 12], [121, 57, 11], [130, 70, 9], [70, 72, 9]]) + BR('M82 42Q98 36 114 40')
           },
-          { /* 19 franja de lado */
-            back: c => `<path d="M56 100C50 40 150 40 144 100L146 120Q140 130 130 124L70 124Q60 130 54 120Z" fill="${tom(c, -.1)}"/>`,
-            front: c => `<path d="M58 100C50 40 84 28 106 32C130 36 146 52 138 84C134 68 124 58 112 56C106 74 82 84 64 100Z" fill="${c}"/>` + BR('M80 42Q98 32 120 40')
+          /* 19 franja de lado */
+          {
+            back: c => `<path d="M56 100C50 40 150 40 144 100L148 124Q140 134 128 128H72Q60 134 52 124Z" fill="${tom(c, -.12)}"/>`,
+            front: c => `<path d="M58 98C50 44 80 24 106 28C132 30 150 50 140 90C136 72 128 62 116 58C112 78 92 92 70 100Q62 104 58 98Z" fill="${c}"/>` + fio(c, 'M100 32C110 40 116 50 116 58') + fio(c, 'M84 34C90 48 88 60 80 74') + BR('M76 48Q92 32 118 38')
+              + par(`<path d="M58 96C55 110 57 124 63 134Q69 138 74 130C71 116 70 104 71 96Z" fill="${c}"/>`)
           },
-          { /* 20 moicano */
+          /* 20 moicano */
+          {
             back: () => '',
-            front: c => `<path d="M64 78C62 50 80 40 100 40C120 40 138 50 136 78C132 62 118 54 100 54C82 54 68 62 64 78Z" fill="${c}" fill-opacity=".3"/><path d="M88 54L90 16L97 38L102 6L108 38L114 16L112 54Z" fill="${c}"/>`
+            front: c => `<path d="M64 80C62 52 80 42 100 42C120 42 138 52 136 80C132 64 118 56 100 56C82 56 68 64 64 80Z" fill="${c}" fill-opacity=".3"/><path d="M86 58L88 26L94 40L97 10L104 38L108 8L112 40L116 26L116 58Z" fill="${c}"/>` + fio(c, 'M100 14V50', 1.6) + BR('M92 40L96 22')
           },
-          { /* 21 undercut */
+          /* 21 undercut */
+          {
             back: () => '',
-            front: c => `<path d="M64 78C62 50 80 40 100 40C120 40 138 50 136 78C132 62 118 54 100 54C82 54 68 62 64 78Z" fill="${c}" fill-opacity=".3"/><path d="M62 70C58 44 78 28 104 28C130 28 146 44 138 70C132 56 122 46 104 44C84 44 70 54 62 70Z" fill="${c}"/>` + BR('M80 38Q96 30 116 34')
+            front: c => `<path d="M64 80C62 52 80 42 100 42C120 42 138 52 136 80C132 64 118 56 100 56C82 56 68 64 64 80Z" fill="${c}" fill-opacity=".3"/><path d="M60 72C54 42 78 24 106 26C132 28 148 46 138 74C134 58 124 46 106 44C86 44 70 54 60 72Z" fill="${c}"/>` + fio(c, 'M96 28C90 36 90 42 94 46') + BR('M74 42Q90 28 118 32')
           },
-          { /* 22 longo ondulado */
-            back: c => `<path d="M52 96C44 28 156 28 148 96C158 120 140 140 150 168C152 180 140 190 128 186L72 186C60 190 48 180 50 168C60 140 42 120 52 96Z" fill="${tom(c, -.12)}"/>`,
-            front: c => `<path d="M100 36C78 38 60 54 60 94C70 76 88 62 100 56C112 62 130 76 140 94C140 54 122 38 100 36Z" fill="${c}"/><g fill="${c}"><circle cx="56" cy="150" r="11"/><circle cx="144" cy="150" r="11"/><circle cx="60" cy="170" r="9"/><circle cx="140" cy="170" r="9"/><circle cx="54" cy="128" r="10"/><circle cx="146" cy="128" r="10"/></g>` + BR('M74 60Q82 48 94 44')
+          /* 22 longo ondulado */
+          {
+            back: c => `<path d="M50 98C42 28 158 28 150 98C160 120 142 140 152 164C156 178 142 192 128 186Q114 180 100 188Q86 180 72 186C58 192 44 178 48 164C58 140 40 120 50 98Z" fill="${tom(c, -.14)}"/>`,
+            front: c => `<path d="M100 32C76 34 58 52 58 94C68 76 88 62 100 56C112 62 132 76 142 94C142 52 124 34 100 32Z" fill="${c}"/>` + par(bolas(c, [[56, 112, 11], [54, 132, 12], [58, 152, 12], [64, 168, 10]])) + fio(c, 'M92 38C86 46 80 54 74 64') + BR('M74 60Q82 46 96 40')
           }
         ];
       
@@ -257,29 +304,58 @@
           `<g transform="translate(72 54) rotate(-20)"><path d="M0 9L-10 -4Q0 -15 10 -4Z" fill="#fbcfe8" stroke="#f472b6" stroke-width="2" stroke-linejoin="round"/><path d="M0 9V-8M-5 6L-5 -6M5 6L5 -6" stroke="#f472b6" stroke-width="1.2"/></g>`
         ];
       
-        const CORPO = 'M36 200C38 152 64 140 100 140C136 140 162 152 164 200Z';
-        const CLIP = `<defs><clipPath id="nwCorpo"><path d="${CORPO}"/></clipPath></defs>`;
+        const BODY = 'M30 200C30 170 44 154 74 147Q88 143 92 141H108Q112 143 126 147C156 154 170 170 170 200Z';
+        const CLIP = `<defs><clipPath id="nwCorpo"><path d="${BODY}"/></clipPath></defs>`;
+        const corpo = c => `<path d="${BODY}" fill="${c}"/>`
+          + `<path d="M126 147C156 154 170 170 170 200H146C146 176 138 158 120 148Z" fill="#000" fill-opacity=".08"/>`
+          + `<path d="M52 164C48 178 48 190 50 200M148 164C152 178 152 190 150 200" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="2.5" stroke-linecap="round"/>`
+          + `<ellipse cx="62" cy="160" rx="14" ry="6" fill="#fff" fill-opacity=".12" transform="rotate(-24 62 160)"/>`;
+        const gola = (c, p) => `<path d="M85 141Q100 160 115 141Z" fill="${p}"/><path d="M85 141Q100 160 115 141" fill="none" stroke="${tom(c, -.22)}" stroke-width="3.5" stroke-linecap="round"/>`;
+        const flapes = (cor, y = 153) => `<path d="M87 139L100 163L76 ${y}Z" fill="${cor}" stroke="#000" stroke-opacity=".15" stroke-width="1.5" stroke-linejoin="round"/><path d="M113 139L100 163L124 ${y}Z" fill="${cor}" stroke="#000" stroke-opacity=".15" stroke-width="1.5" stroke-linejoin="round"/>`;
+        const flor = (x, y, s, col) => `<g transform="translate(${x} ${y}) scale(${s})"><g fill="${col}">${[0, 72, 144, 216, 288].map(a => `<ellipse cy="-5" rx="3.6" ry="5" transform="rotate(${a})"/>`).join('')}</g><circle r="2" fill="#fde047"/></g>`;
         const ROUPAS = [
-          (c, p) => `<path d="${CORPO}" fill="${c}"/><path d="M82 141Q100 160 118 141Z" fill="${p}"/>`,
-          c => `<path d="${CORPO}" fill="${c}"/><path d="M72 144Q100 176 128 144L128 152Q100 184 72 152Z" fill="#000" fill-opacity=".2"/><path d="M92 165v18M108 165v18" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
-          c => `<path d="${CORPO}" fill="${c}"/><rect x="84" y="128" width="32" height="24" rx="10" fill="${c}"/><path d="M88 138h24M88 144h24" stroke="#000" stroke-opacity=".15" stroke-width="2"/>`,
-          c => `<path d="${CORPO}" fill="${c}"/><path d="M100 156L82 140L90 166ZM100 156L118 140L110 166Z" fill="#fff"/><path d="M100 160v40" stroke="#000" stroke-opacity=".2" stroke-width="2"/>`,
-          /* camisa havaiana */
-          c => `<path d="${CORPO}" fill="${c}"/><g fill="#fff" fill-opacity=".85"><circle cx="58" cy="172" r="5"/><circle cx="142" cy="178" r="5"/><circle cx="78" cy="190" r="4"/><circle cx="124" cy="192" r="4"/></g><g fill="#fde047"><circle cx="58" cy="172" r="1.8"/><circle cx="142" cy="178" r="1.8"/></g><path d="M104 176q14-2 20 8q-12 4-20-8zM96 182q-14-2-20 8q12 4 20-8z" fill="#16a34a" fill-opacity=".75"/><path d="M100 156L80 140L86 172ZM100 156L120 140L114 172Z" fill="#fff" fill-opacity=".92"/>`,
-          /* regata */
-          (c, p) => `<path d="${CORPO}" fill="${p}"/><path d="M70 200V160Q70 144 82 141Q100 156 118 141Q130 144 130 200Z" fill="${c}"/>`,
-          /* camiseta de música */
-          c => `<path d="${CORPO}" fill="${c}"/><g transform="translate(100 177)" fill="#fff" fill-opacity=".95"><ellipse cx="-6" cy="10" rx="6" ry="4.5" transform="rotate(-20 -6 10)"/><ellipse cx="9" cy="7" rx="6" ry="4.5" transform="rotate(-20 9 7)"/><rect x="-1.4" y="-12" width="2.4" height="22"/><rect x="13.4" y="-15" width="2.4" height="22"/><path d="M-1.4 -12L15.8 -15V-10L-1.4 -7Z"/></g>`,
-          /* novas: jaqueta jeans */
-          c => `<path d="${CORPO}" fill="${c}"/><path d="M84 141Q100 158 116 141L106 200H94Z" fill="#f1f5f9"/><path d="M94 200L84 141M106 200L116 141" stroke="#000" stroke-opacity=".25" stroke-width="2.5"/><rect x="58" y="170" width="18" height="14" rx="3" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="2"/><rect x="124" y="170" width="18" height="14" rx="3" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="2"/>`,
-          /* suéter listrado */
-          c => `${CLIP}<path d="${CORPO}" fill="${c}"/><g clip-path="url(#nwCorpo)" fill="#fff" fill-opacity=".4"><rect y="156" width="200" height="6"/><rect y="170" width="200" height="6"/><rect y="184" width="200" height="6"/></g><path d="M80 141Q100 162 120 141" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="5"/>`,
-          /* polo */
-          c => `<path d="${CORPO}" fill="${c}"/><path d="M86 140L100 158L114 140L108 138Q100 146 92 138Z" fill="#fff" fill-opacity=".92"/><path d="M100 158V180" stroke="#000" stroke-opacity=".25" stroke-width="2"/><circle cx="100" cy="166" r="1.8" fill="#fff"/><circle cx="100" cy="174" r="1.8" fill="#fff"/>`,
-          /* camiseta de surf */
-          c => `<path d="${CORPO}" fill="${c}"/><path d="M78 186Q86 168 100 170Q112 172 110 182Q104 176 98 180Q92 184 94 190Q84 192 78 186Z" fill="#fff" fill-opacity=".9"/><path d="M70 196Q85 190 100 196T130 196" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>`,
-          /* macacão */
-          c => `${CLIP}<path d="${CORPO}" fill="#f8fafc"/><g clip-path="url(#nwCorpo)"><rect x="30" y="160" width="140" height="42" fill="${c}"/></g><path d="M78 162L72 143M122 162L128 143" stroke="${c}" stroke-width="8" stroke-linecap="round"/><rect x="80" y="160" width="40" height="40" rx="4" fill="${c}"/><circle cx="78" cy="164" r="2.5" fill="#fde047"/><circle cx="122" cy="164" r="2.5" fill="#fde047"/>`
+          /* 0 camiseta */
+          (c, p) => corpo(c) + gola(c, p),
+          /* 1 moletom */
+          (c, p) => corpo(c)
+            + `<path fill-rule="evenodd" fill="${tom(c, -.16)}" d="M64 152Q64 126 90 124H110Q136 126 136 152Q118 168 100 168Q82 168 64 152ZM88 126H112V144Q100 158 88 144Z"/><path d="M88 126H112V144Q100 158 88 144Z" fill="${p}"/><path d="M88 144Q100 158 112 144" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="2"/>`
+            + `<path d="M93 158V178M107 158V178" stroke="#fff" stroke-opacity=".9" stroke-width="2.6" stroke-linecap="round"/><circle cx="93" cy="180" r="2.4" fill="#fff"/><circle cx="107" cy="180" r="2.4" fill="#fff"/>`
+            + `<path d="M62 190Q100 174 138 190V200H62Z" fill="#000" fill-opacity=".08" stroke="#000" stroke-opacity=".12" stroke-width="2" stroke-linejoin="round"/>`,
+          /* 2 gola alta */
+          c => corpo(c)
+            + `<path d="M82 128Q82 122 90 122H110Q118 122 118 128V146Q100 154 82 146Z" fill="${tom(c, -.06)}"/><path d="M83 134Q100 140 117 134M83 141Q100 147 117 141" fill="none" stroke="#000" stroke-opacity=".13" stroke-width="2"/>`,
+          /* 3 camisa */
+          (c, p) => corpo(c) + `<path d="M88 141L100 163L112 141Z" fill="${p}"/>` + flapes(tom(c, .6))
+            + `<path d="M100 163V200" stroke="#000" stroke-opacity=".15" stroke-width="2"/>` + [175, 187, 198].map(y => `<circle cx="100" cy="${y}" r="1.8" fill="#fff" stroke="#000" stroke-opacity=".2"/>`).join('')
+            + `<rect x="120" y="170" width="18" height="16" rx="2" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="2"/>`,
+          /* 4 camisa havaiana */
+          (c, p) => corpo(c) + flor(62, 178, 1.2, '#fff') + flor(140, 186, 1.2, '#fff') + flor(78, 194, .9, '#fda4af') + flor(124, 172, .9, '#fda4af')
+            + `<path d="M70 166q10-6 16 2q-10 6-16-2zM132 196q-10-6-16 2q10 6 16-2z" fill="#16a34a" fill-opacity=".8"/>`
+            + `<path d="M88 141L100 163L112 141Z" fill="${p}"/>` + flapes('#fff'),
+          /* 5 regata */
+          (c, p) => `<path d="${BODY}" fill="${p}"/><path d="M126 147C156 154 170 170 170 200H146C146 176 138 158 120 148Z" fill="#000" fill-opacity=".08"/><ellipse cx="62" cy="158" rx="14" ry="6" fill="#fff" fill-opacity=".12" transform="rotate(-24 62 158)"/>`
+            + `<path d="M76 146Q90 143 92 141Q100 158 108 141Q110 143 124 146Q134 158 136 172L140 200H60L64 172Q66 158 76 146Z" fill="${c}" stroke="${tom(c, -.22)}" stroke-width="1.5" stroke-linejoin="round"/>`
+            + `<path d="M64 172Q66 158 76 146M136 172Q134 158 124 146" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="2"/>`,
+          /* 6 camiseta de música */
+          (c, p) => corpo(c) + gola(c, p)
+            + `<g transform="translate(100 180) scale(.9)" fill="#fff" fill-opacity=".95"><ellipse cx="-6" cy="10" rx="6" ry="4.5" transform="rotate(-20 -6 10)"/><ellipse cx="9" cy="7" rx="6" ry="4.5" transform="rotate(-20 9 7)"/><rect x="-1.4" y="-12" width="2.4" height="22"/><rect x="13.4" y="-15" width="2.4" height="22"/><path d="M-1.4 -12L15.8 -15V-10L-1.4 -7Z"/></g>`,
+          /* 7 jaqueta jeans */
+          (c, p) => corpo(c) + `<path d="M86 141Q100 166 114 141L110 200H90Z" fill="#f8fafc"/><path d="M88 141Q100 158 112 141Z" fill="${p}"/>`
+            + `<path d="M84 139L94 172L74 157Z" fill="${tom(c, -.12)}" stroke="#000" stroke-opacity=".2" stroke-width="1.5" stroke-linejoin="round"/><path d="M116 139L106 172L126 157Z" fill="${tom(c, -.12)}" stroke="#000" stroke-opacity=".2" stroke-width="1.5" stroke-linejoin="round"/>`
+            + `<path d="M91 172L89 200M109 172L111 200" stroke="#000" stroke-opacity=".28" stroke-width="2"/><path d="M87 176L86 200M113 176L114 200" stroke="#fde68a" stroke-opacity=".7" stroke-width="1.2" stroke-dasharray="3 3"/>`
+            + `<g fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2"><rect x="60" y="172" width="20" height="16" rx="3"/><rect x="120" y="172" width="20" height="16" rx="3"/></g>`,
+          /* 8 suéter listrado */
+          (c, p) => `${CLIP}` + corpo(c) + `<g clip-path="url(#nwCorpo)" fill="#fff" fill-opacity=".42"><rect y="158" width="200" height="6"/><rect y="172" width="200" height="6"/><rect y="186" width="200" height="6"/></g>`
+            + `<path d="M86 141Q100 157 114 141Z" fill="${p}"/><path d="M79 141Q100 164 121 141" fill="none" stroke="${tom(c, -.2)}" stroke-width="6" stroke-linecap="round"/>`,
+          /* 9 polo */
+          (c, p) => corpo(c) + `<path d="M89 141L100 157L111 141Z" fill="${p}"/><path d="M86 139L100 158L80 152Z" fill="${tom(c, .5)}" stroke="#000" stroke-opacity=".15" stroke-width="1.5" stroke-linejoin="round"/><path d="M114 139L100 158L120 152Z" fill="${tom(c, .5)}" stroke="#000" stroke-opacity=".15" stroke-width="1.5" stroke-linejoin="round"/>`
+            + `<path d="M100 158V178" stroke="#000" stroke-opacity=".18" stroke-width="2"/><circle cx="100" cy="165" r="1.8" fill="#fff"/><circle cx="100" cy="173" r="1.8" fill="#fff"/>`,
+          /* 10 camiseta de surf */
+          (c, p) => corpo(c) + gola(c, p) + `<circle cx="100" cy="180" r="15" fill="#fff" fill-opacity=".92"/><path d="M88 182Q94 170 102 172Q110 174 108 181Q104 177 100 180Q96 184 98 188Q90 188 88 182Z" fill="${c}"/><path d="M89 190Q100 185 111 190" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`,
+          /* 11 macacão */
+          (c, p) => `${CLIP}` + corpo('#f8fafc') + gola('#f8fafc', p)
+            + `<g clip-path="url(#nwCorpo)"><rect x="26" y="168" width="148" height="40" fill="${c}"/></g><rect x="80" y="158" width="40" height="44" rx="5" fill="${tom(c, .08)}" stroke="#000" stroke-opacity=".15" stroke-width="1.5"/>`
+            + `<path d="M84 160L76 146M116 160L124 146" stroke="${c}" stroke-width="9" stroke-linecap="round"/><circle cx="84" cy="162" r="2.6" fill="#fde047"/><circle cx="116" cy="162" r="2.6" fill="#fde047"/><rect x="92" y="170" width="16" height="12" rx="2" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="1.5"/>`
         ];
       
         const estrela = x => `<path transform="translate(${x} 104)" d="M0 -6L1.8 -1.8L6 0L1.8 1.8L0 6L-1.8 1.8L-6 0L-1.8 -1.8Z" fill="#facc15"/>`;
