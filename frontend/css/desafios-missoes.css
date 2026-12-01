@@ -292,7 +292,7 @@
 .nwr[data-tema='escuro'] .nwr-des .nwr-des__bonus.is-feito .nwr-des__sub { color: #8cf0b9; }
 
 /* ===================== janela da missão ===================== */
-.nwm .nwm__topo { position: relative; overflow: hidden; }
+.nwm .nwm__topo { position: relative; overflow: hidden; flex: none; }
 .nwm .nwm__topo::after {                                     /* bolhas de onda no canto */
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background:
