@@ -1,0 +1,527 @@
+/* NoteWave – Biblioteca Musical (js/biblioteca.js)
+   Mesmo padrão do journal.js: uma página só, com rotas por hash.
+     #/                       início
+     #/explorar?q=&instrumento=&estilo=&compositor=&dificuldade=&formato=&fonte=&ordem=
+     #/material/12           página da peça
+     #/favoritos             #/historico  (login)
+   Login: lê o token em localStorage('token') e envia em "Authorization: Bearer".
+   Se a API estiver em outro endereço, defina antes deste script:
+     window.NW_BIB_API = 'https://note-tcc-backend.vercel.app/api/biblioteca' */
+     (() => {
+        'use strict';
+      
+        const API = window.NW_BIB_API || 'https://note-tcc-backend.vercel.app/api/biblioteca';
+        const OSMD_URL = 'https://cdn.jsdelivr.net/npm/opensheetmusicdisplay@1.9.2/build/opensheetmusicdisplay.min.js';
+        const POR_PAGINA = 24;
+      
+        const FONTES = { mutopia: 'Mutopia Project', openscore: 'OpenScore', notewave: 'NoteWave' };
+        const DIFICULDADES = { iniciante: 'Iniciante', intermediario: 'Intermediário', avancado: 'Avançado' };
+        const CAMPOS = {
+          instrumento: '#fInstrumento', estilo: '#fEstilo', compositor: '#fCompositor',
+          dificuldade: '#fDificuldade', formato: '#fFormato', fonte: '#fFonte', ordem: '#fOrdem'
+        };
+      
+        const $ = s => document.querySelector(s);
+        const el = (tag, cls, txt) => {
+          const e = document.createElement(tag);
+          if (cls) e.className = cls;
+          if (txt != null) e.textContent = txt;
+          return e;
+        };
+        const icone = nome => {
+          const i = el('i', /^ph(-fill)? /.test(nome) ? nome : 'ph ' + nome);
+          i.setAttribute('aria-hidden', 'true');
+          return i;
+        };
+        const logado = () => !!localStorage.getItem('token');
+        const urlSegura = u => (typeof u === 'string' && /^https?:\/\//i.test(u) ? u : '');
+        const dataBR = iso => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+      
+        function toast(msg) {
+          const t = el('div', 'bb-toast', msg);
+          t.setAttribute('role', 'status');
+          document.body.appendChild(t);
+          setTimeout(() => t.remove(), 3200);
+        }
+      
+        async function api(caminho, o = {}) {
+          const h = { 'Content-Type': 'application/json' }, tk = localStorage.getItem('token');
+          if (tk) h.Authorization = 'Bearer ' + tk;
+          let r;
+          try { r = await fetch(API + caminho, { method: o.method || 'GET', headers: h, body: o.body ? JSON.stringify(o.body) : undefined }); }
+          catch (e) { throw new Error('Não foi possível falar com o servidor. Verifique sua conexão.'); }
+          let d = {};
+          try { d = await r.json(); } catch (e) { /* resposta sem corpo */ }
+          if (!r.ok) throw Object.assign(new Error(d.erro || d.message || 'Algo deu errado. Tente de novo.'), { status: r.status });
+          return d;
+        }
+        const exigeLogin = () => { if (logado()) return true; toast('Entre na sua conta para fazer isso.'); return false; };
+      
+        function vazio(box, msg, link) {
+          const v = el('div', 'bb-vazio'), i = el('img');
+          i.src = '../img/nota.png'; i.alt = 'Notinha';
+          v.append(i, el('p', '', msg));
+          if (link) { const a = el('a', 'bb-btn primario', link[0]); a.href = link[1]; v.appendChild(a); }
+          box.appendChild(v);
+        }
+        const erroNa = (box, er) => { box.textContent = ''; vazio(box, er.message); };
+      
+        // ---------- aparência por instrumento ----------
+        function grupo(inst) {
+          const t = String(inst || '').toLowerCase();
+          if (/voice|vocal|choir|coro|soprano|tenor|canto|sing/.test(t)) return 'voz';
+          if (/piano|keyboard|teclado|organ|órg|harpsichord|cravo/.test(t)) return 'teclas';
+          if (/flute|flauta|oboe|clarinet|bassoon|horn|trumpet|trombone|recorder|sopro/.test(t)) return 'sopro';
+          if (/guitar|guitarra|viol|lute|alaúde|harp|cello|strings|cordas|quartet|quarteto/.test(t)) return 'cordas';
+          return 'outros';
+        }
+        const ICONE_GRUPO = { teclas: 'ph-piano-keys', cordas: 'ph-guitar', voz: 'ph-microphone-stage', sopro: 'ph-music-notes-simple', outros: 'ph-music-notes' };
+      
+        function formatosDe(m) {
+          const f = [];
+          if (urlSegura(m.urlPdf)) f.push('PDF');
+          if (urlSegura(m.urlMidi)) f.push('MIDI');
+          if (urlSegura(m.urlMusicxml)) f.push('MusicXML');
+          return f;
+        }
+      
+        // ---------- estado ----------
+        let ticket = 0, visao = '', params = new URLSearchParams(''), filtrosCache = null, osmdAtual = null, espera;
+        const campoQ = $('#bbQ');
+      
+        function ver(id, nav) {
+          visao = id;
+          if (osmdAtual) { try { osmdAtual.clear(); } catch (e) { /* já limpo */ } osmdAtual = null; }
+          document.title = 'Biblioteca Musical – NoteWave';
+          ['home', 'explorar', 'material', 'favoritos', 'historico'].forEach(v => { $('#v-' + v).hidden = v !== id; });
+          document.querySelectorAll('[data-nav]').forEach(b => {
+            const ativo = b.dataset.nav === (nav || id);
+            b.classList.toggle('ativo', ativo);
+            if (ativo) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+          });
+        }
+      
+        function ir(h, trocar) {
+          if (trocar) { history.replaceState(null, '', h); rota(); }
+          else if (location.hash === h) rota();
+          else location.hash = h;
+        }
+      
+        const hashExplorar = mudar => {
+          const p = new URLSearchParams(visao === 'explorar' ? params : '');
+          Object.entries(mudar).forEach(([k, v]) => (v ? p.set(k, v) : p.delete(k)));
+          const q = p.toString();
+          return '#/explorar' + (q ? '?' + q : '');
+        };
+      
+        async function carregarFiltros() {
+          if (filtrosCache) return filtrosCache;
+          try { filtrosCache = await api('/filtros'); return filtrosCache; }
+          catch (e) { return { instrumentos: [], estilos: [], compositores: [], fontes: [] }; }
+        }
+      
+        // ---------- cards ----------
+        function favBtn(m, cartao, opc) {
+          const b = el('button', 'bb-fav' + (m.favorito ? ' ativo' : ''));
+          b.type = 'button';
+          b.setAttribute('aria-label', 'Favoritar ' + m.titulo);
+          b.setAttribute('aria-pressed', String(!!m.favorito));
+          const desenhar = () => {
+            b.classList.toggle('ativo', !!m.favorito);
+            b.setAttribute('aria-pressed', String(!!m.favorito));
+            b.textContent = '';
+            b.appendChild(icone((m.favorito ? 'ph-fill' : 'ph') + ' ph-bookmark-simple'));
+          };
+          desenhar();
+          b.onclick = async e => {
+            e.preventDefault(); e.stopPropagation();
+            if (!exigeLogin()) return;
+            try {
+              const r = await api('/materiais/' + m.id + '/favorito', { method: 'PUT' });
+              m.favorito = r.favorito; desenhar();
+              toast(m.favorito ? 'Salvo nos favoritos.' : 'Removido dos favoritos.');
+              if (opc && opc.aoFavoritar) opc.aoFavoritar(m, cartao);
+            } catch (er) { toast(er.message); }
+          };
+          return b;
+        }
+      
+        function card(m, opc) {
+          const c = el('article', 'bb-card');
+          const g = grupo(m.instrumento);
+          const capa = el('div', 'bb-capa');
+          capa.dataset.grupo = g;
+          capa.appendChild(icone(ICONE_GRUPO[g]));
+          if (m.estudado) {
+            const s = el('span', 'bb-selo');
+            s.append(icone('ph-check-circle'), document.createTextNode('Estudado'));
+            capa.appendChild(s);
+          }
+      
+          const corpo = el('div', 'bb-corpo'), h = el('h3'), a = el('a', 'bb-card-link', m.titulo);
+          a.href = '#/material/' + m.id;
+          h.appendChild(a);
+          corpo.append(h, el('p', 'bb-autor', m.compositor || 'Compositor não informado'));
+      
+          const tags = el('div', 'bb-tags');
+          if (m.instrumento) tags.appendChild(el('span', 'bb-tag', m.instrumento));
+          if (m.estilo) tags.appendChild(el('span', 'bb-tag', m.estilo));
+          if (m.dificuldade) tags.appendChild(el('span', 'bb-tag dif-' + m.dificuldade, DIFICULDADES[m.dificuldade] || m.dificuldade));
+          if (tags.children.length) corpo.appendChild(tags);
+      
+          const rod = el('div', 'bb-rodape');
+          rod.appendChild(el('span', 'bb-origem', FONTES[m.fonte] || m.fonte));
+          const fm = formatosDe(m);
+          if (fm.length) rod.appendChild(el('span', '', fm.join(', ')));
+          if (m.ultimoAcesso) rod.appendChild(el('span', '', 'Aberta em ' + dataBR(m.ultimoAcesso)));
+          corpo.appendChild(rod);
+      
+          c.append(capa, corpo, favBtn(m, c, opc));
+          return c;
+        }
+      
+        // ---------- lista com "carregar mais" ----------
+        async function montarLista(meu, cfg) {
+          let pagina = 1, total = 0;
+          const texto = n => n + ' ' + (n === 1 ? cfg.rotulo[0] : cfg.rotulo[1]);
+          const opc = {
+            aoFavoritar: (m, cartao) => {
+              if (!cfg.removeAoDesfavoritar || m.favorito) return;
+              cartao.remove(); total--;
+              cfg.contagem.textContent = total > 0 ? texto(total) : '';
+              if (!cfg.box.children.length) { cfg.botao.hidden = true; cfg.vazio(); }
+            }
+          };
+          cfg.box.textContent = ''; cfg.botao.hidden = true; cfg.contagem.textContent = 'Carregando…';
+      
+          async function carregar() {
+            cfg.botao.disabled = true;
+            const qs = new URLSearchParams(cfg.qs);
+            qs.set('pagina', pagina); qs.set('limite', cfg.limite || POR_PAGINA);
+            try {
+              const r = await api(cfg.caminho + '?' + qs);
+              if (meu !== ticket) return;
+              total = r.total;
+              r.itens.forEach(m => cfg.box.appendChild(card(m, opc)));
+              if (!total) { cfg.contagem.textContent = ''; cfg.vazio(); }
+              else cfg.contagem.textContent = texto(total);
+              cfg.botao.hidden = !r.temMais;
+              pagina++;
+            } catch (er) {
+              if (meu !== ticket) return;
+              if (pagina === 1) { cfg.contagem.textContent = ''; erroNa(cfg.box, er); } else toast(er.message);
+            }
+            cfg.botao.disabled = false;
+          }
+          cfg.botao.onclick = carregar;
+          await carregar();
+        }
+      
+        // ---------- INÍCIO ----------
+        async function home() {
+          ver('home'); const meu = ++ticket; campoQ.value = '';
+          const chips = $('#bbInstrumentos'), comecar = $('#bbComecar'), recentes = $('#bbRecentes');
+          chips.textContent = ''; comecar.textContent = ''; recentes.textContent = '';
+          $('#bbSecInstrumentos').hidden = true; $('#bbSecComecar').hidden = true;
+          recentes.appendChild(el('p', 'bb-carregando', 'Carregando…'));
+      
+          const [f, ini, rec] = await Promise.all([
+            carregarFiltros(),
+            api('/materiais?dificuldade=iniciante&limite=6').catch(() => null),
+            api('/materiais?ordem=recentes&limite=6').catch(er => er)
+          ]);
+          if (meu !== ticket) return;
+      
+          if (f.instrumentos.length) {
+            f.instrumentos.slice(0, 16).forEach(nome => {
+              const b = el('button', 'bb-chip'); b.type = 'button';
+              b.append(icone('ph ' + ICONE_GRUPO[grupo(nome)]), document.createTextNode(nome));
+              b.onclick = () => ir('#/explorar?instrumento=' + encodeURIComponent(nome));
+              chips.appendChild(b);
+            });
+            $('#bbSecInstrumentos').hidden = false;
+          }
+          if (ini && ini.itens && ini.itens.length) {
+            ini.itens.forEach(m => comecar.appendChild(card(m)));
+            $('#bbSecComecar').hidden = false;
+          }
+          recentes.textContent = '';
+          if (rec instanceof Error) erroNa(recentes, rec);
+          else if (!rec.itens.length) vazio(recentes, 'O catálogo ainda está vazio. Em breve teremos as primeiras partituras por aqui.');
+          else rec.itens.forEach(m => recentes.appendChild(card(m)));
+        }
+      
+        // ---------- EXPLORAR ----------
+        function preencher(sel, valores, atual, rotulo) {
+          while (sel.options.length > 1) sel.remove(1);
+          const lista = valores.slice();
+          if (atual && !lista.includes(atual)) lista.push(atual);
+          lista.forEach(v => { const o = el('option', '', rotulo ? rotulo(v) : v); o.value = v; sel.appendChild(o); });
+          sel.value = atual || '';
+        }
+      
+        async function explorar() {
+          ver('explorar'); const meu = ++ticket;
+          const q = (params.get('q') || '').trim();
+          if (campoQ.value.trim() !== q) campoQ.value = q;
+          $('#bbTituloExp').textContent = q ? 'Resultados para “' + q + '”' : 'Explorar';
+      
+          const f = await carregarFiltros();
+          if (meu !== ticket) return;
+          preencher($(CAMPOS.instrumento), f.instrumentos, params.get('instrumento'));
+          preencher($(CAMPOS.estilo), f.estilos, params.get('estilo'));
+          preencher($(CAMPOS.compositor), f.compositores, params.get('compositor'));
+          preencher($(CAMPOS.fonte), f.fontes, params.get('fonte'), v => FONTES[v] || v);
+          $(CAMPOS.dificuldade).value = params.get('dificuldade') || '';
+          $(CAMPOS.formato).value = params.get('formato') || '';
+          $(CAMPOS.ordem).value = params.get('ordem') || 'recentes';
+      
+          const temFiltro = ['q', 'instrumento', 'estilo', 'compositor', 'dificuldade', 'formato', 'fonte'].some(k => params.get(k)) ||
+            (params.get('ordem') && params.get('ordem') !== 'recentes');
+          $('#fLimpar').hidden = !temFiltro;
+      
+          montarLista(meu, {
+            box: $('#bbResultados'), contagem: $('#bbContagem'), botao: $('#bbMaisExp'),
+            caminho: '/materiais', qs: params, rotulo: ['material encontrado', 'materiais encontrados'],
+            vazio: () => vazio($('#bbResultados'), 'Não encontrei nada com esses filtros. Que tal tentar outra palavra ou tirar algum filtro?')
+          });
+        }
+      
+        // ---------- FAVORITOS ----------
+        async function favoritos() {
+          ver('favoritos'); const meu = ++ticket, box = $('#bbFavLista');
+          box.textContent = ''; $('#bbMaisFav').hidden = true;
+          if (!logado()) { $('#bbFavContagem').textContent = ''; vazio(box, 'Entre na sua conta para salvar e ver seus favoritos.', ['Entrar', 'login.html']); return; }
+          montarLista(meu, {
+            box, contagem: $('#bbFavContagem'), botao: $('#bbMaisFav'), caminho: '/favoritos', qs: '',
+            rotulo: ['material salvo', 'materiais salvos'], removeAoDesfavoritar: true,
+            vazio: () => vazio(box, 'Você ainda não salvou nenhum material. Toque no marcador de qualquer card para guardar aqui.', ['Explorar a biblioteca', '#/explorar'])
+          });
+        }
+      
+        // ---------- HISTÓRICO ----------
+        async function historico() {
+          ver('historico'); const meu = ++ticket, box = $('#bbHistLista');
+          box.textContent = ''; $('#bbMaisHist').hidden = true;
+          const soEstudados = params.get('estudado') === '1';
+          document.querySelectorAll('#bbHistFiltro .bb-chip').forEach(b => b.classList.toggle('ativo', (b.dataset.estudado === '1') === soEstudados));
+          if (!logado()) { $('#bbHistContagem').textContent = ''; vazio(box, 'Entre na sua conta para acompanhar o que você já abriu e estudou.', ['Entrar', 'login.html']); return; }
+          montarLista(meu, {
+            box, contagem: $('#bbHistContagem'), botao: $('#bbMaisHist'), caminho: '/historico',
+            qs: soEstudados ? { estudado: '1' } : '', rotulo: ['material', 'materiais'],
+            vazio: () => vazio(box, soEstudados ? 'Você ainda não marcou nenhum material como estudado.' : 'Você ainda não abriu nenhum material.', ['Explorar a biblioteca', '#/explorar'])
+          });
+        }
+      
+        // ---------- VISUALIZADOR ----------
+        let osmdPromessa = null;
+        const carregarOsmd = () => osmdPromessa || (osmdPromessa = new Promise((ok, no) => {
+          if (window.opensheetmusicdisplay) return ok();
+          const s = document.createElement('script');
+          s.src = OSMD_URL; s.onload = ok;
+          s.onerror = () => { osmdPromessa = null; no(new Error('Não foi possível carregar o visualizador.')); };
+          document.head.appendChild(s);
+        }));
+      
+        function botaoIcone(rotulo, nomeIcone) {
+          const b = el('button', 'bb-btn'); b.type = 'button';
+          b.setAttribute('aria-label', rotulo); b.title = rotulo; b.appendChild(icone(nomeIcone));
+          return b;
+        }
+      
+        function visorPdf(caixa, pdf) {
+          const w = el('div', 'bb-pdf'), f = el('iframe');
+          f.src = pdf; f.title = 'Partitura em PDF'; f.loading = 'lazy'; f.referrerPolicy = 'no-referrer';
+          const movel = el('p', 'bb-aviso bb-so-celular');
+          const link = el('a', '', 'Abrir o PDF em outra aba');
+          link.href = pdf; link.target = '_blank'; link.rel = 'noopener noreferrer';
+          movel.append(document.createTextNode('No celular, leia a partitura no próprio leitor de PDF. '), link);
+          w.append(f, movel);
+          caixa.append(w, el('p', 'bb-dica', 'Se a partitura não aparecer acima, use o botão “Abrir PDF”.'));
+        }
+      
+        async function visorOsmd(caixa, xml, pdf) {
+          const barra = el('div', 'bb-visor-barra'), area = el('div', 'bb-osmd');
+          area.tabIndex = 0; area.setAttribute('role', 'region'); area.setAttribute('aria-label', 'Partitura em notação musical');
+          const menos = botaoIcone('Diminuir zoom', 'ph-minus'), mais = botaoIcone('Aumentar zoom', 'ph-plus');
+          const info = el('span', '', 'Carregando partitura…');
+          barra.append(menos, mais, info); caixa.append(barra, area);
+          let zoom = window.innerWidth < 700 ? 0.6 : 0.9;
+          try {
+            await carregarOsmd();
+            const o = new window.opensheetmusicdisplay.OpenSheetMusicDisplay(area, { autoResize: true, backend: 'svg', drawTitle: true });
+            osmdAtual = o;
+            await o.load(xml);
+            o.zoom = zoom; o.render();
+            const mostrar = () => { info.textContent = 'Zoom ' + Math.round(zoom * 100) + '%'; };
+            const ajustar = d => { zoom = Math.min(2, Math.max(0.3, +(zoom + d).toFixed(2))); o.zoom = zoom; o.render(); mostrar(); };
+            menos.onclick = () => ajustar(-0.1); mais.onclick = () => ajustar(0.1);
+            mostrar();
+          } catch (e) {
+            console.error('OSMD:', e);
+            caixa.textContent = ''; caixa.appendChild(el('h2', '', 'Partitura'));
+            caixa.appendChild(el('p', 'bb-aviso', 'Não foi possível mostrar a notação deste arquivo.' + (pdf ? ' Veja o PDF abaixo.' : '')));
+            if (pdf) visorPdf(caixa, pdf);
+          }
+        }
+      
+        function blocoVisor(m) {
+          const caixa = el('section', 'bb-bloco');
+          caixa.setAttribute('aria-label', 'Partitura');
+          const xml = urlSegura(m.urlMusicxml), pdf = urlSegura(m.urlPdf), fonte = urlSegura(m.urlFonte);
+          caixa.appendChild(el('h2', '', 'Partitura'));
+          if (!m.podeBaixar) {
+            caixa.appendChild(el('p', 'bb-aviso', 'A licença registrada para esta peça não autoriza mostrar o arquivo aqui. Consulte a fonte original para ver as condições de uso.'));
+          } else if (!xml && !pdf) {
+            const p = el('p', 'bb-aviso', 'Esta peça não tem arquivo para abrir aqui.');
+            if (fonte) {
+              const a = el('a', '', 'Ver na fonte original');
+              a.href = fonte; a.target = '_blank'; a.rel = 'noopener noreferrer';
+              p.append(document.createTextNode(' '), a);
+            }
+            caixa.appendChild(p);
+          } else if (xml) visorOsmd(caixa, xml, pdf);
+          else visorPdf(caixa, pdf);
+          return caixa;
+        }
+      
+        // ---------- MATERIAL ----------
+        function linhaInfo(dl, rotulo, valor) {
+          if (!valor) return;
+          const dt = el('dt', '', rotulo), dd = el('dd');
+          if (valor instanceof Node) dd.appendChild(valor); else dd.textContent = valor;
+          dl.append(dt, dd);
+        }
+        function linkExterno(rotulo, url, classe, nomeIcone) {
+          const a = el('a', classe || '', rotulo);
+          a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          if (nomeIcone) a.prepend(icone(nomeIcone));
+          return a;
+        }
+      
+        async function material(id) {
+          ver('material'); const meu = ++ticket, raiz = $('#bbMaterial');
+          raiz.textContent = '';
+          if (!id) { vazio(raiz, 'Material não encontrado.', ['Voltar à biblioteca', '#/explorar']); return; }
+          let m;
+          try { m = await api('/materiais/' + id); }
+          catch (er) {
+            if (meu !== ticket) return;
+            vazio(raiz, er.status === 404 ? 'Material não encontrado.' : er.message, ['Voltar à biblioteca', '#/explorar']);
+            return;
+          }
+          if (meu !== ticket) return;
+          document.title = m.titulo + ' – Biblioteca NoteWave';
+          if (logado()) api('/materiais/' + m.id + '/acesso', { method: 'POST' }).catch(() => { /* histórico é opcional */ });
+      
+          const voltar = el('a', 'bb-voltar', 'Voltar à biblioteca');
+          voltar.href = '#/explorar'; voltar.prepend(icone('ph-arrow-left'));
+      
+          const cab = el('header'), tags = el('div', 'bb-tags');
+          tags.appendChild(el('span', 'bb-tag', FONTES[m.fonte] || m.fonte));
+          if (m.dificuldade) tags.appendChild(el('span', 'bb-tag dif-' + m.dificuldade, DIFICULDADES[m.dificuldade] || m.dificuldade));
+          cab.append(tags, el('h1', '', m.titulo), el('p', 'bb-autor', m.compositor || 'Compositor não informado'));
+      
+          // ações: só aparecem botões para arquivos que existem e que a licença permite abrir
+          const botoes = el('div', 'bb-botoes');
+          const bFav = el('button', 'bb-btn'); bFav.type = 'button';
+          const desenharFav = () => {
+            bFav.classList.toggle('ativo', !!m.favorito); bFav.setAttribute('aria-pressed', String(!!m.favorito));
+            bFav.textContent = ''; bFav.append(icone((m.favorito ? 'ph-fill' : 'ph') + ' ph-bookmark-simple'), document.createTextNode(m.favorito ? 'Salvo nos favoritos' : 'Favoritar'));
+          };
+          desenharFav();
+          bFav.onclick = async () => {
+            if (!exigeLogin()) return;
+            try { m.favorito = (await api('/materiais/' + m.id + '/favorito', { method: 'PUT' })).favorito; desenharFav(); }
+            catch (er) { toast(er.message); }
+          };
+          const bEst = el('button', 'bb-btn'); bEst.type = 'button';
+          const desenharEst = () => {
+            bEst.classList.toggle('ativo', !!m.estudado); bEst.setAttribute('aria-pressed', String(!!m.estudado));
+            bEst.textContent = ''; bEst.append(icone(m.estudado ? 'ph-fill ph-check-circle' : 'ph ph-check-circle'), document.createTextNode(m.estudado ? 'Estudado' : 'Marcar como estudado'));
+          };
+          desenharEst();
+          bEst.onclick = async () => {
+            if (!exigeLogin()) return;
+            try { m.estudado = (await api('/materiais/' + m.id + '/estudado', { method: 'PUT' })).estudado; desenharEst(); toast(m.estudado ? 'Marcado como estudado.' : 'Desmarcado.'); }
+            catch (er) { toast(er.message); }
+          };
+          botoes.append(bFav, bEst);
+          if (m.podeBaixar) {
+            if (urlSegura(m.urlPdf)) botoes.appendChild(linkExterno('Abrir PDF', urlSegura(m.urlPdf), 'bb-btn primario', 'ph-file-pdf'));
+            if (urlSegura(m.urlMidi)) botoes.appendChild(linkExterno('Ouvir ou baixar MIDI', urlSegura(m.urlMidi), 'bb-btn', 'ph-music-note'));
+            if (urlSegura(m.urlMusicxml)) botoes.appendChild(linkExterno('Abrir MusicXML', urlSegura(m.urlMusicxml), 'bb-btn', 'ph-file-code'));
+          }
+          if (urlSegura(m.urlFonte)) botoes.appendChild(linkExterno('Ver na fonte original', urlSegura(m.urlFonte), 'bb-btn', 'ph-arrow-square-out'));
+      
+          // informações
+          const info = el('section', 'bb-bloco'), dl = el('dl', 'bb-info');
+          info.appendChild(el('h2', '', 'Sobre esta peça'));
+          linhaInfo(dl, 'Instrumento', m.instrumento);
+          linhaInfo(dl, 'Estilo ou período', m.estilo);
+          linhaInfo(dl, 'Dificuldade', m.dificuldade ? (DIFICULDADES[m.dificuldade] || m.dificuldade) : 'Não classificada');
+          linhaInfo(dl, 'Origem', urlSegura(m.urlFonte) ? linkExterno(FONTES[m.fonte] || m.fonte, urlSegura(m.urlFonte)) : (FONTES[m.fonte] || m.fonte));
+          linhaInfo(dl, 'Licença', m.licenca);
+          linhaInfo(dl, 'Créditos', m.atribuicao);
+          linhaInfo(dl, 'Formatos disponíveis', formatosDe(m).join(', ') || 'Nenhum arquivo');
+          info.appendChild(dl);
+          if (m.descricao) info.appendChild(el('p', 'bb-descricao', m.descricao));
+      
+          raiz.append(voltar, cab, botoes, blocoVisor(m), info);
+      
+          // compositor (Open Opus): informação sobre a pessoa, nunca sobre a partitura
+          if (m.compositor) {
+            api('/compositores/' + encodeURIComponent(m.compositor.replace(/[\/\\]/g, ' '))).then(d => {
+              if (meu !== ticket || !d.encontrado) return;
+              const b = el('section', 'bb-bloco bb-compositor');
+              b.appendChild(el('h2', '', 'Sobre o compositor'));
+              const strong = el('p'); strong.appendChild(el('strong', '', d.nome));
+              b.appendChild(strong);
+              const partes = [];
+              if (d.epoca) partes.push('Período: ' + d.epoca);
+              if (d.nascimento) partes.push('Nasceu em ' + d.nascimento + (d.morte ? ' e morreu em ' + d.morte : ''));
+              if (partes.length) b.appendChild(el('p', '', partes.join('. ') + '.'));
+              b.appendChild(el('p', 'bb-credito', 'Informações do Open Opus sobre o compositor (não sobre a partitura).'));
+              raiz.appendChild(b);
+            }).catch(() => { /* sem o card, a página continua completa */ });
+          }
+        }
+      
+        // ---------- ROTAS ----------
+        let ultima = '';
+        function rota() {
+          const [cam, qs] = (location.hash || '#/').slice(1).split('?'), p = cam.split('/'), v = p[1] || '';
+          params = new URLSearchParams(qs || '');
+          if (v === 'explorar') explorar();
+          else if (v === 'material') material(parseInt(p[2], 10));
+          else if (v === 'favoritos') favoritos();
+          else if (v === 'historico') historico();
+          else home();
+          const chave = v + '/' + (p[2] || '');
+          if (chave !== ultima) {
+            ultima = chave;
+            const m = $('.main-content'); if (m) m.scrollTop = 0;
+            window.scrollTo(0, 0);
+          }
+        }
+      
+        // ---------- EVENTOS (registrados uma vez) ----------
+        const buscar = () => ir(hashExplorar({ q: campoQ.value.trim() }), visao === 'explorar');
+        $('#bbBusca').addEventListener('submit', e => { e.preventDefault(); clearTimeout(espera); buscar(); });
+        campoQ.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(buscar, 350); });
+      
+        Object.entries(CAMPOS).forEach(([nome, seletor]) => {
+          $(seletor).addEventListener('change', e => {
+            const v = e.target.value;
+            ir(hashExplorar({ [nome]: nome === 'ordem' && v === 'recentes' ? '' : v }), true);
+          });
+        });
+        $('#fLimpar').addEventListener('click', () => { campoQ.value = ''; ir('#/explorar', true); });
+      
+        document.querySelectorAll('#bbHistFiltro .bb-chip').forEach(b => {
+          b.addEventListener('click', () => ir('#/historico' + (b.dataset.estudado === '1' ? '?estudado=1' : ''), true));
+        });
+      
+        window.addEventListener('hashchange', rota);
+        rota();
+      })();
