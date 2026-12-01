@@ -78,3 +78,6 @@
     display: grid; place-items: center; background: var(--card-bg); color: var(--text-main); font-size: 20px;
     text-decoration: none; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); transition: transform 0.15s ease; }
   .pc-voltar:hover { transform: translateX(-2px); }
+
+.pc-convidar { margin-top: 6px; }
+.pc-convidar i { margin-right: 8px; vertical-align: -2px; }

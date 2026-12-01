@@ -111,13 +111,43 @@
     // ---------------- abas e listas ----------------
     const lista = $('pcLista');
   
-    function vazio(texto) {
-      lista.innerHTML = '';
-      const d = document.createElement('div'); d.className = 'pc-vazio';
-      const img = document.createElement('img'); img.src = '../img/nota.png'; img.alt = '';
-      const p = document.createElement('p'); p.textContent = texto;
-      d.append(img, p); lista.appendChild(d);
-    }
+    function vazio(texto, comBotaoConvidar) {
+        lista.innerHTML = '';
+        const d = document.createElement('div'); d.className = 'pc-vazio';
+        const img = document.createElement('img'); img.src = '../img/nota.png'; img.alt = '';
+        const p = document.createElement('p'); p.textContent = texto;
+        d.append(img, p);
+        if (comBotaoConvidar) {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'btn-primary pc-convidar';
+          b.innerHTML = '<i class="ph ph-share-network"></i><span>Convidar amigos</span>';
+          b.addEventListener('click', () => convidarAmigos(b));
+          d.appendChild(b);
+        }
+        lista.appendChild(d);
+      }
+    
+      // Copia o link do NoteWave e abre a tela de compartilhar (quando o aparelho tem)
+      async function convidarAmigos(botao) {
+        const rotulo = botao.querySelector('span');
+        const original = rotulo.textContent;
+        const url = new URL('login.html', location.href).href;
+        const texto = 'Estou aprendendo música no NoteWave! Vem aprender comigo 🎵';
+    
+        let copiou = false;
+        try { await navigator.clipboard.writeText(texto + ' ' + url); copiou = true; } catch (e) {}
+    
+        if (navigator.share) {
+          try { await navigator.share({ title: 'NoteWave', text: texto, url }); return; }
+          catch (e) { if (e && e.name === 'AbortError') return; }
+        }
+        if (copiou) {
+          rotulo.textContent = 'Link copiado! ✓';
+          setTimeout(() => { rotulo.textContent = original; }, 2200);
+        } else {
+          window.prompt('Copie o link e envie para seus amigos:', url);
+        }
+      }
   
     function textoVazio() {
       if (aba === 'seguindo') {
@@ -159,7 +189,7 @@
     }
   
     function desenharLista(itens) {
-      if (!itens.length) { vazio(textoVazio()); return; }
+        if (!itens.length) { vazio(textoVazio(), aba === 'seguidores' && perfil.souEu); return; }
       lista.innerHTML = '';
       itens.forEach(p => lista.appendChild(linhaPessoa(p)));
     }
