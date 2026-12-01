@@ -68,7 +68,7 @@
       const ov = document.createElement('div');
       ov.className = 'st-overlay';
       ov.innerHTML = `
-        <div class="st-view" role="dialog" aria-modal="true" aria-label="Story">
+        <div class="st-view" role="dialog" aria-modal="true" aria-label="NoteMoment">
           <div class="st-bars"></div>
           <div class="st-head">
             <img class="st-av" alt="">
@@ -105,14 +105,14 @@
           barras.appendChild(b);
         });
         ov.querySelector('.st-av').src = fotoUrl(grupo.autorFoto);
-        ov.querySelector('.st-info strong').textContent = grupo.meu ? 'Seu story' : grupo.autor;   // textContent: nome nunca vira HTML
+        ov.querySelector('.st-info strong').textContent = grupo.meu ? 'Seu NoteMoment' : grupo.autor;   // textContent: nome nunca vira HTML
         ov.querySelector('.st-info small').textContent = haQuanto(story.criadoEm);
         body.innerHTML = cartao(story);
   
         foot.innerHTML = '';
         if (grupo.meu) {
           const del = document.createElement('button');
-          del.type = 'button'; del.className = 'st-del'; del.textContent = 'Apagar story';
+          del.type = 'button'; del.className = 'st-del'; del.textContent = 'Apagar NoteMoment';
           del.addEventListener('click', () => apagar(story));
           foot.appendChild(del);
           if (opts.onOpcoes) {
@@ -135,11 +135,11 @@
         mostra();
       }
       async function apagar(story) {
-        if (!confirm('Apagar este story?')) return;
+        if (!confirm('Apagar este NoteMoment?')) return;
         try {
           const r = await fetch(API_BASE + '/stories/' + story.id, { method: 'DELETE', headers: authHeaders() });
           if (!r.ok) throw new Error();
-        } catch (e) { alert('Não foi possível apagar o story agora.'); return; }
+        } catch (e) { alert('Não foi possível apagar o NoteMoment agora.'); return; }
         window.dispatchEvent(new CustomEvent('nw-story'));
         const grupo = grupos[g];
         grupo.stories.splice(s, 1);

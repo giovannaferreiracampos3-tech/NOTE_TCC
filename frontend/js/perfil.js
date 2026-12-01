@@ -255,7 +255,7 @@ function fecharStoryModal() {
 
 function postarStory() {
   if (!storyModal) return;
-  if (!token()) { alert('Entre na sua conta para postar um story.'); return; }
+  if (!token()) { alert('Entre na sua conta para postar um NoteMoment.'); return; }
 
   opcaoEscolhida = null;
   btnStoryPostar.disabled = true;
@@ -302,11 +302,11 @@ async function enviarStory() {
     }
     const d = await r.json().catch(() => ({}));
     if (r.status === 401) throw new Error('Sua sessão expirou. Entre de novo.');
-    if (!r.ok) throw new Error(d.erro || 'Não foi possível postar o story.');
+    if (!r.ok) throw new Error(d.erro || 'Não foi possível postar o NoteMoment.');
 
     window.dispatchEvent(new CustomEvent('nw-story'));   // acende o anel na hora
     storyMsg.classList.add('ok');
-    storyMsg.textContent = 'Story postado! 🎉';
+    storyMsg.textContent = 'NoteMoment postado! 🎉';
     setTimeout(fecharStoryModal, 900);
   } catch (e) {
     storyMsg.textContent = e.message;

@@ -1,5 +1,5 @@
 /* storiesApi.js – NoteWave Stories – API (Express + PostgreSQL)  — PROPOSTA
-   Stories são postagens prontas (modelos fixos) que ficam visíveis por exatamente 24 horas.
+   NoteMoment são postagens prontas (modelos fixos) que ficam visíveis por exatamente 24 horas.
    Uso no server.js (ao lado da linha do journalApi):
      app.use('/api/stories', require('./storiesApi')(db));
 */
@@ -43,7 +43,7 @@ function montarDados(modelo, d) {
 module.exports = function (db) {
   const router = express.Router();
   const seguro = fn => (req, res) => fn(req, res).catch(e => {
-    console.error('ERRO NOS STORIES:', e);
+    console.error('ERRO NOS NOTEMOMENT', e);
     res.status(500).json({ erro: 'Erro no servidor. Tente de novo.' });
   });
   const exigir = (req, res) => {
@@ -62,13 +62,13 @@ module.exports = function (db) {
     const eu = exigir(req, res); if (!eu) return;
     const { modelo, dados } = req.body || {};
     const limpos = montarDados(modelo, dados);
-    if (!limpos) return res.status(400).json({ erro: 'Story inválido.' });
+    if (!limpos) return res.status(400).json({ erro: 'NoteMoment inválido.' });
 
     const { rows: [c] } = await db.query(
       `SELECT COUNT(*)::int AS total FROM stories
        WHERE id_usuario = $1 AND criado_em > now() - INTERVAL '24 hours'`, [eu]);
     if (c.total >= MAX_STORIES_POR_DIA)
-      return res.status(429).json({ erro: 'Você já postou o máximo de stories por hoje. Tente de novo mais tarde.' });
+      return res.status(429).json({ erro: 'Você já postou o máximo de NoteMoment por hoje. Tente de novo mais tarde.' });
 
     const { rows: [s] } = await db.query(
       `INSERT INTO stories (id_usuario, modelo, dados) VALUES ($1, $2, $3)
@@ -105,10 +105,10 @@ module.exports = function (db) {
     router.delete('/:id', seguro(async (req, res) => {
         const eu = exigir(req, res); if (!eu) return;
         const id = Number(req.params.id);
-        if (!Number.isInteger(id)) return res.status(400).json({ erro: 'Story inválido.' });
+        if (!Number.isInteger(id)) return res.status(400).json({ erro: 'NoteMoment inválido.' });
         const { rowCount } = await db.query(
           `DELETE FROM stories WHERE id_story = $1 AND id_usuario = $2`, [id, eu]);
-        if (!rowCount) return res.status(404).json({ erro: 'Story não encontrado.' });
+        if (!rowCount) return res.status(404).json({ erro: 'NoteMoment não encontrado.' });
         res.json({ ok: true });
       }));
 
