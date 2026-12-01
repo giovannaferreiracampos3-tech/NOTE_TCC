@@ -28,8 +28,11 @@
    ];
    const PRIVACIDADES = ['publico', 'seguidores', 'privado'];
    
-   // Título pelo número de medalhas (0, 1, 2, 3). Mude os nomes à vontade.
-   const TITULOS = ['Aprendiz', 'Instrumentista', 'Solista', 'Maestro'];
+   // Título que cada pessoa escolhe para aparecer embaixo do nome. Mude os nomes à vontade.
+   const PAPEIS = [
+     'Cantor(a)', 'Instrumentista', 'Músico(a)', 'Compositor(a)', 'Produtor(a) musical',
+     'Regente', 'Professor(a) de música', 'Estudante de música', 'Apaixonado(a) por música'
+   ];
    
    // Quantas lições existem em cada clave (licoesDeNotasSol.length e licoesDeNotasFa.length do front).
    // Se você adicionar ou remover lições, mude estes números. Se algum for 0, o progresso geral some do perfil social.
@@ -134,7 +137,7 @@
      // ---------- OPÇÕES DOS SELECTS (precisa vir antes de '/:id') ----------
      router.get('/opcoes', seguro(async (req, res) => {
        const eu = exigir(req, res); if (!eu) return;
-       res.json({ instrumentos: INSTRUMENTOS, generos: GENEROS, privacidades: PRIVACIDADES });
+       res.json({ instrumentos: INSTRUMENTOS, generos: GENEROS, papeis: PAPEIS, privacidades: PRIVACIDADES });
      }));
    
      // ---------- BUSCAR PESSOAS (precisa vir antes de '/:id') ----------
@@ -164,17 +167,19 @@
        res.json({ bio });
      }));
    
-     // ---------- EDITAR INSTRUMENTO E GÊNERO FAVORITOS ----------
+     // ---------- EDITAR TÍTULO, INSTRUMENTO E GÊNERO FAVORITOS ----------
      router.put('/me/gostos', seguro(async (req, res) => {
        const eu = exigir(req, res); if (!eu) return;
        const b = req.body || {};
+       const papel = String(b.papel ?? '').trim();
        const instrumento = String(b.instrumento ?? '').trim();
        const genero = String(b.genero ?? '').trim();
+       if (papel && !PAPEIS.includes(papel)) return res.status(400).json({ erro: 'Título inválido.' });
        if (instrumento && !acharInstrumento(instrumento)) return res.status(400).json({ erro: 'Instrumento inválido.' });
        if (genero && !GENEROS.includes(genero)) return res.status(400).json({ erro: 'Gênero inválido.' });
-       await db.query('UPDATE usuarios SET instrumento = $1, genero = $2 WHERE id_usuario = $3',
-         [instrumento || null, genero || null, eu]);
-       res.json({ instrumento: acharInstrumento(instrumento), genero: genero || null });
+       await db.query('UPDATE usuarios SET papel_musical = $1, instrumento = $2, genero = $3 WHERE id_usuario = $4',
+         [papel || null, instrumento || null, genero || null, eu]);
+       res.json({ titulo: papel || null, instrumento: acharInstrumento(instrumento), genero: genero || null });
      }));
    
      // ---------- EDITAR PRIVACIDADE ----------
@@ -195,7 +200,7 @@
        const { rows: [p] } = await db.query(
          `SELECT u.id_usuario AS id, u.nome, u.foto, u.bio, u.termos_aceitos_em AS desde,
                  (u.papel = 'equipe') AS equipe,
-                 u.privacidade, u.recorde_sequencia AS recorde, u.instrumento, u.genero,
+                 u.privacidade, u.recorde_sequencia AS recorde, u.instrumento, u.genero, u.papel_musical,
                  COALESCE(r.saldo, 0)::int AS moedas,
                  r.desafios AS desafios_raw,
                  (SELECT COUNT(*)::int FROM seguidores WHERE id_seguido = u.id_usuario) AS seguidores,
@@ -227,7 +232,7 @@
        const recordeSalvo = souEu ? await registrarRecorde(db, id, mapa.get('noteWave_diasEstudo')) : p.recorde;
        const medalhas = contarMedalhas(mapa);
    
-       const { desafios_raw, ...publico } = p;
+       const { desafios_raw, papel_musical, ...publico } = p;
        res.json({
          ...publico,
          souEu, restrito: false,
@@ -235,7 +240,7 @@
          recorde: Math.max(recordeSalvo, sequencia),
          sequenciaDesafios: sequenciaDesafios(desafios_raw),
          medalhas,
-         titulo: TITULOS[Math.min(medalhas, TITULOS.length - 1)],
+         titulo: papel_musical || null,
          progressoGeral: progressoGeral(mapa),
          instrumento: acharInstrumento(p.instrumento),
          genero: p.genero || null

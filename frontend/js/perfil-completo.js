@@ -46,6 +46,12 @@
       b.className = perfil.euSigo ? 'btn-secondary' : 'btn-primary';
     }
   
+    // Título escolhido pela pessoa (aparece embaixo do nome)
+    function desenharTitulo() {
+      $('pcTitulo').hidden = !perfil.titulo;
+      $('pcTitulo').textContent = '🎼 ' + (perfil.titulo || '');
+    }
+  
     // Instrumento e gênero favoritos (etiquetas)
     function desenharTags() {
       const box = $('pcTagsLista');
@@ -60,7 +66,7 @@
       if (perfil.genero) add('🎶', perfil.genero);
       const tem = box.children.length > 0;
       $('pcBtnGostos').hidden = !perfil.souEu;
-      $('pcBtnGostos').textContent = tem ? 'Editar gostos' : 'Escolher instrumento e gênero';
+      $('pcBtnGostos').textContent = (tem || perfil.titulo) ? 'Editar título e gostos' : 'Escolher título, instrumento e gênero';
       $('pcTags').hidden = !tem && !perfil.souEu;
     }
   
@@ -94,8 +100,7 @@
         $('pcDesde').textContent = perfil.desde
           ? 'No NoteWave desde ' + new Date(perfil.desde).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
           : '';
-        $('pcTitulo').hidden = !perfil.titulo;
-        $('pcTitulo').textContent = '🎼 ' + (perfil.titulo || '');
+        desenharTitulo();
         $('pcSeq').textContent = perfil.sequencia;
         $('pcMoedas').textContent = perfil.moedas;
         $('pcRecorde').textContent = perfil.recorde;
@@ -168,6 +173,7 @@
         sel.add(new Option('— nenhum —', ''));
         itens.forEach(t => sel.add(new Option(t, t)));
       };
+      preencher($('pcSelPapel'), d.papeis);
       preencher($('pcSelInstrumento'), d.instrumentos.map(i => i.nome));
       preencher($('pcSelGenero'), d.generos);
       opcoes = d;
@@ -183,6 +189,7 @@
       gostosMsg.textContent = '';
       try { await carregarOpcoes(); }
       catch (e) { alert(e.message); return; }
+      $('pcSelPapel').value = perfil.titulo || '';
       $('pcSelInstrumento').value = perfil.instrumento ? perfil.instrumento.nome : '';
       $('pcSelGenero').value = perfil.genero || '';
       gostosEdit.hidden = false;
@@ -195,10 +202,12 @@
       try {
         const d = await api('/me/gostos', {
           method: 'PUT',
-          body: JSON.stringify({ instrumento: $('pcSelInstrumento').value, genero: $('pcSelGenero').value })
+          body: JSON.stringify({ papel: $('pcSelPapel').value, instrumento: $('pcSelInstrumento').value, genero: $('pcSelGenero').value })
         });
+        perfil.titulo = d.titulo;
         perfil.instrumento = d.instrumento;
         perfil.genero = d.genero;
+        desenharTitulo();
         desenharTags();
         fecharGostos();
       } catch (e) { gostosMsg.textContent = e.message; }
