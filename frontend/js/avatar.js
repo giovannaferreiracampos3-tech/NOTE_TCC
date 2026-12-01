@@ -124,28 +124,30 @@
         const SOBRANCELHAS = [brow('M-8 2Q0 -3 8 0', 2.5), brow('M-8 1Q0 -3 8 -1', 4.5), brow('M-8 3Q-1 -5 8 1', 2.8), '', brow('M-8 -1Q0 -7 8 -3', 2.8),
           /* novas */ brow('M-8 0H8', 3), brow('M-8 4Q0 1 8 -3', 2.8), brow('M-8 -3Q0 -1 8 4', 3.2)];
       
-        /* Bocas menores e mais simples */
+        /* Bocas cartoon: formas simples e arredondadas, cores quentes (nada de vinho escuro) */
+        const BOCA_COR = '#a8413f', BOCA_DENTRO = '#c2415a', LINGUA = '#ff9bb0';
+        const sorriso = (w = 3.4) => `<path d="M92 110.5Q100 119 108 110.5" fill="none" stroke="${BOCA_COR}" stroke-width="${w}" stroke-linecap="round"/>`;
         const BOCAS = [
           /* 0 Sorriso */
-          `<path d="M93 111Q100 117 107 111" fill="none" stroke="#8a3b3b" stroke-width="2.8" stroke-linecap="round"/>`,
+          sorriso(),
           /* 1 Aberta */
-          `<path d="M93 110H107Q107 120 100 120Q93 120 93 110Z" fill="#8b2635"/><ellipse cx="100" cy="116.8" rx="3.2" ry="2" fill="#ff8fa3"/>`,
+          `<path d="M92 110H108C108 120 104 123 100 123C96 123 92 120 92 110Z" fill="${BOCA_DENTRO}"/><ellipse cx="100" cy="119.6" rx="4.6" ry="3" fill="${LINGUA}"/>`,
           /* 2 Neutra */
-          `<path d="M96 113H104" stroke="#8a3b3b" stroke-width="2.8" stroke-linecap="round"/>`,
+          `<path d="M96.5 114H103.5" stroke="${BOCA_COR}" stroke-width="3.2" stroke-linecap="round"/>`,
           /* 3 Cantando */
-          `<ellipse cx="100" cy="114" rx="4" ry="5" fill="#8b2635"/><ellipse cx="100" cy="116.6" rx="2.4" ry="1.8" fill="#ff8fa3"/>`,
-          /* 4 Risadinha (sorriso aberto com dentinhos) */
-          `<path d="M92 109H108Q107 119 100 119Q93 119 92 109Z" fill="#8b2635"/><path d="M92.6 109H107.4Q107.2 112.4 100 112.4Q92.8 112.4 92.6 109Z" fill="#fff"/>`,
+          `<ellipse cx="100" cy="115" rx="4.6" ry="5.4" fill="${BOCA_DENTRO}"/><ellipse cx="100" cy="118" rx="2.8" ry="2" fill="${LINGUA}"/>`,
+          /* 4 Risadinha (dentinhos) */
+          `<path d="M91 109.5H109C109 120 105 123 100 123C95 123 91 120 91 109.5Z" fill="${BOCA_DENTRO}"/><ellipse cx="100" cy="120" rx="4" ry="2.4" fill="${LINGUA}"/><path d="M92 109.5H108C108 112.6 104 113.4 100 113.4C96 113.4 92 112.6 92 109.5Z" fill="#fff"/>`,
           /* 5 Sorriso de lado */
-          `<path d="M94 112.5Q101 117 107 109.5" fill="none" stroke="#8a3b3b" stroke-width="2.8" stroke-linecap="round"/>`,
+          `<path d="M94 113Q100.5 118 108 109.5" fill="none" stroke="${BOCA_COR}" stroke-width="3.4" stroke-linecap="round"/>`,
           /* 6 Beijinho */
-          `<path d="M97 112.5Q100 109.5 103 112.5Q100 116.5 97 112.5Z" fill="#e0556d"/><circle cx="99" cy="112" r=".8" fill="#fff" fill-opacity=".7"/>`,
+          `<path d="M100 117.5C95.5 114.5 96 110.8 98.4 110.8C99.4 110.8 100 111.6 100 112.2C100 111.6 100.6 110.8 101.6 110.8C104 110.8 104.5 114.5 100 117.5Z" fill="#ec5f7a"/>`,
           /* 7 Língua de fora */
-          `<path d="M97.5 113V117.6Q97.5 121.2 100 121.2Q102.5 121.2 102.5 117.6V113Z" fill="#ff7a8a"/><path d="M100 114V118" stroke="#e0556d" stroke-width="1.2" stroke-linecap="round"/><path d="M93 110Q100 116 107 110" fill="none" stroke="#8a3b3b" stroke-width="2.8" stroke-linecap="round"/>`,
+          `<path d="M96.5 114.5V119C96.5 122.4 103.5 122.4 103.5 119V114.5Z" fill="${LINGUA}"/><path d="M100 115.5V119.5" stroke="#ec5f7a" stroke-width="1.3" stroke-linecap="round"/>` + sorriso(),
           /* 8 Covinhas */
-          `<path d="M93 110Q100 117 107 110" fill="none" stroke="#8a3b3b" stroke-width="2.8" stroke-linecap="round"/><path d="M91 108.5Q89.5 110.5 91.5 112.5M109 108.5Q110.5 110.5 108.5 112.5" fill="none" stroke="#8a3b3b" stroke-opacity=".5" stroke-width="1.8" stroke-linecap="round"/>`,
+          sorriso() + `<path d="M90.5 108.5q-1.6 2 .2 4.2M109.5 108.5q1.6 2 -.2 4.2" fill="none" stroke="${BOCA_COR}" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>`,
           /* 9 Gargalhada */
-          `<path d="M90 107Q100 127 110 107Z" fill="#8b2635"/><ellipse cx="100" cy="114" rx="4.5" ry="2.4" fill="#ff8fa3"/><path d="M91.5 107H108.5Q106.5 111 100 111Q93.5 111 91.5 107Z" fill="#fff"/>`
+          `<path d="M89 108.5H111C111 120 106 124 100 124C94 124 89 120 89 108.5Z" fill="${BOCA_DENTRO}"/><ellipse cx="100" cy="120.6" rx="5.4" ry="3" fill="${LINGUA}"/><path d="M90 108.5H110C110 112.6 105 114 100 114C95 114 90 112.6 90 108.5Z" fill="#fff"/>`
         ];
       
         const RING = 'M64 96C64 142 90 144 100 144C110 144 136 142 136 96C136 116 120 128 100 128C80 128 64 116 64 96Z';
