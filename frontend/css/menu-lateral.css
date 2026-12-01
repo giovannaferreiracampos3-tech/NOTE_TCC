@@ -90,6 +90,12 @@
      transition:transform .2s;
    }
    #nwMenu .nw-item:hover .nw-ic{ transform:scale(1.08); }
+   /* foto/avatar do usuário no lugar do ícone do Perfil */
+#nwMenu .nw-foto{
+  border-radius:50%; object-fit:cover;
+  border:2px solid #fff; box-shadow:0 0 0 1.5px var(--line);
+}
+#nwMenu .nw-foto[hidden]{ display:none; }
    #nwMenu a:focus-visible,#nwMenu button:focus-visible{ outline:3px solid #1c8fe0; outline-offset:-3px; }
    
    /* janelinha do "Mais": cartão branco com borda fina, como os cartões do site */

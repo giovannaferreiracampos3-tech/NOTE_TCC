@@ -40,6 +40,44 @@
       if (e.relatedTarget && e.relatedTarget !== botao && !janela.contains(e.relatedTarget)) abrir(false);
     });
     window.addEventListener('resize', function () { abrir(false); marcarMais(); });
+
+        /* foto ou avatar do usuário no botão Perfil */
+        function carregarFoto() {
+            var link = menu.querySelector('a.nw-item[href$="perfil.html"]');
+            if (!link) return;
+            var svg = link.querySelector('svg.nw-ic');
+            var img = link.querySelector('.nw-foto');
+            if (!svg || !img) return;
+      
+            /* >>> TROQUE estes nomes pelos que o seu site usa para salvar a foto <<< */
+            var chaves = ['fotoPerfil', 'userPhoto', 'profilePhoto', 'userAvatar', 'avatar', 'avatarUrl'];
+            var src = null;
+            try {
+              for (var i = 0; i < chaves.length && !src; i++) {
+                src = localStorage.getItem(chaves[i]);
+              }
+            } catch (e) {}
+      
+            if (src) {
+              img.src = src;
+              img.hidden = false;
+              svg.style.display = 'none';
+            } else {
+              img.hidden = true;
+              svg.style.display = '';
+            }
+          }
+          img_erro();
+          function img_erro() {
+            var img = menu.querySelector('.nw-foto');
+            if (img) img.addEventListener('error', function () {
+              img.hidden = true;
+              var svg = img.parentNode.querySelector('svg.nw-ic');
+              if (svg) svg.style.display = '';
+            });
+          }
+          carregarFoto();
+          window.addEventListener('storage', carregarFoto);
   
     marcarMais();
     var item = menu.querySelector('.nw-list .active');
