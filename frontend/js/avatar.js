@@ -165,116 +165,149 @@
       
         const esp = s => `<g transform="translate(200 0) scale(-1 1)">${s}</g>`;
         const par = s => s + esp(s);
-        const fio = (c, d, w = 2) => `<path d="${d}" fill="none" stroke="${tom(c, -.3)}" stroke-opacity=".45" stroke-width="${w}" stroke-linecap="round"/>`;
-        /* ---- CACHOS: cada cacho é um círculo com volume (espiral escura + brilho), assim o cabelo
-           parece feito de cachos de verdade e não de bolas lisas. "bolas" agora usa esses cachos. ---- */
+
+        /* ================= CABELOS (2D cartoon, cores chapadas) =================
+           Cada cabelo é feito de formas chapadas + sombra suave + algumas mechas.
+           "back" é desenhado ATRÁS do rosto (massa do cabelo); "front" na frente (franja, laterais).
+           Os índices 0-37 mantêm a ordem antiga e 38-46 são os cacheados novos. */
         const lumi = c => { const n = parseInt(c.slice(1), 16); return (n >> 16 & 255) * .3 + (n >> 8 & 255) * .6 + (n & 255) * .1; };
         const r1 = v => +v.toFixed(1);
-        const curl = (x, y, r, c) => {
-          const sw = lumi(c) < 80 ? tom(c, .34) : tom(c, -.3);   // cabelo escuro: espiral clara; claro: espiral escura
-          return `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="${c}"/>`
-            + `<path d="M${r1(x + r * .5)} ${r1(y - r * .1)}A${r1(r * .5)} ${r1(r * .5)} 0 1 1 ${r1(x - r * .1)} ${r1(y + r * .5)}" fill="none" stroke="${sw}" stroke-opacity=".6" stroke-width="${r1(Math.max(1.4, r * .17))}" stroke-linecap="round"/>`
-            + `<path d="M${r1(x - r * .68)} ${r1(y + r * .02)}A${r1(r * .68)} ${r1(r * .68)} 0 0 1 ${r1(x - r * .02)} ${r1(y - r * .68)}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="${r1(Math.max(1.6, r * .2))}" stroke-linecap="round"/>`;
+        let nwId = 0;
+        const dk = (c, k = .2) => tom(c, -k), lt = (c, k = .3) => tom(c, k);
+        const escuro = c => lumi(c) < 90;
+        const tr = (d, col, w, op = 1) => `<path d="${d}" fill="none" stroke="${col}" stroke-opacity="${op}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        const fio = (c, d, w = 2) => tr(d, escuro(c) ? lt(c, .32) : dk(c, .32), w, .55);          // mecha
+        const brilho = (c, d, w = 5) => tr(d, lt(c, .3), w, escuro(c) ? .4 : .55);                // reflexo suave
+        const sombra = (c, d) => `<path d="${d}" fill="${dk(c, .2)}" fill-opacity=".75"/>`;
+        /* preenche a forma d e desenha os detalhes (det) só dentro dela */
+        const pintar = (c, d, det, op = 1) => {
+          const id = 'nwc' + (++nwId);
+          return `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><g opacity="${op}"><path d="${d}" fill="${c}"/>${det ? `<g clip-path="url(#${id})">${det(c)}</g>` : ''}</g>`;
         };
-        const curls = (c, pts) => pts.map(([x, y, r]) => curl(x, y, r, c)).join('');
-        const bolas = curls;
-        /* anel de cachos ao longo de um arco de elipse (ângulos em graus; 270 = topo da cabeça) */
-        const anel = (c, cx, cy, rx, ry, n, r, a0, a1) => {
-          let s = '';
-          for (let i = 0; i < n; i++) {
-            const a = (a0 + (a1 - a0) * i / (n - 1)) * Math.PI / 180;
-            s += curl(cx + rx * Math.cos(a), cy + ry * Math.sin(a), r * (i % 2 ? 1.1 : .92), c);
-          }
-          return s;
-        };
-        /* cacho em espiral caindo (cada bolinha menor que a anterior, ziguezagueando) */
-        const espiral = (c, x, y, n, r, dx = 4, dir = 1) => {
-          let s = '';
-          for (let i = 0; i < n; i++) s += curl(x + Math.sin(i * 1.3) * dx * dir, y + i * r * 1.2, r * (1 - i / (n * 1.7)), c);
-          return s;
-        };
-        /* O cabelo é desenhado a partir do próprio contorno do rosto (f): preenchimento + borda grossa,
-           recortados por uma região (A) que define a linha do cabelo e a costeleta. Assim ele cola na cabeça
-           em qualquer formato de rosto. "vol" acrescenta volume por cima. */
-        const hug = (id, c, f, A, w = 14, vol = '', op = 1) =>
-          `<defs><clipPath id="nwh${id}"><path d="${A}"/></clipPath></defs><g clip-path="url(#nwh${id})"><g opacity="${op}" fill="${c}"><path d="${f}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>${vol ? `<path d="${vol}"/>` : ''}</g></g>`;
-        /* regiões de cabelo (acima da linha do cabelo + costeletas) */
-        const A_CURTO = 'M30 0H170V94H131C131 82 127 70 118 65C108 60 92 60 82 65C73 70 69 82 69 94H30Z';
-        const A_LADO = 'M30 0H170V94H131C131 80 126 68 116 62C104 58 92 62 84 68C74 72 69 82 69 94H30Z';
-        const A_MEIO = 'M30 0H170V94H131C131 80 126 68 116 62C108 60 102 64 100 70C98 64 92 60 84 62C74 68 69 80 69 94H30Z';
-        const A_ALTO = 'M30 0H170V92H133C133 76 124 56 100 54C76 56 67 76 67 92H30Z';
-        const A_RETA = 'M30 0H170V100H131V70Q100 64 69 70V100H30Z';
-        const A_ANG = 'M30 0H170V96H133V74L124 62H76L67 74V96H30Z';
-        const A_TOPO = 'M30 0H170V76H136C134 62 122 56 100 56C78 56 66 62 64 76H30Z';
-        const A_FRANJA = 'M30 0H170V94H131C131 80 126 68 116 62C104 62 90 68 78 78C72 84 69 90 69 96H30Z';
-        const FADE = (id, c, f) => hug(id + 'f', c, f, A_CURTO, 0, '', .32);
-        const dread = (x, y, h, s, c, w = 9) => `<path d="M${x} ${y}C${x + s} ${y + h * .3} ${x - s} ${y + h * .65} ${x} ${y + h}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="M${x} ${y}C${x + s} ${y + h * .3} ${x - s} ${y + h * .65} ${x} ${y + h}" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="1.4 9"/>`;
-        const tranca = c => {
-          let s = '';
-          for (let i = 0; i < 9; i++) {
-            const y = 104 + i * 9, x = 62 + (i % 2 ? -1.5 : 1.5), r = 9 - i * .45;
-            s += `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="5.6" transform="rotate(${i % 2 ? 30 : -30} ${x} ${y})" fill="${c}" stroke="${tom(c, -.3)}" stroke-opacity=".5" stroke-width="1.3"/>`;
-          }
-          return `<circle cx="62" cy="98" r="5" fill="#ef4444"/>` + s + `<circle cx="62" cy="188" r="4.5" fill="#ef4444"/>`;
-        };
-        const mecha = (c, fim) => `<path d="M58 92C52 116 52 ${fim - 26} 58 ${fim}Q67 ${fim + 10} 79 ${fim}C74 ${fim - 22} 74 116 74 98L66 90Z" fill="${c}"/>`;
-      
-        /* massas (atrás do rosto) e franjas (na frente) em cor chapada */
-        const M_CAP = 'M50 94C40 40 66 18 102 18C138 18 160 40 150 94C150 104 146 110 140 112H60C54 110 50 104 50 94Z';
+        /* touca de cabelo curto: t = topo, h = linha do cabelo (testa), s = fim da costeleta */
+        const cap = (t, h, s, W = 48) => `M${100 - W} ${s}C${100 - W - 8} ${t + 26} ${100 - W + 16} ${t} 100 ${t}C${100 + W - 16} ${t} ${100 + W + 8} ${t + 26} ${100 + W} ${s}H134C132 ${h + 14} 122 ${h} 100 ${h}C78 ${h} 68 ${h + 14} 66 ${s}Z`;
+        const FADE_P = 'M65 92C63 70 65 52 82 46C92 42 108 42 118 46C135 52 137 70 135 92H130C130 78 122 66 100 64C78 66 70 78 70 92Z';
+        const massa = c => `<ellipse cx="100" cy="118" rx="42" ry="50" fill="${dk(c, .18)}" fill-opacity=".6"/>`;   // sombra atrás da cabeça
+        const detTopo = c => brilho(c, 'M70 42C80 32 98 28 116 31', 5) + fio(c, 'M98 27C96 40 90 52 80 61', 2) + fio(c, 'M114 28C114 42 110 54 104 62', 2);
+        const detLiso = (c, y = 150) => brilho(c, 'M68 44C78 33 98 28 118 32', 5) + fio(c, `M58 96C55 ${y - 40} 55 ${y - 14} 54 ${y}`, 2.2) + fio(c, `M142 96C145 ${y - 40} 145 ${y - 14} 146 ${y}`, 2.2) + fio(c, `M50 100C48 ${y - 30} 48 ${y - 10} 46 ${y}`, 2) + fio(c, `M150 100C152 ${y - 30} 152 ${y - 10} 154 ${y}`, 2);
+        const CAPSULA = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+
+        /* massas atrás do rosto */
+        const M_CAP = 'M50 94C40 40 66 20 102 20C138 20 160 40 150 94C150 104 146 110 140 112H60C54 110 50 104 50 94Z';
         const M_BOB = 'M48 98C40 38 66 18 102 18C138 18 164 38 152 98C154 116 152 132 146 142Q136 150 122 142H78Q64 150 54 142C48 132 46 116 48 98Z';
         const M_MED = 'M48 98C40 38 66 18 102 18C138 18 164 38 152 98C154 122 156 144 158 158Q150 168 136 160H64Q50 168 42 158C44 144 46 122 48 98Z';
         const M_LONGO = 'M48 98C40 38 66 18 102 18C138 18 164 38 152 98C156 124 158 150 160 172Q152 184 136 178H64Q48 184 40 172C42 150 44 124 48 98Z';
         const M_ONDA = 'M48 98C38 40 66 18 102 18C138 18 166 40 152 98C162 120 148 140 158 162C162 178 148 190 134 184Q118 176 102 188Q86 176 70 184C54 190 40 178 44 162C54 140 38 120 48 98Z';
-        const F_LADO = 'M50 86C42 40 70 20 102 20C134 20 158 40 150 86H137C137 72 126 60 106 58C90 56 78 62 72 74C68 80 65 86 64 86H50Z';
+        /* franjas na frente */
+        const F_LADO = 'M50 88C42 40 70 20 102 20C134 20 158 40 150 88H137C137 72 126 60 106 58C90 56 78 62 72 74C68 80 65 86 64 88H50Z';
         const F_RETA = 'M50 96C42 40 70 20 102 20C134 20 158 40 150 96L142 96V76Q102 66 62 76V96Z';
         const F_ARCO = 'M54 84C44 40 70 20 102 20C134 20 158 40 150 84C142 66 126 56 102 56C78 56 62 66 54 84Z';
-        const F_MEIO = esp('M48 96C40 44 68 20 100 20L100 38C86 46 72 62 68 86C66 92 64 96 62 98Z');
         const F_MEIO_FULL = 'M52 94C42 44 68 20 100 20C132 20 158 44 148 94C144 90 140 88 138 86C134 68 120 54 100 50C80 54 66 68 62 86C60 88 56 90 52 94Z';
         const F_LADO2 = 'M50 90C40 44 70 20 104 22C138 24 158 44 150 90H138C136 76 130 64 118 58C104 62 86 70 70 84C66 88 65 90 64 90H50Z';
+        const F_CORT = 'M50 90C42 40 70 20 102 20C134 20 158 40 150 90H138C138 84 134 78 126 76C116 74 108 62 100 52C92 62 84 74 74 76C66 78 62 84 62 90H50Z';
+
+        const detArco = c => brilho(c, 'M72 40C82 30 98 27 116 30', 5) + fio(c, 'M98 24C96 36 88 46 76 56', 2) + fio(c, 'M112 25C113 37 112 47 108 56', 2) + fio(c, 'M126 30C130 40 132 50 134 60', 2);
+        const detMeio = c => brilho(c, 'M66 56C70 40 84 30 98 27', 5) + brilho(c, 'M134 56C130 40 116 30 102 27', 5) + fio(c, 'M100 22L100 40', 2) + fio(c, 'M84 34C76 44 70 56 66 70', 2) + fio(c, 'M116 34C124 44 130 56 134 70', 2);
+        const detLado = c => brilho(c, 'M68 46C78 33 98 28 118 32', 5) + fio(c, 'M104 24C100 38 90 52 76 62', 2) + fio(c, 'M120 28C122 40 120 52 112 60', 2) + fio(c, 'M70 70C66 76 64 82 64 88', 2);
+
+        /* ---------- CACHOS: silhueta recortada em "nuvem" + linhas de separação, SEM brilho de bola ---------- */
+        const ptsAnel = (cx, cy, rx, ry, n, r, a0, a1) => Array.from({ length: n }, (_, i) => {
+          const a = (a0 + (a1 - a0) * i / (n - 1)) * Math.PI / 180, k = 1 + (((i * 7) % 5) - 2) * .09, o = 1 + (((i * 5) % 3) - 1) * .045;
+          return [r1(cx + rx * o * Math.cos(a)), r1(cy + ry * o * Math.sin(a)), r1(r * k)];
+        });
+        const ptsCaida = (x, y, n, r, dx, dir) => Array.from({ length: n }, (_, i) => [r1(x + Math.sin(i * 1.4) * dx * dir), r1(y + i * r * 1.45), r1(r * (1 - i * .045))]);
+        const mirror = a => a.map(([x, y, r]) => [200 - x, y, r]);
+        const cachosNuvem = (c, pts, det) => {
+          const id = 'nwc' + (++nwId), sw = escuro(c) ? lt(c, .3) : dk(c, .3);
+          const circ = pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
+          const camada = pts.map(([x, y, r], i) => {
+            const A = a => [r1(x + r * Math.cos(a * Math.PI / 180)), r1(y + r * Math.sin(a * Math.PI / 180))], s0 = A(205), s1 = A(335);
+            const w = r1(Math.max(1.4, r * .13));
+            return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
+              + `<path d="M${s0[0]} ${s0[1]}A${r} ${r} 0 0 1 ${s1[0]} ${s1[1]}" fill="none" stroke="${sw}" stroke-opacity=".42" stroke-width="${w}" stroke-linecap="round"/>`
+              + (r > 7 ? `<g transform="translate(${x} ${y}) rotate(${(i * 67) % 360})"><path d="M${r1(r * .34)} ${r1(-r * .06)}A${r1(r * .34)} ${r1(r * .34)} 0 1 0 ${r1(-r * .08)} ${r1(r * .36)}" fill="none" stroke="${sw}" stroke-opacity=".6" stroke-width="${w}" stroke-linecap="round"/></g>` : '');
+          }).join('');
+          return `<defs><clipPath id="${id}">${circ}</clipPath></defs><g fill="${c}">${circ}</g><g clip-path="url(#${id})">${camada}${det ? det(c) : ''}</g>`;
+        };
+        /* cachos caindo (tipo "molinha"): tubo ondulado com anéis */
+        const ringlet = (c, x, y, len, dir = 1, amp = 4, w = 11) => {
+          let d = '', marcas = '';
+          const px = t => x + dir * amp * Math.sin(t / 7), sw = escuro(c) ? lt(c, .34) : dk(c, .32);
+          for (let t = 0; t <= len; t += 3) d += (t ? 'L' : 'M') + r1(px(t)) + ' ' + r1(y + t);
+          for (let t = 8; t < len - 3; t += 9) marcas += `M${r1(px(t) - w * .36)} ${r1(y + t - 2)}Q${r1(px(t))} ${r1(y + t + 3)} ${r1(px(t) + w * .36)} ${r1(y + t - 1)}`;
+          return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
+            + tr(marcas, sw, 1.7, .6)
+            + `<path transform="translate(${r1(-w * .24)} 0)" d="${d}" fill="none" stroke="${lt(c, .3)}" stroke-opacity="${escuro(c) ? .3 : .42}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+        };
+        /* franja de cachos (duas fileiras: a de cima cobre a testa, a de baixo faz o recorte da linha do cabelo) */
+        const FR2 = (k = 1) => [[72, 46, 10.5], [86, 41, 11.5], [100, 39, 12], [114, 41, 11.5], [128, 46, 10.5], [68, 62, 9], [78, 57, 10], [90, 53, 10.5], [102, 52, 11], [114, 53, 10.5], [126, 57, 10], [134, 62, 9]].map(([x, y, r]) => [x, y, r1(r * k)]);
+        const franjaC = FR2(1);
+        const topC = (c, ...g) => cachosNuvem(c, g.flat());
+
+        /* ---------- tranças, dreads, coques ---------- */
         const trancaV = c => {
           let s = `<path d="M55 98H69L67 176Q62 184 57 176Z" fill="${c}"/>`;
-          for (let i = 0; i < 7; i++) s += `<path d="M56 ${104 + i * 10}L62 ${111 + i * 10}L68 ${104 + i * 10}" fill="none" stroke="${tom(c, -.3)}" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+          for (let i = 0; i < 7; i++) s += tr(`M56 ${104 + i * 10}L62 ${111 + i * 10}L68 ${104 + i * 10}`, dk(c, .32), 2.6, .6);
           return s + `<circle cx="62" cy="96" r="5" fill="#ef4444"/><circle cx="62" cy="180" r="4.5" fill="#ef4444"/>`;
         };
-        const lockD = (x, y, h, c, t = 0) => `<rect x="${x - 5}" y="${y}" width="10" height="${h}" rx="5" fill="${t ? tom(c, -.1) : c}"/>`;
+        const lockD = (x, y, h, c, t = 0) => {
+          const base = t ? dk(c, .1) : c;
+          let s = `<rect x="${x - 5}" y="${y}" width="10" height="${h}" rx="5" fill="${base}"/>`;
+          for (let k = 1; k * 11 < h - 4; k++) s += tr(`M${x - 4} ${y + k * 11}Q${x} ${y + k * 11 + 3} ${x + 4} ${y + k * 11}`, dk(c, .35), 1.6, .6);
+          return s + tr(`M${x - 2} ${y + 4}V${y + h - 6}`, lt(c, .3), 1.6, .35);
+        };
+        const bun = (c, cx, cy, r) => pintar(c, CAPSULA(cx, cy, r), c2 => brilho(c2, `M${cx - r * .6} ${cy - r * .2}A${r * .65} ${r * .65} 0 0 1 ${cx} ${cy - r * .65}`, 3.5) + fio(c2, `M${cx + r * .5} ${cy - r * .4}Q${cx + r * .9} ${cy} ${cx + r * .4} ${cy + r * .6}`, 1.8) + fio(c2, `M${cx - r * .5} ${cy + r * .5}Q${cx} ${cy + r * .9} ${cx + r * .5} ${cy + r * .6}`, 1.8));
+
         const CABELOS = [
+          /* 0 careca */
           { back: () => '', front: () => '' },
           /* 1 curto */
-          { back: c => `<path d="${M_CAP}" fill="${c}"/>`, front: c => `<path d="${F_LADO}" fill="${c}"/>` },
+          { back: () => '', front: c => pintar(c, cap(26, 62, 90), detTopo) },
           /* 2 liso médio */
-          { back: c => `<path d="${M_MED}" fill="${c}"/>`, front: c => `<path d="${F_LADO}" fill="${c}"/>` },
+          { back: c => pintar(c, M_MED, k => massa(k) + fio(k, 'M54 110C52 128 52 144 50 158', 2.2) + fio(k, 'M146 110C148 128 148 144 150 158', 2.2)), front: c => pintar(c, F_LADO, detLado) },
           /* 3 black power */
           {
-            back: c => `<ellipse cx="100" cy="74" rx="54" ry="48" fill="${tom(c, -.15)}"/>` + anel(c, 100, 74, 56, 50, 19, 15, 150, 390) + anel(c, 100, 78, 38, 34, 11, 15, 165, 375),
-            front: c => bolas(c, [[72, 58, 11], [86, 50, 12], [100, 47, 12], [114, 50, 12], [128, 58, 11], [62, 72, 9], [138, 72, 9]])
+            back: c => topC(c, ptsAnel(100, 72, 56, 50, 17, 15, 150, 390), ptsAnel(100, 76, 40, 34, 10, 16, 165, 375)),
+            front: c => topC(c, franjaC, [[63, 76, 8], [137, 76, 8]])
           },
           /* 4 coque */
-          { back: c => `<circle cx="100" cy="16" r="18" fill="${c}"/><path d="${M_CAP}" fill="${c}"/>`, front: c => `<path d="${F_ARCO}" fill="${c}"/><rect x="86" y="28" width="28" height="6" rx="3" fill="#ef4444"/>` },
+          {
+            back: c => bun(c, 100, 17, 17),
+            front: c => pintar(c, cap(24, 60, 90), detTopo) + `<rect x="84" y="27" width="32" height="7" rx="3.5" fill="#ef4444"/>`
+          },
           /* 5 maria-chiquinha */
           {
-            back: c => par(`<path d="M62 80C40 80 28 108 34 134C38 152 54 160 62 148C68 136 70 108 68 90Z" fill="${c}"/>`) + `<path d="${M_CAP}" fill="${c}"/>`,
-            front: c => `<path d="${F_LADO}" fill="${c}"/>` + par(`<circle cx="60" cy="88" r="7" fill="#ef4444"/>`)
+            back: c => par(pintar(c, 'M62 80C40 80 28 108 34 134C38 152 54 160 62 148C68 136 70 108 68 90Z', k => fio(k, 'M52 92C44 108 42 126 46 144', 2) + brilho(k, 'M50 90C42 100 38 112 38 122', 3.5))),
+            front: c => pintar(c, cap(24, 62, 92), detTopo) + par(`<circle cx="53" cy="86" r="7" fill="#ef4444"/><path d="M50 83.5Q53 86 50 88.5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>`)
           },
           /* 6 cacheado longo */
           {
-            back: c => `<path d="${M_ONDA}" fill="${tom(c, -.14)}"/>` + anel(c, 100, 74, 56, 50, 15, 17, 155, 385) + espiral(c, 44, 108, 7, 14, 3, 1) + espiral(c, 156, 108, 7, 14, 3, -1),
-            front: c => bolas(c, [[70, 60, 12], [84, 52, 13], [100, 49, 13], [116, 52, 13], [130, 60, 12], [64, 76, 10], [136, 76, 10]])
+            back: c => pintar(c, M_ONDA, massa) + par(ringlet(c, 44, 98, 66, 1, 4, 13)) + topC(c, ptsAnel(100, 72, 56, 50, 15, 16, 155, 385)),
+            front: c => topC(c, franjaC, [[62, 78, 9], [138, 78, 9]]) + par(ringlet(c, 55, 98, 52, 1, 3, 11))
           },
           /* 7 tranças */
-          { back: c => `<path d="${M_CAP}" fill="${c}"/>`, front: c => `<path d="${F_MEIO_FULL}" fill="${c}"/>` + par(trancaV(c)) },
+          { back: c => pintar(c, M_CAP, massa), front: c => pintar(c, F_MEIO_FULL, detMeio) + par(trancaV(c)) },
           /* 8 dreads */
           {
-            back: c => `<path d="${M_CAP}" fill="${c}"/>` + par(lockD(44, 80, 76, c, 1) + lockD(53, 70, 70, c, 1)),
-            front: c => `<path d="${F_LADO}" fill="${c}"/>` + par(lockD(52, 90, 90, c) + lockD(62, 96, 74, c, 1))
+            back: c => pintar(c, M_CAP, massa) + par(lockD(44, 80, 76, c, 1) + lockD(53, 70, 70, c, 1)),
+            front: c => pintar(c, F_LADO, detLado) + par(lockD(52, 90, 90, c) + lockD(62, 96, 74, c, 1))
           },
           /* 9 raspado */
-          { back: () => '', front: (c, f) => hug(9, c, f, A_ALTO, 9, '', .92) },
+          {
+            back: () => '',
+            front: c => pintar(c, cap(33, 63, 84), k => tr('M60 60H140', k, 0) + [...Array(9)].map((_, i) => fio(k, `M${66 + i * 8.5} ${70 - Math.abs(4 - i) * 3.2}l0 2`, 2.4)).join('') + brilho(k, 'M72 44C82 38 96 36 110 38', 4), .95)
+          },
           /* 10 hijab */
           {
             back: () => '',
-            front: c => `<path fill-rule="evenodd" fill="${c}" d="M50 96C44 24 156 24 150 96C152 124 162 150 152 178Q100 192 48 178C38 150 48 124 50 96ZM68 90C68 62 82 54 100 54C118 54 132 62 132 90C132 112 120 126 100 128C80 126 68 112 68 90Z"/>`
-              + `<path d="M68 90C68 62 82 54 100 54C118 54 132 62 132 90C132 112 120 126 100 128C80 126 68 112 68 90Z" fill="none" stroke="${tom(c, -.25)}" stroke-width="2"/>`
-              + `<path d="M62 142Q100 166 138 142M70 158Q100 174 130 158" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="3" stroke-linecap="round"/>`
+            front: c => {
+              const id = 'nwc' + (++nwId), d = 'M50 96C44 24 156 24 150 96C152 124 162 150 152 178Q100 192 48 178C38 150 48 124 50 96ZM68 90C68 62 82 54 100 54C118 54 132 62 132 90C132 112 120 126 100 128C80 126 68 112 68 90Z';
+              return `<defs><clipPath id="${id}"><path clip-rule="evenodd" d="${d}"/></clipPath></defs><path fill-rule="evenodd" fill="${c}" d="${d}"/><g clip-path="url(#${id})">`
+                + `<path d="M40 150Q100 176 160 150V200H40Z" fill="${dk(c, .18)}" fill-opacity=".7"/>`
+                + brilho(c, 'M64 62C74 40 96 34 118 38', 5) + tr('M58 70C56 100 58 130 62 150', dk(c, .3), 2.2, .45) + tr('M142 70C144 100 142 130 138 150', dk(c, .3), 2.2, .45)
+                + tr('M62 146Q100 170 138 146', dk(c, .35), 2.4, .5) + tr('M72 162Q100 176 128 162', dk(c, .35), 2.4, .5) + `</g>`
+                + `<path d="M68 90C68 62 82 54 100 54C118 54 132 62 132 90C132 112 120 126 100 128C80 126 68 112 68 90Z" fill="none" stroke="${dk(c, .28)}" stroke-width="2.2"/>`;
+            }
           },
           /* 11 turbante */
           {
@@ -282,147 +315,190 @@
             front: c => `<defs><clipPath id="nwTurb"><path d="M56 90C44 20 156 20 144 90C132 62 68 62 56 90Z"/></clipPath></defs><path d="M56 90C44 20 156 20 144 90C132 62 68 62 56 90Z" fill="${c}"/>`
               + `<g clip-path="url(#nwTurb)"><g fill="none" stroke-linecap="round" transform="translate(0 -9)"><path d="M60 84C84 66 120 62 142 74" stroke="#fff" stroke-opacity=".16" stroke-width="9"/><path d="M58 68C86 48 122 46 142 60" stroke="#fff" stroke-opacity=".16" stroke-width="9"/><path d="M64 52C86 38 112 38 130 46" stroke="#fff" stroke-opacity=".16" stroke-width="8"/>`
               + `<path d="M58 76C84 58 120 54 143 66" stroke="#000" stroke-opacity=".18" stroke-width="2.5"/><path d="M57 60C86 40 124 38 143 52" stroke="#000" stroke-opacity=".18" stroke-width="2.5"/><path d="M70 66C86 82 114 84 136 68" stroke="#000" stroke-opacity=".14" stroke-width="2.5"/></g></g>`
-              + `<g transform="translate(127 44) rotate(28)"><ellipse cx="-8" rx="10" ry="6.5" fill="${tom(c, -.1)}"/><ellipse cx="8" rx="10" ry="6.5" fill="${tom(c, -.1)}"/><circle r="5" fill="${tom(c, .2)}"/></g>`
+              + `<g transform="translate(127 44) rotate(28)"><ellipse cx="-8" rx="10" ry="6.5" fill="${dk(c, .1)}"/><ellipse cx="8" rx="10" ry="6.5" fill="${dk(c, .1)}"/><circle r="5" fill="${lt(c, .2)}"/></g>`
           },
-          /* 12 surfista */
-          { back: c => `<path d="${M_BOB}" fill="${c}"/>`, front: c => `<path d="${F_LADO}" fill="${c}"/>` },
+          /* 12 ondas de surfista */
+          {
+            back: c => pintar(c, M_BOB, massa),
+            front: c => pintar(c, F_LADO, k => detLado(k) + fio(k, 'M62 94C56 102 56 112 62 120', 2) + fio(k, 'M138 94C144 102 144 112 138 120', 2))
+              + fio(c, 'M52 120C46 126 48 136 54 140', 2) + fio(c, 'M148 120C154 126 152 136 146 140', 2)
+          },
           /* 13 chanel com franja reta */
-          { back: c => `<path d="${M_BOB}" fill="${c}"/>`, front: c => `<path d="${F_RETA}" fill="${c}"/>` },
+          {
+            back: c => pintar(c, M_BOB, k => massa(k) + fio(k, 'M52 108C50 122 52 132 56 140', 2.2) + fio(k, 'M148 108C150 122 148 132 144 140', 2.2)),
+            front: c => pintar(c, F_RETA, k => brilho(k, 'M66 44C80 32 104 28 126 34', 5) + [78, 90, 102, 114, 126].map(x => fio(k, `M${x} 36V72`, 1.8)).join(''))
+          },
           /* 14 longo liso */
-          { back: c => `<path d="${M_LONGO}" fill="${c}"/>`, front: c => `<path d="${F_MEIO_FULL}" fill="${c}"/>` },
+          { back: c => pintar(c, M_LONGO, k => massa(k) + detLiso(k, 168)), front: c => pintar(c, F_MEIO_FULL, detMeio) },
           /* 15 rabo de cavalo */
           {
-            back: c => `<path d="M118 36C162 22 194 62 180 126C176 152 152 158 148 142C162 112 158 86 128 76Z" fill="${c}"/><path d="${M_CAP}" fill="${c}"/>`,
-            front: c => `<path d="${F_ARCO}" fill="${c}"/><rect x="124" y="46" width="14" height="7" rx="3.5" fill="#ec4899" transform="rotate(-30 131 49)"/>`
+            back: c => pintar(c, 'M118 36C162 22 194 62 180 126C176 152 152 158 148 142C162 112 158 86 128 76Z', k => brilho(k, 'M146 40C170 46 182 70 178 100', 4) + fio(k, 'M138 60C158 72 162 100 154 130', 2) + fio(k, 'M150 50C170 62 176 90 170 120', 2)) + pintar(c, M_CAP, massa),
+            front: c => pintar(c, F_ARCO, detArco) + `<rect x="124" y="46" width="14" height="8" rx="4" fill="#ec4899" transform="rotate(-30 131 50)"/>`
           },
           /* 16 coques duplos */
           {
-            back: c => par(`<circle cx="64" cy="34" r="19" fill="${c}"/>`) + `<path d="${M_CAP}" fill="${c}"/>`,
-            front: c => `<path d="${F_ARCO}" fill="${c}"/>` + par(`<rect x="55" y="44" width="14" height="5" rx="2.5" fill="#ec4899" transform="rotate(-35 62 46)"/>`)
+            back: c => par(bun(c, 64, 32, 18)) + pintar(c, M_CAP, massa),
+            front: c => pintar(c, F_ARCO, detArco) + par(`<rect x="54" y="44" width="16" height="6" rx="3" fill="#ec4899" transform="rotate(-35 62 47)"/>`)
           },
           /* 17 topete */
           {
             back: () => '',
-            front: (c, f) => hug(17, c, f, A_ALTO, 13, 'M56 86C40 44 62 8 108 10C150 12 158 48 142 86Z')
+            front: c => pintar(c, cap(30, 62, 90), detTopo)
+              + pintar(c, 'M56 72C42 38 58 8 104 8C150 12 162 46 142 70C134 54 118 44 100 44C82 44 66 54 56 72Z', k => brilho(k, 'M66 44C70 26 90 16 114 16', 5) + fio(k, 'M80 20C74 30 72 42 74 52', 2) + fio(k, 'M104 14C98 26 96 38 100 46', 2) + fio(k, 'M126 20C134 30 138 42 136 54', 2))
           },
           /* 18 cachos curtos */
           {
-            back: c => bolas(c, [[68, 58, 22], [100, 44, 26], [132, 58, 22], [54, 88, 16], [146, 88, 16], [58, 108, 12], [142, 108, 12]]),
-            front: c => bolas(c, [[74, 60, 12], [88, 52, 13], [104, 50, 13], [120, 55, 12], [130, 68, 10], [68, 72, 10]])
+            back: c => topC(c, ptsAnel(100, 66, 50, 42, 13, 14, 160, 380), [[54, 92, 12], [146, 92, 12], [58, 106, 9], [142, 106, 9]]),
+            front: c => topC(c, FR2(.9))
           },
           /* 19 franja de lado */
-          { back: c => `<path d="${M_BOB}" fill="${c}"/>`, front: c => `<path d="${F_LADO2}" fill="${c}"/>` },
+          { back: c => pintar(c, M_BOB, massa), front: c => pintar(c, F_LADO2, k => brilho(k, 'M70 46C82 32 104 28 126 34', 5) + fio(k, 'M118 30C104 38 88 52 74 68', 2) + fio(k, 'M130 38C118 48 104 58 90 66', 2)) },
           /* 20 moicano */
           {
             back: () => '',
-            front: (c, f) => FADE(20, c, f) + `<path d="M86 58L88 26L94 40L97 10L104 38L108 8L112 40L116 26L116 58Z" fill="${c}"/>`
+            front: c => pintar(c, FADE_P, null, .55)
+              + pintar(c, 'M84 66C82 48 84 32 90 22C93 30 95 34 97 36C97 22 99 12 105 6C109 16 111 28 111 36C115 30 119 26 123 22C123 34 121 52 118 66Z', k => brilho(k, 'M92 34C93 42 93 50 93 58', 3.5) + fio(k, 'M104 20V56', 2) + fio(k, 'M114 34V58', 2))
           },
           /* 21 undercut */
           {
             back: () => '',
-            front: (c, f) => FADE(21, c, f) + hug(21, c, f, A_TOPO, 14, 'M58 78C50 36 76 20 106 22C136 24 150 42 142 78Z')
+            front: c => pintar(c, FADE_P, null, .55)
+              + pintar(c, 'M58 72C48 38 70 20 104 22C138 24 152 44 142 72C132 62 118 58 100 58C84 58 68 64 58 72Z', k => brilho(k, 'M68 44C80 32 102 27 124 33', 5) + fio(k, 'M100 24C98 38 90 50 78 60', 2) + fio(k, 'M118 28C120 40 116 52 108 60', 2))
           },
           /* 22 longo ondulado */
           {
-            back: c => `<path d="${M_ONDA}" fill="${c}"/>`,
-            front: c => `<path d="${F_MEIO_FULL}" fill="${c}"/>`
+            back: c => pintar(c, M_ONDA, k => massa(k) + fio(k, 'M52 112C46 126 56 138 50 154', 2.2) + fio(k, 'M148 112C154 126 144 138 150 154', 2.2)),
+            front: c => pintar(c, F_MEIO_FULL, k => detMeio(k) + fio(k, 'M66 70C60 78 62 86 58 92', 2) + fio(k, 'M134 70C140 78 138 86 142 92', 2))
           },
-          /* ---- masculinos e novos ---- */
           /* 23 social */
-          { back: () => '', front: (c, f) => hug(23, c, f, A_LADO, 12, 'M60 78C54 40 78 30 104 30C130 30 148 40 140 78Z') + fio(c, 'M92 36Q97 48 102 60', 2.4) },
+          {
+            back: () => '',
+            front: c => pintar(c, cap(24, 60, 92), k => brilho(k, 'M72 42C84 32 104 28 122 33', 5) + fio(k, 'M90 26C92 38 94 50 92 60', 2.2) + fio(k, 'M108 28C112 40 114 50 112 60', 2))
+              + pintar(c, 'M60 72C52 40 76 28 104 28C132 28 150 40 140 72C130 56 116 50 100 50C84 50 68 58 60 72Z', k => brilho(k, 'M70 52C80 40 100 34 120 38', 4.5))
+          },
           /* 24 degradê */
-          { back: () => '', front: (c, f) => FADE(24, c, f) + hug(24, c, f, A_TOPO, 12, 'M60 74C54 38 78 28 104 28C130 28 146 40 140 74Z') },
+          {
+            back: () => '',
+            front: c => pintar(c, FADE_P, null, .55)
+              + pintar(c, 'M60 70C52 36 76 24 104 24C132 24 148 38 140 70C130 56 118 52 100 52C84 52 70 58 60 70Z', detTopo)
+          },
           /* 25 flat top */
-          { back: () => '', front: (c, f) => FADE(25, c, f) + hug(25, c, f, A_TOPO, 12, 'M62 74V32Q62 22 72 22H128Q138 22 138 32V74Z') },
+          {
+            back: () => '',
+            front: c => pintar(c, FADE_P, null, .55)
+              + pintar(c, 'M62 70V32Q62 20 74 20H126Q138 20 138 32V70C128 58 114 56 100 56C86 56 72 58 62 70Z', k => brilho(k, 'M72 30H120', 5) + fio(k, 'M82 24V54', 2) + fio(k, 'M100 22V56', 2) + fio(k, 'M118 24V54', 2))
+          },
           /* 26 espetado */
-          { back: () => '', front: (c, f) => hug(26, c, f, A_LADO, 12, 'M58 80L62 38L72 54L78 22L90 46L100 14L110 46L122 22L128 54L138 38L142 80Z') },
+          {
+            back: () => '',
+            front: c => pintar(c, cap(36, 62, 90), detTopo)
+              + pintar(c, 'M58 58L54 30L72 44L76 12L91 40L103 6L115 40L129 12L133 44L148 30L142 58C128 50 116 48 100 48C84 48 72 50 58 58Z', k => brilho(k, 'M76 24L80 40', 3.5) + brilho(k, 'M103 18L104 36', 3.5) + fio(k, 'M91 46L96 30', 2) + fio(k, 'M115 46L110 30', 2))
+          },
           /* 27 crespo curto */
-          { back: () => '', front: (c, f) => hug(27, c, f, A_CURTO, 24) + bolas(c, [[70, 48, 10], [84, 40, 10], [100, 37, 10], [116, 40, 10], [130, 48, 10], [62, 62, 8], [138, 62, 8]]) },
+          {
+            back: () => '',
+            front: c => topC(c, FR2(.82), [[64, 74, 7.5], [136, 74, 7.5]])
+          },
           /* 28 rente com risco */
-          { back: () => '', front: (c, f) => hug(28, c, f, A_ANG, 10, '', .95) },
+          {
+            back: () => '',
+            front: c => pintar(c, cap(34, 63, 88), k => brilho(k, 'M72 46C84 38 102 35 120 38', 4) + [...Array(11)].map((_, i) => fio(k, `M${66 + i * 6.8} ${64 - Math.sin(i / 10 * Math.PI) * 14}l0 2.4`, 2.2)).join('') + tr('M108 40L124 62', lt(k, .5), 2.6, .8), .96)
+          },
           /* 29 para trás */
-          { back: () => '', front: (c, f) => hug(29, c, f, A_ALTO, 13, 'M58 84C46 42 66 16 104 16C142 16 156 46 142 84Z') + fio(c, 'M84 58C80 44 82 32 90 24') + fio(c, 'M102 56C100 42 102 30 108 22') + fio(c, 'M118 58C120 46 124 34 130 28') },
+          {
+            back: () => '',
+            front: c => pintar(c, cap(24, 58, 90), k => brilho(k, 'M72 46C82 34 102 28 122 33', 5) + fio(k, 'M84 58C78 44 80 32 90 22', 2) + fio(k, 'M98 56C94 42 96 30 104 22', 2) + fio(k, 'M112 56C112 42 116 32 124 26', 2) + fio(k, 'M126 58C128 46 132 38 138 34', 2))
+              + pintar(c, 'M58 76C46 40 66 14 104 14C142 14 158 44 142 76C136 58 126 48 112 42C96 38 78 52 58 76Z', k => brilho(k, 'M68 40C74 28 92 20 112 20', 5) + fio(k, 'M82 26C78 34 78 42 82 48', 2))
+          },
           /* 30 coque masculino */
           {
-            back: c => `<circle cx="100" cy="18" r="15" fill="${c}"/>`,
-            front: (c, f) => FADE(30, c, f) + hug(30, c, f, A_TOPO, 12, 'M60 74C54 40 78 30 104 30C130 30 146 40 140 74Z') + `<rect x="90" y="26" width="20" height="5" rx="2.5" fill="#1f2937"/>`
+            back: c => bun(c, 100, 18, 14),
+            front: c => pintar(c, FADE_P, null, .55) + pintar(c, 'M60 70C52 36 76 28 104 28C132 28 148 38 140 70C130 56 118 52 100 52C84 52 70 58 60 70Z', detTopo) + `<rect x="90" y="28" width="20" height="6" rx="3" fill="#1f2937"/>`
           },
           /* 31 cacheado com degradê */
-          { back: () => '', front: (c, f) => FADE(31, c, f) + hug(31, c, f, A_TOPO, 14) + bolas(c, [[72, 42, 12], [86, 34, 13], [102, 32, 13], [118, 34, 13], [130, 42, 12], [68, 56, 9], [134, 56, 9]]) },
+          {
+            back: () => '',
+            front: c => pintar(c, FADE_P, null, .55) + topC(c, FR2(.95))
+          },
           /* 32 franja francesa */
-          { back: () => '', front: (c, f) => hug(32, c, f, 'M30 0H170V98H131V68Q100 62 69 68V98H30Z', 12, 'M60 78C54 42 78 32 104 32C130 32 148 42 140 78Z') },
+          {
+            back: () => '',
+            front: c => pintar(c, 'M52 94C44 44 66 22 102 22C138 22 160 44 148 94H138V66Q100 58 62 66V94Z', k => brilho(k, 'M68 40C80 30 104 26 126 32', 5) + [76, 88, 100, 112, 124].map(x => fio(k, `M${x} 34V64`, 1.8)).join(''))
+          },
           /* 33 mullet */
           {
-            back: c => `<path d="M54 100C46 130 52 152 64 162Q100 172 136 162C148 152 154 130 146 100Z" fill="${c}"/>`,
-            front: (c, f) => hug(33, c, f, A_LADO, 13, 'M60 78C54 38 78 28 104 28C130 28 148 38 140 78Z') + par(`<path d="M58 92C54 112 56 130 62 146Q68 150 74 142C71 128 72 112 72 96Z" fill="${c}"/>`)
+            back: c => pintar(c, 'M54 96C46 124 48 150 60 164L76 150L88 168L100 154L112 168L124 150L140 164C152 150 154 124 146 96Z', k => massa(k) + fio(k, 'M62 110C60 130 62 146 68 156', 2) + fio(k, 'M138 110C140 130 138 146 132 156', 2) + fio(k, 'M100 130V150', 2)),
+            front: c => pintar(c, cap(26, 62, 92), detTopo) + par(pintar(c, 'M58 92C54 112 56 130 62 146Q68 150 74 142C71 128 72 112 72 96Z'))
           },
           /* 34 trancinhas rente */
-          { back: () => '', front: (c, f) => hug(34, c, f, A_CURTO, 11) + fio(c, 'M80 62C78 54 80 46 85 40', 2.2) + fio(c, 'M92 60C91 52 92 44 96 38', 2.2) + fio(c, 'M104 60C105 52 106 44 110 38', 2.2) + fio(c, 'M116 62C118 54 120 46 124 42', 2.2) + fio(c, 'M70 76C68 64 70 54 76 46', 2.2) + fio(c, 'M130 76C132 64 130 54 124 46', 2.2) },
+          {
+            back: () => '',
+            front: c => pintar(c, cap(32, 64, 90), k => [[76, 62, 70, 36], [88, 60, 84, 32], [100, 59, 100, 30], [112, 60, 116, 32], [124, 62, 130, 36]].map(([x, y, tx, ty]) => tr(`M${x} ${y}C${x} ${y - 14} ${tx} ${ty + 10} ${tx} ${ty}`, escuro(k) ? lt(k, .32) : dk(k, .3), 2.4, .65)).join('') + tr('M64 78C60 62 62 48 68 38', escuro(c) ? lt(c, .3) : dk(c, .3), 2.4, .6) + tr('M136 78C140 62 138 48 132 38', escuro(c) ? lt(c, .3) : dk(c, .3), 2.4, .6))
+          },
           /* 35 bagunçado */
-          { back: () => '', front: (c, f) => hug(35, c, f, A_LADO, 13, 'M54 84C44 48 56 22 84 20L92 30L104 16L116 28L130 20C150 28 152 54 144 84Z') },
+          {
+            back: () => '',
+            front: c => pintar(c, cap(30, 62, 90), detTopo)
+              + pintar(c, 'M54 74C44 46 56 22 82 22L90 34L102 16L116 32L130 22C150 32 152 54 144 74C134 58 118 52 100 52C84 52 66 58 54 74Z', k => brilho(k, 'M66 44C74 30 92 24 108 26', 4.5) + fio(k, 'M90 34C86 42 84 50 86 56', 2) + fio(k, 'M116 32C118 42 122 50 124 56', 2) + fio(k, 'M102 20C100 32 100 42 102 52', 2))
+          },
           /* 36 longo com coque alto */
           {
-            back: c => `<circle cx="100" cy="14" r="19" fill="${c}"/><path d="${M_LONGO}" fill="${c}"/>`,
-            front: c => `<path d="${F_LADO}" fill="${c}"/><rect x="87" y="25" width="26" height="6" rx="3" fill="#ec4899"/>`
+            back: c => bun(c, 100, 15, 18) + pintar(c, M_LONGO, k => massa(k) + detLiso(k, 168)),
+            front: c => pintar(c, F_LADO, detLado) + `<rect x="86" y="26" width="28" height="7" rx="3.5" fill="#ec4899"/>`
           },
           /* 37 franja cortininha */
           {
-            back: c => `<path d="${M_MED}" fill="${c}"/>`,
-            front: c => `<path d="M50 90C42 40 70 20 102 20C134 20 158 40 150 90H138C138 84 134 78 126 76C116 74 108 62 100 52C92 62 84 74 74 76C66 78 62 84 62 90H50Z" fill="${c}"/>`
+            back: c => pintar(c, M_MED, k => massa(k) + fio(k, 'M54 110C52 128 52 144 50 158', 2.2) + fio(k, 'M146 110C148 128 148 144 150 158', 2.2)),
+            front: c => pintar(c, F_CORT, k => brilho(k, 'M66 44C80 32 104 27 126 33', 5) + fio(k, 'M94 24C90 40 82 56 70 70', 2) + fio(k, 'M106 24C110 40 118 56 130 70', 2) + fio(k, 'M100 24V48', 2))
           },
           /* ---- cacheados novos (38-46) ---- */
-          /* 38 cachos longos: coroa de cachos + cachos em espiral caindo nos ombros */
+          /* 38 cachos longos */
           {
-            back: c => `<path d="${M_LONGO}" fill="${tom(c, -.14)}"/>` + anel(c, 100, 72, 56, 50, 15, 17, 158, 382) + espiral(c, 46, 100, 7, 13, 3, 1) + espiral(c, 154, 100, 7, 13, 3, -1),
-            front: c => espiral(c, 55, 100, 8, 12, 3.5, 1) + espiral(c, 145, 100, 8, 12, 3.5, -1)
-              + curls(c, [[66, 72, 10], [76, 60, 11], [89, 52, 12], [103, 49, 12], [117, 52, 12], [129, 60, 11], [136, 72, 10]])
+            back: c => pintar(c, M_LONGO, massa) + par(ringlet(c, 46, 96, 78, 1, 4, 13)) + topC(c, ptsAnel(100, 72, 56, 50, 15, 16, 158, 382)),
+            front: c => par(ringlet(c, 55, 96, 64, 1, 3.5, 12)) + topC(c, franjaC, [[63, 78, 9], [137, 78, 9]])
           },
-          /* 39 cacheado volumoso: cachos grandes até o queixo */
+          /* 39 cacheado volumoso */
           {
-            back: c => `<ellipse cx="100" cy="86" rx="58" ry="54" fill="${tom(c, -.14)}"/>` + anel(c, 100, 74, 58, 52, 14, 19, 150, 390)
-              + par(curls(c, [[47, 104, 16], [44, 124, 15], [50, 140, 12]])),
-            front: c => curls(c, [[70, 60, 12], [84, 52, 13], [100, 49, 13], [116, 52, 13], [130, 60, 12], [63, 78, 10], [137, 78, 10]])
+            back: c => topC(c, ptsAnel(100, 74, 58, 52, 14, 19, 150, 390), [[47, 106, 16], [44, 126, 15], [50, 142, 12]], mirror([[47, 106, 16], [44, 126, 15], [50, 142, 12]])),
+            front: c => topC(c, FR2(1.1), [[63, 78, 10], [137, 78, 10]])
           },
-          /* 40 cacheado com franja de cachos */
+          /* 40 cacheado com franja */
           {
-            back: c => `<path d="${M_BOB}" fill="${tom(c, -.14)}"/>` + anel(c, 100, 72, 54, 48, 13, 16, 160, 380) + par(curls(c, [[48, 106, 14], [46, 126, 13], [52, 142, 11]])),
-            front: c => curls(c, [[72, 62, 10], [82, 58, 10.5], [92, 56, 10], [102, 55, 10.5], [112, 56, 10], [122, 58, 10.5], [132, 62, 10], [64, 76, 9], [136, 76, 9]])
+            back: c => pintar(c, M_BOB, massa) + topC(c, ptsAnel(100, 72, 54, 48, 13, 15, 160, 380), [[48, 108, 14], [46, 126, 13], [52, 142, 11]], mirror([[48, 108, 14], [46, 126, 13], [52, 142, 11]])),
+            front: c => topC(c, FR2(1), [[64, 77, 9], [136, 77, 9]])
           },
           /* 41 dois puffs */
           {
-            back: c => `<path d="${M_CAP}" fill="${tom(c, -.14)}"/>` + par(curls(c, [[62, 30, 14], [49, 38, 10], [75, 36, 10], [57, 16, 10], [70, 17, 10], [62, 46, 9]])),
-            front: c => `<path d="${F_ARCO}" fill="${c}"/>` + curls(c, [[80, 56, 7], [91, 53, 7], [102, 52, 7], [113, 53, 7], [124, 56, 7]])
-              + par(`<rect x="52" y="40" width="20" height="6" rx="3" fill="#ec4899" transform="rotate(-20 62 43)"/>`)
+            back: c => pintar(c, M_CAP, massa) + topC(c, [[62, 30, 14], [49, 38, 10], [75, 36, 10], [57, 17, 10], [70, 18, 10], [62, 46, 9]], mirror([[62, 30, 14], [49, 38, 10], [75, 36, 10], [57, 17, 10], [70, 18, 10], [62, 46, 9]])),
+            front: c => pintar(c, F_ARCO, detArco) + topC(c, [[80, 57, 5.5], [89, 54, 6.5], [99, 53, 6], [109, 54, 6.8], [118, 57, 5.8], [126, 60, 5]]) + par(`<rect x="52" y="40" width="20" height="6" rx="3" fill="#ec4899" transform="rotate(-20 62 43)"/>`)
           },
           /* 42 bob cacheado */
           {
-            back: c => `<path d="${M_BOB}" fill="${tom(c, -.14)}"/>` + anel(c, 100, 72, 56, 50, 15, 16, 155, 385) + par(curls(c, [[46, 108, 15], [45, 128, 14], [51, 142, 12]])),
-            front: c => curls(c, [[68, 70, 10], [78, 58, 11], [91, 52, 12], [104, 50, 12], [117, 53, 12], [129, 60, 11], [136, 72, 10]])
+            back: c => pintar(c, M_BOB, massa) + topC(c, ptsAnel(100, 72, 56, 50, 15, 15, 155, 385), [[46, 108, 14], [45, 126, 13], [51, 140, 11]], mirror([[46, 108, 14], [45, 126, 13], [51, 140, 11]])),
+            front: c => topC(c, FR2(1), [[64, 74, 9.5], [136, 74, 9.5]])
           },
-          /* 43 cacheado de lado: um lado longo, o outro curto */
+          /* 43 cacheado de lado */
           {
-            back: c => `<path d="${M_MED}" fill="${tom(c, -.14)}"/>` + anel(c, 100, 72, 56, 50, 15, 17, 155, 385) + espiral(c, 47, 104, 9, 13, 3.5, 1) + curls(c, [[153, 106, 14], [155, 124, 12]]),
-            front: c => espiral(c, 57, 86, 5, 11, 3, 1) + curls(c, [[66, 70, 11], [76, 58, 12], [90, 51, 13], [106, 49, 13], [120, 53, 12], [132, 62, 11], [138, 76, 9]])
+            back: c => pintar(c, M_MED, massa) + ringlet(c, 47, 100, 84, 1, 4, 13) + topC(c, ptsAnel(100, 72, 56, 50, 15, 16, 155, 385), [[153, 106, 13], [155, 122, 11]]),
+            front: c => ringlet(c, 56, 86, 46, 1, 3, 11) + topC(c, FR2(1.02), [[63, 76, 9]])
           },
           /* 44 rabo cacheado */
           {
-            back: c => `<path d="${M_CAP}" fill="${tom(c, -.14)}"/>` + curls(c, [[152, 40, 15], [165, 56, 13], [156, 72, 13]]) + espiral(c, 164, 84, 7, 12, 4, -1),
-            front: c => `<path d="${F_ARCO}" fill="${c}"/>` + curls(c, [[80, 56, 7], [91, 53, 7], [102, 52, 7], [113, 53, 7], [124, 56, 7]])
-              + `<rect x="132" y="38" width="16" height="7" rx="3.5" fill="#ec4899" transform="rotate(-35 140 41)"/>`
+            back: c => pintar(c, M_CAP, massa) + topC(c, [[152, 40, 15], [165, 56, 13], [157, 72, 13]]) + ringlet(c, 162, 80, 72, -1, 4, 13),
+            front: c => pintar(c, F_ARCO, detArco) + topC(c, [[80, 57, 5.5], [89, 54, 6.5], [99, 53, 6], [109, 54, 6.8], [118, 57, 5.8], [126, 60, 5]]) + `<rect x="132" y="38" width="16" height="7" rx="3.5" fill="#ec4899" transform="rotate(-35 140 41)"/>`
           },
-          /* 45 twist-out: cachos pequenos e definidos */
+          /* 45 twist-out */
           {
-            back: c => `<ellipse cx="100" cy="84" rx="54" ry="50" fill="${tom(c, -.14)}"/>` + anel(c, 100, 74, 55, 49, 20, 12, 150, 390) + anel(c, 100, 78, 40, 34, 12, 12, 160, 380),
-            front: c => curls(c, [[70, 62, 9], [80, 55, 9], [90, 51, 9], [100, 49, 9], [110, 51, 9], [120, 55, 9], [130, 62, 9], [63, 78, 8], [137, 78, 8]])
+            back: c => topC(c, ptsAnel(100, 74, 55, 49, 21, 12, 150, 390), ptsAnel(100, 78, 40, 34, 12, 12, 160, 380)),
+            front: c => topC(c, FR2(.8), [[63, 78, 8], [137, 78, 8]])
           },
           /* 46 chiquinhas cacheadas */
           {
-            back: c => `<path d="${M_CAP}" fill="${tom(c, -.14)}"/>` + par(curls(c, [[44, 90, 14], [37, 106, 12], [48, 108, 11]]) + espiral(c, 42, 116, 6, 12, 3, 1)),
-            front: c => `<path d="${F_ARCO}" fill="${c}"/>` + curls(c, [[80, 56, 7], [91, 53, 7], [102, 52, 7], [113, 53, 7], [124, 56, 7]])
-              + par(`<circle cx="52" cy="86" r="6" fill="#ec4899"/>`)
+            back: c => pintar(c, M_CAP, massa) + par(ringlet(c, 42, 106, 52, 1, 3, 11)) + topC(c, [[44, 90, 14], [37, 106, 12], [48, 108, 11]], mirror([[44, 90, 14], [37, 106, 12], [48, 108, 11]])),
+            front: c => pintar(c, F_ARCO, detArco) + topC(c, [[80, 57, 5.5], [89, 54, 6.5], [99, 53, 6], [109, 54, 6.8], [118, 57, 5.8], [126, 60, 5]]) + par(`<circle cx="52" cy="86" r="6" fill="#ec4899"/>`)
           }
         ];
-      
+
         const heart = x => `<path d="M${x} 100C${x - 14} 91 ${x - 12} 80 ${x - 5} 80C${x - 2} 80 ${x} 82 ${x} 84C${x} 82 ${x + 2} 80 ${x + 5} 80C${x + 12} 80 ${x + 14} 91 ${x} 100Z"/>`;
         const gatinho = '<path d="M69 84C69 80 74 80 80 82L96 85C96 96 90 101 82 101C73 101 69 95 69 84Z"/>';
         const aviador = '<path d="M68 82H98V92C98 100 92 104 84 104C74 104 68 98 68 82Z"/>';
