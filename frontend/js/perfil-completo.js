@@ -196,6 +196,11 @@
         itens.forEach(p => lista.appendChild(linhaPessoa(p)));
       } catch (e) { vazio(e.message); }
     }
+
+      // Em perfil de outra pessoa, volta para a página anterior (lista, busca, Journal...)
+  $('pcVoltar').addEventListener('click', e => {
+    if (perfil && !perfil.souEu && history.length > 1) { e.preventDefault(); history.back(); }
+  });
   
     // ---------------- iniciar ----------------
     (async function iniciar() {

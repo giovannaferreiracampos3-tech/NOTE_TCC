@@ -73,3 +73,8 @@
 .pc-vazio img { width: 96px; }
 
 @media (max-width: 900px) { .pc-wrap { grid-template-columns: 1fr; } }
+
+.pc-voltar { position: absolute; top: 16px; left: 16px; width: 44px; height: 44px; border-radius: 14px;
+    display: grid; place-items: center; background: var(--card-bg); color: var(--text-main); font-size: 20px;
+    text-decoration: none; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); transition: transform 0.15s ease; }
+  .pc-voltar:hover { transform: translateX(-2px); }
