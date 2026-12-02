@@ -123,6 +123,7 @@
       if (perfil.souEu) $('pcSelPriv').value = perfil.privacidade || 'publico';
 
       desenharCompletar();
+      $('pcAmigos').hidden = !perfil.souEu;
       if (window.nwPerfilDesenhado) window.nwPerfilDesenhado(perfil, api);
     }
   
@@ -505,6 +506,10 @@
             e.stopImmediatePropagation();   // impede o comportamento antigo do botão
             if (perfil) abrirCartao();
           }, true);
+
+              // Card "Adicionar amigos"
+    $('pcEncontrar').addEventListener('click', () => { if (perfil) abrirAba('buscar'); });
+    $('pcConvidar').addEventListener('click', e => convidarAmigos(e.currentTarget));
 
     // ---------------- iniciar ----------------
     (async function iniciar() {
