@@ -207,16 +207,18 @@
         const escuro = c => lumi(c) < 90;
         const tr = (d, col, w, op = 1) => `<path d="${d}" fill="none" stroke="${col}" stroke-opacity="${op}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
         const fio = (c, d, w = 2) => tr(d, escuro(c) ? lt(c, .32) : dk(c, .32), w, .55);          // mecha
-        const brilho = (c, d, w = 5) => tr(d, lt(c, .3), w, escuro(c) ? .4 : .55);                // reflexo suave
+        const brilho = (c, d, w = 5) => tr(d, lt(c, .3), w, escuro(c) ? .32 : .45) + `<g transform="translate(-1 -1.2)">${tr(d, lt(c, .6), Math.max(1.3, w * .34), escuro(c) ? .55 : .8)}</g>`;   // reflexo brilhante
         const sombra = (c, d) => `<path d="${d}" fill="${dk(c, .2)}" fill-opacity=".75"/>`;
         /* preenche a forma d e desenha os detalhes (det) só dentro dela */
         const pintar = (c, d, det, op = 1) => {
           const id = 'nwc' + (++nwId);
-          return `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><g opacity="${op}"><path d="${d}" fill="${c}"/>${det ? `<g clip-path="url(#${id})">${det(c)}</g>` : ''}</g>`;
+          /* base na cor da sombra + a mesma forma deslocada na cor cheia = meia-lua de sombra embaixo/à direita */
+          const luz = `<path d="${d}" fill="${dk(c, .2)}"/><path d="${d}" transform="translate(-3.2 -4.2)" fill="${c}"/>`;
+          return `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><g opacity="${op}"><g clip-path="url(#${id})">${luz}${det ? det(c) : ''}</g></g>`;
         };
         /* touca de cabelo curto: t = topo, h = linha do cabelo (testa), s = fim da costeleta */
-        const cap = (t, h, s, W = 48) => `M${100 - W} ${s}C${100 - W - 8} ${t + 26} ${100 - W + 16} ${t} 100 ${t}C${100 + W - 16} ${t} ${100 + W + 8} ${t + 26} ${100 + W} ${s}H134C132 ${h + 14} 122 ${h} 100 ${h}C78 ${h} 68 ${h + 14} 66 ${s}Z`;
-        const FADE_P = 'M65 92C63 70 65 52 82 46C92 42 108 42 118 46C135 52 137 70 135 92H130C130 78 122 66 100 64C78 66 70 78 70 92Z';
+        const cap = (t, h, s, W = 48) => `M${100 - W} ${s}C${100 - W - 8} ${t + 26} ${100 - W + 16} ${t} 100 ${t}C${100 + W - 16} ${t} ${100 + W + 8} ${t + 26} ${100 + W} ${s}Q${100 + W - 7} ${s + 5} 134 ${s - 3}C133 ${h + 14} 122 ${h} 100 ${h}C78 ${h} 67 ${h + 14} 66 ${s - 3}Q${100 - W + 7} ${s + 5} ${100 - W} ${s}Z`;
+        const FADE_P = 'M67 92C63 78 64 62 72 54C70 66 71 78 73 88Z M133 92C137 78 136 62 128 54C130 66 129 78 127 88Z';
         const massa = c => `<ellipse cx="100" cy="118" rx="42" ry="50" fill="${dk(c, .18)}" fill-opacity=".6"/>`;   // sombra atrás da cabeça
         const detTopo = c => brilho(c, 'M70 42C80 32 98 28 116 31', 5) + fio(c, 'M98 27C96 40 90 52 80 61', 2) + fio(c, 'M114 28C114 42 110 54 104 62', 2);
         const detLiso = (c, y = 150) => brilho(c, 'M68 44C78 33 98 28 118 32', 5) + fio(c, `M58 96C55 ${y - 40} 55 ${y - 14} 54 ${y}`, 2.2) + fio(c, `M142 96C145 ${y - 40} 145 ${y - 14} 146 ${y}`, 2.2) + fio(c, `M50 100C48 ${y - 30} 48 ${y - 10} 46 ${y}`, 2) + fio(c, `M150 100C152 ${y - 30} 152 ${y - 10} 154 ${y}`, 2);
@@ -253,7 +255,8 @@
           const camada = pts.map(([x, y, r], i) => {
             const A = a => [r1(x + r * Math.cos(a * Math.PI / 180)), r1(y + r * Math.sin(a * Math.PI / 180))], s0 = A(205), s1 = A(335);
             const w = r1(Math.max(1.4, r * .13));
-            return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
+            return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${sw}" stroke-opacity=".45" stroke-width="1.3"/>`
+              + `<ellipse cx="${r1(x - r * .38)}" cy="${r1(y - r * .42)}" rx="${r1(r * .3)}" ry="${r1(r * .15)}" transform="rotate(-35 ${r1(x - r * .38)} ${r1(y - r * .42)})" fill="${lt(c, .4)}" fill-opacity=".4"/>`
               + `<path d="M${s0[0]} ${s0[1]}A${r} ${r} 0 0 1 ${s1[0]} ${s1[1]}" fill="none" stroke="${sw}" stroke-opacity=".42" stroke-width="${w}" stroke-linecap="round"/>`
               + (r > 7 ? `<g transform="translate(${x} ${y}) rotate(${(i * 67) % 360})"><path d="M${r1(r * .34)} ${r1(-r * .06)}A${r1(r * .34)} ${r1(r * .34)} 0 1 0 ${r1(-r * .08)} ${r1(r * .36)}" fill="none" stroke="${sw}" stroke-opacity=".6" stroke-width="${w}" stroke-linecap="round"/></g>` : '');
           }).join('');
@@ -286,6 +289,11 @@
           for (let k = 1; k * 11 < h - 4; k++) s += tr(`M${x - 4} ${y + k * 11}Q${x} ${y + k * 11 + 3} ${x + 4} ${y + k * 11}`, dk(c, .35), 1.6, .6);
           return s + tr(`M${x - 2} ${y + 4}V${y + h - 6}`, lt(c, .3), 1.6, .35);
         };
+        const boxBraid = (c, x, y, len) => {
+          let s = `<path d="M${x - 4.5} ${y}H${x + 4.5}L${x + 3.5} ${y + len}Q${x} ${y + len + 6} ${x - 3.5} ${y + len}Z" fill="${c}"/>`;
+          for (let i = 0; i * 8 < len - 6; i++) s += tr(`M${x - 4} ${y + 4 + i * 8}L${x} ${y + 9 + i * 8}L${x + 4} ${y + 4 + i * 8}`, dk(c, .34), 1.8, .6);
+          return s + `<circle cx="${x}" cy="${y + len + 4}" r="2.6" fill="#fde047"/>`;
+        };
         const bun = (c, cx, cy, r) => pintar(c, CAPSULA(cx, cy, r), c2 => brilho(c2, `M${cx - r * .6} ${cy - r * .2}A${r * .65} ${r * .65} 0 0 1 ${cx} ${cy - r * .65}`, 3.5) + fio(c2, `M${cx + r * .5} ${cy - r * .4}Q${cx + r * .9} ${cy} ${cx + r * .4} ${cy + r * .6}`, 1.8) + fio(c2, `M${cx - r * .5} ${cy + r * .5}Q${cx} ${cy + r * .9} ${cx + r * .5} ${cy + r * .6}`, 1.8));
       
         const CABELOS = [
@@ -307,7 +315,7 @@
           },
           /* 5 maria-chiquinha */
           {
-            back: c => par(pintar(c, 'M62 80C40 80 28 108 34 134C38 152 54 160 62 148C68 136 70 108 68 90Z', k => fio(k, 'M52 92C44 108 42 126 46 144', 2) + brilho(k, 'M50 90C42 100 38 112 38 122', 3.5))),
+            back: c => par(pintar(c, 'M64 82C48 82 36 100 38 122C39 138 46 152 54 158C56 146 52 132 56 118C60 104 68 98 68 90Z', k => fio(k, 'M52 92C44 108 42 126 46 144', 2) + brilho(k, 'M50 90C42 100 38 112 38 122', 3.5))),
             front: c => pintar(c, cap(24, 62, 92), detTopo) + par(`<circle cx="53" cy="86" r="7" fill="#ef4444"/><path d="M50 83.5Q53 86 50 88.5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>`)
           },
           /* 6 cacheado longo */
@@ -526,6 +534,26 @@
           {
             back: c => pintar(c, M_CAP, massa) + par(ringlet(c, 42, 106, 52, 1, 3, 11)) + topC(c, [[44, 90, 14], [37, 106, 12], [48, 108, 11]], mirror([[44, 90, 14], [37, 106, 12], [48, 108, 11]])),
             front: c => pintar(c, F_ARCO, detArco) + topC(c, [[80, 57, 5.5], [89, 54, 6.5], [99, 53, 6], [109, 54, 6.8], [118, 57, 5.8], [126, 60, 5]]) + par(`<circle cx="52" cy="86" r="6" fill="#ec4899"/>`)
+          },
+          /* 47 ondulado com franja lateral */
+          {
+            back: c => pintar(c, M_ONDA, k => massa(k) + fio(k, 'M52 112C46 126 56 138 50 154', 2.2) + fio(k, 'M148 112C154 126 144 138 150 154', 2.2) + fio(k, 'M58 128C52 140 62 150 56 164', 2) + fio(k, 'M142 128C148 140 138 150 144 164', 2)),
+            front: c => pintar(c, F_LADO2, k => brilho(k, 'M70 46C82 32 104 28 126 34', 5) + fio(k, 'M118 30C104 38 88 52 74 68', 2) + fio(k, 'M130 38C118 48 104 58 90 66', 2) + fio(k, 'M66 92C60 100 62 108 58 116', 2) + fio(k, 'M134 92C140 100 138 108 142 116', 2))
+          },
+          /* 48 coque de cachos */
+          {
+            back: c => topC(c, [[100, 18, 13], [85, 23, 11], [115, 23, 11], [92, 10, 9], [108, 10, 9], [100, 30, 12]]),
+            front: c => pintar(c, cap(26, 60, 90), detTopo) + `<rect x="82" y="34" width="36" height="7" rx="3.5" fill="#ec4899"/>`
+          },
+          /* 49 box braids */
+          {
+            back: c => pintar(c, M_CAP, massa) + par(boxBraid(c, 46, 86, 96) + boxBraid(c, 54, 90, 104) + boxBraid(c, 62, 96, 90)),
+            front: c => pintar(c, F_MEIO_FULL, k => detMeio(k) + fio(k, 'M80 30C78 40 76 50 74 60', 1.8) + fio(k, 'M120 30C122 40 124 50 126 60', 1.8)) + par(boxBraid(c, 50, 92, 100))
+          },
+          /* 50 dreads longos */
+          {
+            back: c => pintar(c, M_CAP, massa) + par(lockD(44, 80, 100, c, 1) + lockD(53, 76, 108, c, 1) + lockD(61, 86, 96, c, 1)),
+            front: c => pintar(c, F_LADO, detLado) + par(lockD(49, 90, 108, c) + lockD(58, 94, 94, c, 1))
           }
         ];
       
@@ -736,10 +764,22 @@
         function svgAvatar(c, vb = '0 0 200 200') {
           const p = PELES[c.pele], hc = CORES_CABELO[c.corCabelo], rc = CORES_ROUPA[c.corRoupa], H = CABELOS[c.cabelo];
           const cobre = CHAPEUS.includes(c.acess);
-          const CLIP_CHAPEU = '<defs><clipPath id="nwSemChapeu"><path d="M0 60H200V200H0Z"/></clipPath></defs>';
+          const CORTE_CHAPEU = {
+            2: 'M0 200V96H34Q40 76 52 70Q100 78 148 70Q160 76 166 96H200V200Z',      // boné
+            5: 'M0 200V96H28Q32 70 40 62Q100 82 160 62Q168 70 172 96H200V200Z',      // chapéu de palha
+            12: 'M0 200V96H34Q40 76 50 70H150Q160 76 166 96H200V200Z',               // gorro
+            15: 'M0 200V96H32Q38 78 48 70Q100 78 152 70Q162 78 168 96H200V200Z',     // boina
+            16: 'M0 200V96H30Q36 76 46 68Q100 76 154 68Q164 76 170 96H200V200Z'      // bucket
+          };
+          const CLIP_CHAPEU = `<defs><clipPath id="nwSemChapeu"><path d="${CORTE_CHAPEU[c.acess] || CORTE_CHAPEU[2]}"/></clipPath></defs>`;
           const fi = c.formato, sx = FACE_SX[fi] ?? 1, ex = EAR_X[fi] ?? 64, hw = NECK_HW[fi] ?? 12;
           const ajuste = x => sx === 1 ? x : `<g transform="translate(100 0) scale(${sx} 1) translate(-100 0)">${x}</g>`;
-          const sh = x => cobre ? `<g clip-path="url(#nwSemChapeu)">${ajuste(x)}</g>` : ajuste(x);
+          const contornoCab = x => {
+            if (!x) return '';
+            const id = 'nwo' + (++nwId);
+            return `<defs><filter id="${id}" x="0" y="0" width="200" height="200" filterUnits="userSpaceOnUse"><feMorphology in="SourceAlpha" operator="dilate" radius="1.3" result="d"/><feFlood flood-color="${tom(hc, -.5)}" result="f"/><feComposite in="f" in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#${id})">${x}</g>`;
+          };
+          const sh = x => cobre ? `<g clip-path="url(#nwSemChapeu)">${contornoCab(ajuste(x))}</g>` : contornoCab(ajuste(x));
           /* pescoço: alarga até o ombro e a sombra do queixo segue o formato do rosto */
           const pescoco = `<defs><clipPath id="nwPescoco"><path d="M${100 - hw} 106V134Q${100 - hw} 142 ${91 - hw} 148H${109 + hw}Q${100 + hw} 142 ${100 + hw} 134V106Z"/></clipPath></defs>`
             + `<path d="M${100 - hw} 106V134Q${100 - hw} 142 ${91 - hw} 148H${109 + hw}Q${100 + hw} 142 ${100 + hw} 134V106Z" fill="${p}"/>`
@@ -771,7 +811,8 @@
           cabelo: ['Careca', 'Curto', 'Liso médio', 'Black power', 'Coque', 'Maria-chiquinha', 'Cacheado longo', 'Tranças', 'Dreads', 'Raspado', 'Hijab', 'Turbante', 'Ondas de surfista',
             'Chanel', 'Longo liso', 'Rabo de cavalo', 'Coques duplos', 'Topete', 'Cachos curtos', 'Franja de lado', 'Moicano', 'Undercut', 'Longo ondulado',
             'Social', 'Degradê', 'Flat top', 'Espetado', 'Crespo curto', 'Rente com risco', 'Para trás', 'Coque masculino', 'Cacheado com fade', 'Franja francesa', 'Mullet', 'Trancinhas rente', 'Bagunçado', 'Longo com coque alto', 'Franja cortininha',
-            'Cachos longos', 'Cacheado volumoso', 'Cacheado com franja', 'Dois puffs', 'Bob cacheado', 'Cacheado de lado', 'Rabo cacheado', 'Twist-out', 'Chiquinhas cacheadas'],
+            'Cachos longos', 'Cacheado volumoso', 'Cacheado com franja', 'Dois puffs', 'Bob cacheado', 'Cacheado de lado', 'Rabo cacheado', 'Twist-out', 'Chiquinhas cacheadas',
+                  'Ondulado com franja lateral', 'Coque de cachos', 'Box braids', 'Dreads longos'],
           barba: ['Sem barba', 'Bigode', 'Barba rala', 'Barba cheia', 'Cavanhaque', 'Costeletas', 'Barba longa', 'Bigode guidão', 'Barba de contorno', 'Pera', 'Barba grisalha'],
           oculos: ['Sem óculos', 'Redondo', 'Quadrado', 'Escuro', 'Sol azul-mar', 'Sol coração', 'Gatinho', 'Aviador', 'Hexagonal'],
           acess: ['Nenhum', 'Fone de música', 'Boné com notinha', 'Laço', 'Florzinha', 'Chapéu de palha', 'Hibisco', 'Colar de conchas', 'Aparelho auditivo',
