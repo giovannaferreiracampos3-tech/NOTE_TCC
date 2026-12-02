@@ -121,6 +121,8 @@
       // Privacidade: só no meu perfil
       $('pcPriv').hidden = !perfil.souEu;
       if (perfil.souEu) $('pcSelPriv').value = perfil.privacidade || 'publico';
+
+      if (window.nwPerfilDesenhado) window.nwPerfilDesenhado(perfil, api);
     }
   
     async function recarregarPerfil() {
