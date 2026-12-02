@@ -44,6 +44,15 @@ const EPOCAS = {
   '20th Century': 'Século XX', 'Post-War': 'Pós-guerra', '21st Century': 'Século XXI'
 };
 
+// Quem digita em português encontra os dados em inglês (instrumento e estilo vêm do Mutopia).
+const SINONIMOS = {
+  violino: 'violin', violoncelo: 'cello', violao: 'guitar', guitarra: 'guitar', flauta: 'flute', voz: 'voice',
+  orgao: 'organ', cravo: 'harpsichord', trompete: 'trumpet', clarinete: 'clarinet', fagote: 'bassoon',
+  trompa: 'horn', harpa: 'harp', alaude: 'lute', bandolim: 'mandolin', acordeao: 'accordion', saxofone: 'saxophone',
+  coro: 'choir', orquestra: 'orchestra', percussao: 'percussion', teclado: 'keyboard', contrabaixo: 'bass',
+  barroco: 'baroque', classico: 'classical', romantico: 'romantic', renascimento: 'renaissance',
+  renascentista: 'renaissance', moderno: 'modern', folclorico: 'folk', hino: 'hymn'
+};
 const texto = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const pedaco = v => '%' + String(v).replace(/[%_\\]/g, '\\$&') + '%';
@@ -58,7 +67,7 @@ function usuarioDaRequisicao(req) {
 }
 
 const COLUNAS = `m.id_material, m.fonte, m.tipo, m.titulo, m.compositor, m.instrumento, m.estilo,
-  m.dificuldade, m.descricao, m.licenca, m.atribuicao, m.url_fonte, m.url_pdf, m.url_midi, m.url_musicxml, m.criado_em`;
+  m.dificuldade, m.descricao, m.licenca, m.atribuicao, m.url_fonte, m.url_pdf, m.url_midi, m.url_musicxml, m.url_previa, m.criado_em`;
 
 // n = texto do parâmetro do usuário (ex.: '$5')
 const FLAGS = n => `
@@ -71,7 +80,7 @@ function formatar(r) {
     compositor: r.compositor || null, instrumento: r.instrumento || null, estilo: r.estilo || null,
     dificuldade: r.dificuldade || null, descricao: r.descricao || null,
     licenca: r.licenca, atribuicao: r.atribuicao || null, podeBaixar: licencaLivre(r.licenca),
-    urlFonte: r.url_fonte, urlPdf: r.url_pdf || null, urlMidi: r.url_midi || null, urlMusicxml: r.url_musicxml || null,
+    urlFonte: r.url_fonte, urlPdf: r.url_pdf || null, urlMidi: r.url_midi || null, urlMusicxml: r.url_musicxml || null, urlPrevia: r.url_previa || null,
     criadoEm: r.criado_em, favorito: !!r.favorito, estudado: !!r.estudado
   };
   if (r.salvoEm) o.salvoEm = r.salvoEm;
@@ -98,8 +107,10 @@ async function consultar(db, eu, q, modo) {
   }
 
   String(q.q || '').trim().split(/\s+/).filter(Boolean).slice(0, 6).forEach(p => {
-    const a = arg(pedaco(p));
-    onde.push(`(m.titulo ILIKE ${a} OR m.compositor ILIKE ${a} OR m.instrumento ILIKE ${a})`);
+    const a = arg(pedaco(p)), sin = SINONIMOS[norm(p)];
+    const b = sin ? arg(pedaco(sin)) : null;
+    onde.push(`(m.titulo ILIKE ${a} OR m.compositor ILIKE ${a} OR m.instrumento ILIKE ${a} OR m.estilo ILIKE ${a}` +
+      (b ? ` OR m.instrumento ILIKE ${b} OR m.estilo ILIKE ${b}` : '') + ')');
   });
   if (q.compositor) onde.push('LOWER(m.compositor) = LOWER(' + arg(texto(q.compositor, 120)) + ')');
   if (q.instrumento) onde.push('m.instrumento ILIKE ' + arg(pedaco(texto(q.instrumento, 80))));
