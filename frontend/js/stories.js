@@ -9,11 +9,11 @@
     const token = () => ls.getItem('token');
     const authHeaders = () => ({ Authorization: 'Bearer ' + token() });
 
-        // Página de perfil. Se o nome do arquivo for outro, é só trocar aqui.
-        const PERFIL_URL = window.NW_PERFIL_URL || 'perfil.html';
-        const urlPerfil = grupo => grupo.meu
-          ? PERFIL_URL                                              // meu perfil
-          : PERFIL_URL + '?id=' + encodeURIComponent(grupo.idUsuario); // perfil de outra pessoa
+           // Perfil completo (bio, seguidores, seguindo...). Sem ?u= abre o meu; com ?u=ID abre o de outra pessoa.
+    const PERFIL_URL = window.NW_PERFIL_URL || 'perfil-completo.html';
+    const urlPerfil = grupo => grupo.meu
+      ? PERFIL_URL                                              // meu perfil completo
+      : PERFIL_URL + '?u=' + encodeURIComponent(grupo.idUsuario); // perfil completo de outra pessoa
 
       // ---------- "já vi": guarda no navegador os ids dos stories vistos ----------
   const CHAVE_VISTOS = 'noteWave_storiesVistos';
