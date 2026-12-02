@@ -69,6 +69,9 @@
    .bb-capa[data-grupo=voz]{background:linear-gradient(135deg,#9333ea,#d8b4fe)}
    .bb-capa[data-grupo=sopro]{background:linear-gradient(135deg,#16a34a,#86efac)}
    .bb-capa[data-grupo=outros]{background:linear-gradient(135deg,#0b6fa4,#38bdf8)}
+   .bb-previa{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;object-position:left top;background:#fff}
+   .bb-capa.com-previa i{display:none}
+   .bb-capa.com-previa::before,.bb-capa.com-previa::after{display:none}
    .bb-selo{position:absolute;left:12px;top:12px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#16a34a;color:#fff;font:700 12px Inter,sans-serif}
    .bb-corpo{display:flex;flex-direction:column;gap:8px;flex:1;padding:16px 18px 18px}
    .bb-corpo h3{font-size:17px;line-height:1.3}

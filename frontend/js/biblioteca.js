@@ -14,6 +14,20 @@
         const OSMD_URL = 'https://cdn.jsdelivr.net/npm/opensheetmusicdisplay@1.9.2/build/opensheetmusicdisplay.min.js';
         const POR_PAGINA = 24;
       
+        // Os dados do Mutopia vêm em inglês. Aqui só traduzimos o que aparece na tela; os filtros continuam usando o valor original.
+        const INSTRUMENTOS_PT = [
+          [/string quartet/gi, 'Quarteto de cordas'], [/string orchestra/gi, 'Orquestra de cordas'], [/trombone quartet/gi, 'Quarteto de trombones'],
+          [/\bvoice\b/gi, 'Voz'], [/\bguitar\b/gi, 'Violão/guitarra'], [/\bviolin\b/gi, 'Violino'], [/\bcello\b/gi, 'Violoncelo'],
+          [/\bdouble bass\b/gi, 'Contrabaixo'], [/\bflute\b/gi, 'Flauta'], [/\brecorder\b/gi, 'Flauta doce'], [/\boboe\b/gi, 'Oboé'],
+          [/\bclarinet\b/gi, 'Clarinete'], [/\bbassoon\b/gi, 'Fagote'], [/\bhorn\b/gi, 'Trompa'], [/\btrumpet\b/gi, 'Trompete'],
+          [/\bharp\b/gi, 'Harpa'], [/\borgan\b/gi, 'Órgão'], [/\bharpsichord\b/gi, 'Cravo'], [/\blute\b/gi, 'Alaúde'],
+          [/\bmandolin\b/gi, 'Bandolim'], [/\baccordion\b/gi, 'Acordeão'], [/\bsaxophone\b/gi, 'Saxofone'], [/\bchoir\b/gi, 'Coro'],
+          [/\borchestra\b/gi, 'Orquestra'], [/\bpercussion\b/gi, 'Percussão'], [/\bkeyboard\b/gi, 'Teclado']
+        ];
+        const ESTILOS_PT = { baroque: 'Barroco', classical: 'Clássico', romantic: 'Romântico', renaissance: 'Renascimento', modern: 'Moderno', folk: 'Folclórico', hymn: 'Hino', medieval: 'Medieval' };
+        const instrPt = t => INSTRUMENTOS_PT.reduce((acc, [re, pt]) => acc.replace(re, pt), String(t || ''));
+        const estiloPt = t => ESTILOS_PT[String(t || '').trim().toLowerCase()] || t;
+      
         const FONTES = { mutopia: 'Mutopia Project', openscore: 'OpenScore', notewave: 'NoteWave' };
         const DIFICULDADES = { iniciante: 'Iniciante', intermediario: 'Intermediário', avancado: 'Avançado' };
         const CAMPOS = {
@@ -152,6 +166,14 @@
           const capa = el('div', 'bb-capa');
           capa.dataset.grupo = g;
           capa.appendChild(icone(ICONE_GRUPO[g]));
+          const previa = urlSegura(m.urlPrevia);
+          if (previa) {
+            const im = el('img', 'bb-previa');
+            im.alt = 'Prévia da partitura ' + m.titulo; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer';
+            im.onload = () => capa.classList.add('com-previa');
+            im.onerror = () => im.remove();
+            im.src = previa; capa.appendChild(im);
+          }
           if (m.estudado) {
             const s = el('span', 'bb-selo');
             s.append(icone('ph-check-circle'), document.createTextNode('Estudado'));
@@ -164,8 +186,8 @@
           corpo.append(h, el('p', 'bb-autor', m.compositor || 'Compositor não informado'));
       
           const tags = el('div', 'bb-tags');
-          if (m.instrumento) tags.appendChild(el('span', 'bb-tag', m.instrumento));
-          if (m.estilo) tags.appendChild(el('span', 'bb-tag', m.estilo));
+          if (m.instrumento) tags.appendChild(el('span', 'bb-tag', instrPt(m.instrumento)));
+          if (m.estilo) tags.appendChild(el('span', 'bb-tag', estiloPt(m.estilo)));
           if (m.dificuldade) tags.appendChild(el('span', 'bb-tag dif-' + m.dificuldade, DIFICULDADES[m.dificuldade] || m.dificuldade));
           if (tags.children.length) corpo.appendChild(tags);
       
@@ -235,7 +257,7 @@
           if (f.instrumentos.length) {
             f.instrumentos.slice(0, 16).forEach(nome => {
               const b = el('button', 'bb-chip'); b.type = 'button';
-              b.append(icone('ph ' + ICONE_GRUPO[grupo(nome)]), document.createTextNode(nome));
+              b.append(icone('ph ' + ICONE_GRUPO[grupo(nome)]), document.createTextNode(instrPt(nome)));
               b.onclick = () => ir('#/explorar?instrumento=' + encodeURIComponent(nome));
               chips.appendChild(b);
             });
@@ -268,8 +290,8 @@
       
           const f = await carregarFiltros();
           if (meu !== ticket) return;
-          preencher($(CAMPOS.instrumento), f.instrumentos, params.get('instrumento'));
-          preencher($(CAMPOS.estilo), f.estilos, params.get('estilo'));
+          preencher($(CAMPOS.instrumento), f.instrumentos, params.get('instrumento'), instrPt);
+          preencher($(CAMPOS.estilo), f.estilos, params.get('estilo'), estiloPt);
           preencher($(CAMPOS.compositor), f.compositores, params.get('compositor'));
           preencher($(CAMPOS.fonte), f.fontes, params.get('fonte'), v => FONTES[v] || v);
           $(CAMPOS.dificuldade).value = params.get('dificuldade') || '';
@@ -457,8 +479,8 @@
           // informações
           const info = el('section', 'bb-bloco'), dl = el('dl', 'bb-info');
           info.appendChild(el('h2', '', 'Sobre esta peça'));
-          linhaInfo(dl, 'Instrumento', m.instrumento);
-          linhaInfo(dl, 'Estilo ou período', m.estilo);
+          linhaInfo(dl, 'Instrumento', instrPt(m.instrumento));
+          linhaInfo(dl, 'Estilo ou período', estiloPt(m.estilo));
           linhaInfo(dl, 'Dificuldade', m.dificuldade ? (DIFICULDADES[m.dificuldade] || m.dificuldade) : 'Não classificada');
           linhaInfo(dl, 'Origem', urlSegura(m.urlFonte) ? linkExterno(FONTES[m.fonte] || m.fonte, urlSegura(m.urlFonte)) : (FONTES[m.fonte] || m.fonte));
           linhaInfo(dl, 'Licença', m.licenca);

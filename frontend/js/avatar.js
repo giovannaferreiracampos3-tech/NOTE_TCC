@@ -6,7 +6,7 @@
    - Mudanças desta versão: rosto com formato mais natural (queixo, orelhas, nariz, brilho),
      olhos fofinhos estilo desenho (2 novos: arco-íris e sonolento), bocas menores e mais simples,
      linha do cabelo limpa (sem quina na testa, orelhas à mostra), 2 cabelos novos, sobrancelhas mais suaves, legenda no preview,
-     cabelos com brilho, 10 cabelos novos, 2 formatos de rosto, 3 sobrancelhas,
+     barbas que acompanham o formato do rosto (4 novas), 4 formatos de rosto novos, 9 cabelos cacheados novos,
      2 barbas, 4 detalhes de pele, 3 óculos, 6 acessórios, 5 roupas e 5 cenários */
      document.addEventListener('DOMContentLoaded', () => {
         const $ = id => document.getElementById(id);
@@ -150,22 +150,52 @@
           `<path d="M89 108.5H111C111 120 106 124 100 124C94 124 89 120 89 108.5Z" fill="${BOCA_DENTRO}"/><ellipse cx="100" cy="120.6" rx="5.4" ry="3" fill="${LINGUA}"/><path d="M90 108.5H110C110 112.6 105 114 100 114C95 114 90 112.6 90 108.5Z" fill="#fff"/>`
         ];
       
-        const RING = 'M64 96C64 142 90 144 100 144C110 144 136 142 136 96C136 116 120 128 100 128C80 128 64 116 64 96Z';
-        const BIGODE = c => `<path d="M88 107Q94 101 100 105Q106 101 112 107Q106 110 100 109Q94 110 88 107Z" fill="${c}"/>`;
+        /* Barbas cartoon: seguem o contorno do rosto escolhido (f) e deixam a boca livre.
+           Recebem (cor do cabelo, cor da pele, contorno do rosto). Índices 0-6 mantêm a ordem; 7-10 são novos. */
+        const A_BARBA = 'M20 200V86H64C66 98 70 102 76 105C84 101 92 101 100 105C108 101 116 101 124 105C130 102 134 98 136 86H180V200Z';
+        const VOL_CHEIA = 'M66 104C66 128 84 144 100 146C116 144 134 128 134 104Z';
+        const VOL_LONGA = 'M68 104C66 136 82 166 100 178C118 166 134 136 132 104Z';
+        const barbaF = (c, f, o = {}) => `<defs><clipPath id="nwbarba"><path d="${A_BARBA}"/></clipPath></defs>`
+          + `<g clip-path="url(#nwbarba)"><g opacity="${o.op ?? 1}"><path d="${f}" fill="${o.vazio ? 'none' : c}" stroke="${c}" stroke-width="${o.w ?? 10}" stroke-linejoin="round" stroke-linecap="round"/>${o.vol ? `<path d="${o.vol}" fill="${c}"/>` : ''}</g>${o.det || ''}</g>`;
+        const LABIO = p => `<ellipse cx="100" cy="116.5" rx="12.5" ry="8.5" fill="${p}"/>`;
+        const BIGODE = c => `<path d="M100 106C95 100 85 100 81 105C78 109 82 113 87 111C92 109 96 110 100 109C104 110 108 109 113 111C118 113 122 109 119 105C115 100 105 100 100 106Z" fill="${c}"/>`
+          + `<path d="M86 104C90 102 94 102 97 104M114 104C110 102 106 102 103 104" fill="none" stroke="${tom(c, .3)}" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>`;
+        const BRILHO_BARBA = c => `<path d="M70 110C71 126 82 138 97 142M130 110C129 126 118 138 103 142" fill="none" stroke="${tom(c, .28)}" stroke-opacity=".38" stroke-width="3" stroke-linecap="round"/>`;
+        const PONTOS_BARBA = c => `<g fill="${c}" fill-opacity=".55">${Array.from({ length: 38 }, (_, i) => {
+          const ang = (22 + i * 3.8) * Math.PI / 180, k = .62 + ((i * 37) % 9) / 24;
+          return `<circle cx="${(100 + 33 * k * Math.cos(ang)).toFixed(1)}" cy="${(96 + 38 * k * Math.sin(ang)).toFixed(1)}" r="${(.8 + (i % 3) * .25).toFixed(2)}"/>`;
+        }).join('')}</g>`;
+        const COSTELETA = c => `<path d="M65 82C62 94 63 108 68 120C72 124 78 119 78 113C76 104 75 94 75 82Z" fill="${c}"/><path d="M69 90C68 100 69 108 71 114" fill="none" stroke="${tom(c, .3)}" stroke-opacity=".4" stroke-width="1.8" stroke-linecap="round"/>`;
         const BARBAS = [
+          /* 0 sem barba */
           () => '',
-          BIGODE,
-          c => `<path d="${RING}" fill="${c}" fill-opacity=".35"/>`,
-          c => `<path d="${RING}" fill="${c}"/>` + BIGODE(c),
-          c => BIGODE(c) + `<path d="M93 121Q100 140 107 121Q100 126 93 121Z" fill="${c}"/>`,
-          /* novas */
-          c => `<path d="M64 88L66 110Q69 120 77 118L73 90Z" fill="${c}"/><path d="M136 88L134 110Q131 120 123 118L127 90Z" fill="${c}"/>`,
-          c => `<path d="M64 96C64 152 86 166 100 168C114 166 136 152 136 96C136 116 120 128 100 128C80 128 64 116 64 96Z" fill="${c}"/>` + BIGODE(c)
+          /* 1 bigode */
+          c => BIGODE(c),
+          /* 2 barba rala */
+          (c, p, f) => barbaF(c, f, { w: 6, op: .26 }) + PONTOS_BARBA(c),
+          /* 3 barba cheia */
+          (c, p, f) => barbaF(c, f, { vol: VOL_CHEIA, det: BRILHO_BARBA(c) }) + LABIO(p) + BIGODE(c),
+          /* 4 cavanhaque */
+          c => `<path d="M92 124C92 119 108 119 108 124L107 134C106 141 103 144 100 144C97 144 94 141 93 134Z" fill="${c}"/>` + BIGODE(c),
+          /* 5 costeletas */
+          c => COSTELETA(c) + esp(COSTELETA(c)),
+          /* 6 barba longa */
+          (c, p, f) => barbaF(c, f, { vol: VOL_LONGA, det: BRILHO_BARBA(c) + `<path d="M100 130V168" fill="none" stroke="${tom(c, .28)}" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>` }) + LABIO(p) + BIGODE(c),
+          /* ---- novas ---- */
+          /* 7 bigode guidão */
+          c => `<path d="M100 105C93 100 85 101 80 106C77 109 73 108 72 105C71 102 74 99 77 100C74 101 75 104 78 104C83 103 91 105 100 109C109 105 117 103 122 104C125 104 126 101 123 100C126 99 129 102 128 105C127 108 123 109 120 106C115 101 107 100 100 105Z" fill="${c}"/>`,
+          /* 8 barba de contorno */
+          (c, p, f) => barbaF(c, f, { vazio: true, w: 7 }),
+          /* 9 pera */
+          c => `<path d="M96.5 123C96.5 120 103.5 120 103.5 123L102.6 128C102 130 98 130 97.4 128Z" fill="${c}"/>`,
+          /* 10 barba grisalha */
+          (c, p, f) => barbaF(c, f, { vol: VOL_CHEIA, det: BRILHO_BARBA(c) + `<path d="M68 112C70 128 82 140 98 144M132 112C130 128 118 140 102 144M78 122C82 132 90 138 100 140" fill="none" stroke="#f1f5f9" stroke-opacity=".65" stroke-width="3" stroke-linecap="round"/>` }) + LABIO(p) + BIGODE(c)
+            + `<path d="M84 107C88 104 94 104 98 107M116 107C112 104 106 104 102 107" fill="none" stroke="#f1f5f9" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/>`
         ];
       
         const esp = s => `<g transform="translate(200 0) scale(-1 1)">${s}</g>`;
         const par = s => s + esp(s);
-
+      
         /* ================= CABELOS (2D cartoon, cores chapadas) =================
            Cada cabelo é feito de formas chapadas + sombra suave + algumas mechas.
            "back" é desenhado ATRÁS do rosto (massa do cabelo); "front" na frente (franja, laterais).
@@ -191,7 +221,7 @@
         const detTopo = c => brilho(c, 'M70 42C80 32 98 28 116 31', 5) + fio(c, 'M98 27C96 40 90 52 80 61', 2) + fio(c, 'M114 28C114 42 110 54 104 62', 2);
         const detLiso = (c, y = 150) => brilho(c, 'M68 44C78 33 98 28 118 32', 5) + fio(c, `M58 96C55 ${y - 40} 55 ${y - 14} 54 ${y}`, 2.2) + fio(c, `M142 96C145 ${y - 40} 145 ${y - 14} 146 ${y}`, 2.2) + fio(c, `M50 100C48 ${y - 30} 48 ${y - 10} 46 ${y}`, 2) + fio(c, `M150 100C152 ${y - 30} 152 ${y - 10} 154 ${y}`, 2);
         const CAPSULA = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
-
+      
         /* massas atrás do rosto */
         const M_CAP = 'M50 94C40 40 66 20 102 20C138 20 160 40 150 94C150 104 146 110 140 112H60C54 110 50 104 50 94Z';
         const M_BOB = 'M48 98C40 38 66 18 102 18C138 18 164 38 152 98C154 116 152 132 146 142Q136 150 122 142H78Q64 150 54 142C48 132 46 116 48 98Z';
@@ -205,11 +235,11 @@
         const F_MEIO_FULL = 'M52 94C42 44 68 20 100 20C132 20 158 44 148 94C144 90 140 88 138 86C134 68 120 54 100 50C80 54 66 68 62 86C60 88 56 90 52 94Z';
         const F_LADO2 = 'M50 90C40 44 70 20 104 22C138 24 158 44 150 90H138C136 76 130 64 118 58C104 62 86 70 70 84C66 88 65 90 64 90H50Z';
         const F_CORT = 'M50 90C42 40 70 20 102 20C134 20 158 40 150 90H138C138 84 134 78 126 76C116 74 108 62 100 52C92 62 84 74 74 76C66 78 62 84 62 90H50Z';
-
+      
         const detArco = c => brilho(c, 'M72 40C82 30 98 27 116 30', 5) + fio(c, 'M98 24C96 36 88 46 76 56', 2) + fio(c, 'M112 25C113 37 112 47 108 56', 2) + fio(c, 'M126 30C130 40 132 50 134 60', 2);
         const detMeio = c => brilho(c, 'M66 56C70 40 84 30 98 27', 5) + brilho(c, 'M134 56C130 40 116 30 102 27', 5) + fio(c, 'M100 22L100 40', 2) + fio(c, 'M84 34C76 44 70 56 66 70', 2) + fio(c, 'M116 34C124 44 130 56 134 70', 2);
         const detLado = c => brilho(c, 'M68 46C78 33 98 28 118 32', 5) + fio(c, 'M104 24C100 38 90 52 76 62', 2) + fio(c, 'M120 28C122 40 120 52 112 60', 2) + fio(c, 'M70 70C66 76 64 82 64 88', 2);
-
+      
         /* ---------- CACHOS: silhueta recortada em "nuvem" + linhas de separação, SEM brilho de bola ---------- */
         const ptsAnel = (cx, cy, rx, ry, n, r, a0, a1) => Array.from({ length: n }, (_, i) => {
           const a = (a0 + (a1 - a0) * i / (n - 1)) * Math.PI / 180, k = 1 + (((i * 7) % 5) - 2) * .09, o = 1 + (((i * 5) % 3) - 1) * .045;
@@ -243,7 +273,7 @@
         const FR2 = (k = 1) => [[72, 46, 10.5], [86, 41, 11.5], [100, 39, 12], [114, 41, 11.5], [128, 46, 10.5], [68, 62, 9], [78, 57, 10], [90, 53, 10.5], [102, 52, 11], [114, 53, 10.5], [126, 57, 10], [134, 62, 9]].map(([x, y, r]) => [x, y, r1(r * k)]);
         const franjaC = FR2(1);
         const topC = (c, ...g) => cachosNuvem(c, g.flat());
-
+      
         /* ---------- tranças, dreads, coques ---------- */
         const trancaV = c => {
           let s = `<path d="M55 98H69L67 176Q62 184 57 176Z" fill="${c}"/>`;
@@ -257,7 +287,7 @@
           return s + tr(`M${x - 2} ${y + 4}V${y + h - 6}`, lt(c, .3), 1.6, .35);
         };
         const bun = (c, cx, cy, r) => pintar(c, CAPSULA(cx, cy, r), c2 => brilho(c2, `M${cx - r * .6} ${cy - r * .2}A${r * .65} ${r * .65} 0 0 1 ${cx} ${cy - r * .65}`, 3.5) + fio(c2, `M${cx + r * .5} ${cy - r * .4}Q${cx + r * .9} ${cy} ${cx + r * .4} ${cy + r * .6}`, 1.8) + fio(c2, `M${cx - r * .5} ${cy + r * .5}Q${cx} ${cy + r * .9} ${cx + r * .5} ${cy + r * .6}`, 1.8));
-
+      
         const CABELOS = [
           /* 0 careca */
           { back: () => '', front: () => '' },
@@ -498,7 +528,7 @@
             front: c => pintar(c, F_ARCO, detArco) + topC(c, [[80, 57, 5.5], [89, 54, 6.5], [99, 53, 6], [109, 54, 6.8], [118, 57, 5.8], [126, 60, 5]]) + par(`<circle cx="52" cy="86" r="6" fill="#ec4899"/>`)
           }
         ];
-
+      
         const heart = x => `<path d="M${x} 100C${x - 14} 91 ${x - 12} 80 ${x - 5} 80C${x - 2} 80 ${x} 82 ${x} 84C${x} 82 ${x + 2} 80 ${x + 5} 80C${x + 12} 80 ${x + 14} 91 ${x} 100Z"/>`;
         const gatinho = '<path d="M69 84C69 80 74 80 80 82L96 85C96 96 90 101 82 101C73 101 69 95 69 84Z"/>';
         const aviador = '<path d="M68 82H98V92C98 100 92 104 84 104C74 104 68 98 68 82Z"/>';
@@ -527,9 +557,9 @@
           /* 1 fone de música */
           FONE,
           /* 2 boné com notinha */
-          `<path d="M62 67C58 20 142 20 138 67C120 62 80 62 62 67Z" fill="#ef4444" ${ctr}/><path d="M100 24V63M82 28C78 40 76 52 78 63M118 28C122 40 124 52 122 63" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="1.6"/><circle cx="100" cy="25" r="4.5" fill="#b91c1c"/><g transform="translate(100 46)">${notaMini('#fff', .7)}</g><path d="M52 66C70 58 130 58 148 66C144 72 56 72 52 66Z" fill="#b91c1c" ${ctr}/><path d="M60 65C78 60 122 60 140 65" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/>`,
+          `<path d="M62 67C58 20 142 20 138 67C120 62 80 62 62 67Z" fill="#ef4444" ${ctr}/><path d="M100 24V63M82 28C78 40 76 52 78 63M118 28C122 40 124 52 122 63" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="1.6"/><circle cx="100" cy="25" r="4.5" fill="#b91c1c"/><g transform="translate(100 46)">${notaMini('#fff', .7)}</g><path d="M50 68C70 58 130 58 150 68C146 72 54 72 50 68Z" fill="#b91c1c" ${ctr}/><path d="M60 65C78 60 122 60 140 65" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/>`,
           /* 3 laço */
-          `<g transform="translate(74 36) scale(1.15)"><path d="M0 0L-20 -11V11Z" fill="#ec4899" ${ctr}/><path d="M0 0L20 -11V11Z" fill="#ec4899" ${ctr}/><circle r="5.5" fill="#be185d"/></g>`,
+          `<g transform="translate(72 34) rotate(-12) scale(1.1)"><path d="M-3 4L-10 17L-4.5 14.5L-1.5 19L1 5Z" fill="#be185d" ${ctr}/><path d="M3 4L10 17L4.5 14.5L1.5 19L-1 5Z" fill="#be185d" ${ctr}/><path d="M-3 0C-7 -11 -19 -14 -23 -8C-27 -3 -26 4 -23 8C-19 13 -8 11 -3 0Z" fill="#ec4899" ${ctr}/><path d="M3 0C7 -11 19 -14 23 -8C27 -3 26 4 23 8C19 13 8 11 3 0Z" fill="#ec4899" ${ctr}/><path d="M-5 0C-10 -4 -15 -4 -19 -2M5 0C10 -4 15 -4 19 -2" fill="none" stroke="#be185d" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><path d="M-19 -8Q-13 -10 -8 -6M19 -8Q13 -10 8 -6" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/><ellipse rx="5" ry="6.5" fill="#db2777" ${ctr}/><path d="M-1.6 -3.2Q-.6 -4.4 1 -4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-linecap="round"/></g>`,
           /* 4 florzinha */
           `<g transform="translate(124 46)" fill="#fb7185"><circle cy="-8" r="6.5"/><circle cx="7.6" cy="-2.5" r="6.5"/><circle cx="4.7" cy="6.5" r="6.5"/><circle cx="-4.7" cy="6.5" r="6.5"/><circle cx="-7.6" cy="-2.5" r="6.5"/><circle r="5" fill="#fde047"/></g>`,
           /* 5 chapéu de palha */
@@ -547,14 +577,14 @@
           /* 11 coroa de flores */
           `<g stroke="#15803d" stroke-width="3" fill="none"><path d="M64 64Q100 40 136 64"/></g>${[[68, 62, '#f472b6'], [82, 52, '#fde047'], [100, 47, '#fb7185'], [118, 52, '#fde047'], [132, 62, '#f472b6']].map(([x, y, c]) => `<g transform="translate(${x} ${y})"><g fill="${c}">${[0, 72, 144, 216, 288].map(a => `<circle cy="-4" r="3.4" transform="rotate(${a})"/>`).join('')}</g><circle r="2.2" fill="#fff"/></g>`).join('')}`,
           /* 12 gorro com pompom */
-          `<path d="M62 62C58 18 142 18 138 62Z" fill="#f97316" ${ctr}/>${[...Array(7)].map((_, k) => `<path d="M${72 + k * 9.4} 52l3.4-3.2l3.4 3.2l-3.4 3.2z" fill="#fff" fill-opacity=".75"/>`).join('')}<path d="M64 44Q100 34 136 44" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/><rect x="57" y="56" width="86" height="13" rx="6.5" fill="#ea580c" ${ctr}/><path d="${[...Array(8)].map((_, k) => `M${68 + k * 9.2} 58.5V66.5`).join('')}" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="1.6" stroke-linecap="round"/><circle cx="100" cy="26" r="9" fill="#fed7aa" ${ctr}/>`,
+          `<path d="M62 62C58 18 142 18 138 62Z" fill="#f97316" ${ctr}/>${[...Array(7)].map((_, k) => `<path d="M${72 + k * 9.4} 52l3.4-3.2l3.4 3.2l-3.4 3.2z" fill="#fff" fill-opacity=".75"/>`).join('')}<path d="M64 44Q100 34 136 44" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/><rect x="50" y="56" width="100" height="13" rx="6.5" fill="#ea580c" ${ctr}/><path d="${[...Array(8)].map((_, k) => `M${60 + k * 11.4} 58.5V66.5`).join('')}" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="1.6" stroke-linecap="round"/><circle cx="100" cy="26" r="9" fill="#fed7aa" ${ctr}/>`,
           /* 13 headset com microfone */
           FONE + `<path d="M56 112Q58 132 84 128" fill="none" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/><circle cx="87" cy="128" r="4.5" fill="#1f2937"/>`,
           /* 14 concha no cabelo */
           `<g transform="translate(72 54) rotate(-20)"><path d="M0 9L-10 -4Q0 -15 10 -4Z" fill="#fbcfe8" stroke="#f472b6" stroke-width="2" stroke-linejoin="round"/><path d="M0 9V-8M-5 6L-5 -6M5 6L5 -6" stroke="#f472b6" stroke-width="1.2"/></g>`,
           /* ---- novos ---- */
           /* 15 boina */
-          `<path d="M50 64C44 30 78 14 108 18C140 22 152 46 144 64C120 69 74 69 50 64Z" fill="#be123c" ${ctr}/><path d="M52 62C76 67 122 67 142 62" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2.6" stroke-linecap="round"/><path d="M92 28C100 24 112 24 118 30" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3.5" stroke-linecap="round"/><rect x="104" y="12" width="7" height="8" rx="3" fill="#9f1239"/>`,
+          `<path d="M46 66C42 36 76 24 104 26C134 28 154 46 154 66C128 70 72 70 46 66Z" fill="#be123c" ${ctr}/><path d="M50 64C76 68 124 68 150 64" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2.6" stroke-linecap="round"/><path d="M90 36C98 31 112 31 120 38" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3.5" stroke-linecap="round"/><rect x="101" y="20" width="7" height="8" rx="3" fill="#9f1239"/>`,
           /* 16 chapéu bucket com notinha */
           `<path d="M64 62L68 28C84 20 116 20 132 28L136 62Z" fill="#38bdf8" ${ctr}/><path d="M64 54H136V62H64Z" fill="#0ea5e9"/><g transform="translate(100 40)">${notaMini('#fff', .8)}</g><path d="M72 36Q100 30 128 36" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.4" stroke-linecap="round"/><path d="M46 66C58 56 142 56 154 66C150 72 138 68 100 68C62 68 50 72 46 66Z" fill="#0ea5e9" ${ctr}/>`,
           /* 17 faixa anos 80 */
@@ -674,21 +704,34 @@
           () => `<g>${[[76, 99, '#38bdf8'], [83, 102, '#f472b6'], [90, 100, '#fff'], [124, 99, '#38bdf8'], [117, 102, '#f472b6'], [110, 100, '#fff']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="1.7" fill="${c}"/>`).join('')}</g>`
         ];
       
-        // formatos de rosto (cabeça com queixo mais natural)
+        // formatos de rosto (0-4 mantêm a ordem; 5-8 são novos)
         const FACES = [
-          'M64 84C64 54 80 42 100 42C120 42 136 54 136 84C136 110 120 126 100 126C80 126 64 110 64 84Z',
-          'M65 80C65 52 82 42 100 42C118 42 135 52 135 80C135 108 122 128 100 130C78 128 65 108 65 80Z',
-          'M64 70C64 48 78 42 100 42C122 42 136 48 136 70L136 100C136 118 122 126 100 126C78 126 64 118 64 100Z',
-          /* novos */
-          'M63 74C63 48 80 42 100 42C120 42 137 48 137 74C137 100 118 118 100 130C82 118 63 100 63 74Z',
-          'M62 86C62 56 80 44 100 44C120 44 138 56 138 86C138 108 122 124 100 124C78 124 62 108 62 86Z'
+          /* 0 redondo */
+          'M63 84C63 56 80 42 100 42C120 42 137 56 137 84C137 112 121 128 100 128C79 128 63 112 63 84Z',
+          /* 1 oval */
+          'M66 80C66 54 82 42 100 42C118 42 134 54 134 80C134 106 122 130 100 132C78 130 66 106 66 80Z',
+          /* 2 quadrado (queixo arredondado) */
+          'M63 70C63 52 78 42 100 42C122 42 137 52 137 70V100C137 116 124 129 100 129C76 129 63 116 63 100Z',
+          /* 3 coração */
+          'M62 72C62 50 80 42 100 42C120 42 138 50 138 72C138 98 120 118 100 132C80 118 62 98 62 72Z',
+          /* 4 bochechudo */
+          'M61 86C61 56 80 44 100 44C120 44 139 56 139 86C139 110 123 124 100 124C77 124 61 110 61 86Z',
+          /* ---- novos ---- */
+          /* 5 alongado */
+          'M68 76C68 52 82 40 100 40C118 40 132 52 132 76C132 104 122 134 100 136C78 134 68 104 68 76Z',
+          /* 6 diamante */
+          'M64 80C64 56 82 44 100 44C118 44 136 56 136 80C136 96 126 112 100 132C74 112 64 96 64 80Z',
+          /* 7 pera */
+          'M68 70C68 52 82 42 100 42C118 42 132 52 132 70C132 88 140 104 130 116C124 126 112 130 100 130C88 130 76 126 70 116C60 104 68 88 68 70Z',
+          /* 8 queixo marcado */
+          'M64 72C64 52 78 42 100 42C122 42 136 52 136 72V94L128 116Q120 130 100 130Q80 130 72 116L64 94Z'
         ];
       
         // ---------- Monta o avatar completo ----------
         function svgAvatar(c, vb = '0 0 200 200') {
           const p = PELES[c.pele], hc = CORES_CABELO[c.corCabelo], rc = CORES_ROUPA[c.corRoupa], H = CABELOS[c.cabelo];
           const cobre = CHAPEUS.includes(c.acess);
-          const CLIP_CHAPEU = '<defs><clipPath id="nwSemChapeu"><path d="M0 200V96H42Q44 78 56 70H144Q156 78 158 96H200V200Z"/></clipPath></defs>';
+          const CLIP_CHAPEU = '<defs><clipPath id="nwSemChapeu"><path d="M0 60H200V200H0Z"/></clipPath></defs>';
           const sh = x => cobre ? `<g clip-path="url(#nwSemChapeu)">${x}</g>` : x;
           const orelha = x => `<circle cx="${x}" cy="94" r="8" fill="${p}"/><circle cx="${x}" cy="94" r="4" fill="#ff5a7a" fill-opacity=".22"/>`;
           return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">`
@@ -696,20 +739,20 @@
             + `<rect x="88" y="110" width="24" height="36" fill="${p}"/><ellipse cx="100" cy="129" rx="12" ry="7" fill="#000" fill-opacity=".14"/>`
             + ROUPAS[c.roupa](rc, p)
             + orelha(64) + orelha(136)
-            + `<path d="${FACES[c.formato]}" fill="${p}"/>`
+            + `<path d="${FACES[c.formato]}" fill="${p}" stroke="${tom(p, -.1)}" stroke-width="1.2" stroke-linejoin="round"/>`
             + `<ellipse cx="86" cy="58" rx="11" ry="5" fill="#fff" fill-opacity=".13" transform="rotate(-18 86 58)"/>`
             + `<circle cx="76" cy="104" r="6.5" fill="#ff5a7a" fill-opacity=".22"/><circle cx="124" cy="104" r="6.5" fill="#ff5a7a" fill-opacity=".22"/>`
             + DETALHES[c.detalhe]()
             + `<path d="M101 93Q104 100 102 103" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="2.2" stroke-linecap="round"/><path d="M96 104.5Q100 107.5 104 104.5" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2.2" stroke-linecap="round"/>`
             + `<g transform="translate(84 88)">${OLHOS[c.olhos](0)}</g><g transform="translate(116 88)">${OLHOS[c.olhos](1)}</g>`
             + `<g transform="translate(84 73)">${SOBRANCELHAS[c.sobrancelha]}</g><g transform="translate(116 73) scale(-1 1)">${SOBRANCELHAS[c.sobrancelha]}</g>`
-            + BARBAS[c.barba](hc) + BOCAS[c.boca] + sh(H.front(hc, FACES[c.formato])) + OCULOS[c.oculos] + ACESS[c.acess]
+            + BARBAS[c.barba](hc, p, FACES[c.formato]) + BOCAS[c.boca] + sh(H.front(hc, FACES[c.formato])) + OCULOS[c.oculos] + ACESS[c.acess]
             + '</svg>';
         }
       
         // ---------- Nomes (dicas ao passar o mouse e leitores de tela) ----------
         const NOMES = {
-          formato: ['Redondo', 'Oval', 'Quadrado', 'Coração', 'Bochechudo'],
+          formato: ['Redondo', 'Oval', 'Quadrado', 'Coração', 'Bochechudo', 'Alongado', 'Diamante', 'Pera', 'Queixo marcado'],
           detalhe: ['Nenhum', 'Sardas', 'Vitiligo', 'Sinal', 'Protetor colorido', 'Bochechas coradas', 'Covinhas', 'Estrelinhas', 'Glitter'],
           olhos: ['Clássico', 'Sorridente', 'Estrelinha', 'Bolinha', 'Piscadinha', 'Cílios', 'Chocolate', 'Apaixonado', 'Olhão', 'Arco-íris', 'Sonolento'],
           sobrancelha: ['Fina', 'Grossa', 'Arqueada', 'Sem sobrancelha', 'Surpresa', 'Reta', 'Triste', 'Brava'],
@@ -718,7 +761,7 @@
             'Chanel', 'Longo liso', 'Rabo de cavalo', 'Coques duplos', 'Topete', 'Cachos curtos', 'Franja de lado', 'Moicano', 'Undercut', 'Longo ondulado',
             'Social', 'Degradê', 'Flat top', 'Espetado', 'Crespo curto', 'Rente com risco', 'Para trás', 'Coque masculino', 'Cacheado com fade', 'Franja francesa', 'Mullet', 'Trancinhas rente', 'Bagunçado', 'Longo com coque alto', 'Franja cortininha',
             'Cachos longos', 'Cacheado volumoso', 'Cacheado com franja', 'Dois puffs', 'Bob cacheado', 'Cacheado de lado', 'Rabo cacheado', 'Twist-out', 'Chiquinhas cacheadas'],
-          barba: ['Sem barba', 'Bigode', 'Barba rala', 'Barba cheia', 'Cavanhaque', 'Costeletas', 'Barba longa'],
+          barba: ['Sem barba', 'Bigode', 'Barba rala', 'Barba cheia', 'Cavanhaque', 'Costeletas', 'Barba longa', 'Bigode guidão', 'Barba de contorno', 'Pera', 'Barba grisalha'],
           oculos: ['Sem óculos', 'Redondo', 'Quadrado', 'Escuro', 'Sol azul-mar', 'Sol coração', 'Gatinho', 'Aviador', 'Hexagonal'],
           acess: ['Nenhum', 'Fone de música', 'Boné com notinha', 'Laço', 'Florzinha', 'Chapéu de palha', 'Hibisco', 'Colar de conchas', 'Aparelho auditivo',
             'Brincos de argola', 'Bandana', 'Coroa de flores', 'Gorro com pompom', 'Headset', 'Concha no cabelo',
