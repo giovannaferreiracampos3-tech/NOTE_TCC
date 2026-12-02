@@ -263,10 +263,31 @@
           caixa.classList.add('bb-hero');
           const topo = el('div', 'bb-hero-topo');
           while (caixa.firstChild) topo.appendChild(caixa.firstChild);
+      
+          // Notinha dentro de uma boia
+          const img = topo.querySelector('img');
+          if (img) { const boia = el('span', 'bb-boia'); img.replaceWith(boia); boia.appendChild(img); }
+      
+          // botão principal: leva direto ao catálogo
+          const texto = topo.querySelector('div');
+          if (texto) {
+            const cta = el('a', 'bb-btn bb-cta');
+            cta.href = '#/explorar';
+            cta.append(icone('ph-compass'), document.createTextNode('Explorar partituras'));
+            texto.appendChild(cta);
+          }
+      
           const numeros = el('ul', 'bb-numeros'), faixa = el('div', 'bb-faixa');
           numeros.setAttribute('aria-label', 'Números da biblioteca');
           numeros.hidden = true; faixa.hidden = true;
-          caixa.append(topo, numeros, faixa);
+      
+          // cenário: ondas, areia e notas (só decoração, atrás do conteúdo)
+          const mar = el('div', 'bb-mar'), notas = el('div', 'bb-notas');
+          mar.setAttribute('aria-hidden', 'true'); notas.setAttribute('aria-hidden', 'true');
+          ['bb-onda1', 'bb-onda2', 'bb-onda3', 'bb-areia'].forEach(c => mar.appendChild(el('span', c)));
+          ['♪', '♫', '♩', '♬', '♪'].forEach(n => notas.appendChild(el('span', '', n)));
+      
+          caixa.append(mar, notas, topo, numeros, faixa);
           return caixa;
         }
       
@@ -282,23 +303,23 @@
           requestAnimationFrame(passo);
         }
       
-        function criarFila(itens, volta, escondida) {
-          const fila = el('div', 'bb-fila' + (volta ? ' volta' : ''));
-          if (escondida) fila.setAttribute('aria-hidden', 'true');
-          fila.style.setProperty('--dur', Math.max(40, itens.length * 5) + 's');
-          [...itens, ...itens].forEach((m, i) => {
+        function criarFila(itens) {
+          let base = itens.slice();
+          while (base.length < 10) base = base.concat(itens);   // garante que a faixa sempre preenche a largura
+          const fila = el('div', 'bb-fila');
+          fila.style.setProperty('--dur', Math.max(60, base.length * 7) + 's');
+          [...base, ...base].forEach((m, i) => {
             const a = el('a', 'bb-folha');
             a.href = '#/material/' + m.id;
-            const copia = i >= itens.length;
-            if (escondida || copia) { a.tabIndex = -1; if (copia) a.setAttribute('aria-hidden', 'true'); }
+            if (i >= base.length) { a.tabIndex = -1; a.setAttribute('aria-hidden', 'true'); }
             a.setAttribute('aria-label', m.titulo + (m.compositor ? ' – ' + m.compositor : ''));
             const papel = el('span', 'bb-papel'), im = el('img');
             im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.draggable = false;
             im.onerror = () => im.remove();
             im.src = urlSegura(m.urlPrevia);
             papel.appendChild(im);
-            const leg = el('span', 'bb-legenda'), b = el('b', '', m.titulo);
-            leg.append(b, document.createTextNode(m.compositor ? ' · ' + m.compositor : ''));
+            const leg = el('span', 'bb-legenda');
+            leg.append(el('b', '', m.titulo), document.createTextNode(m.compositor ? ' · ' + m.compositor : ''));
             a.append(papel, leg);
             fila.appendChild(a);
           });
@@ -308,10 +329,9 @@
         function preencherFaixa(faixa, itens) {
           faixa.textContent = '';
           const com = itens.filter(m => urlSegura(m.urlPrevia));
-          if (com.length < 4) { faixa.hidden = true; return; }
+          if (com.length < 3) { faixa.hidden = true; return; }
           faixa.hidden = false;
-          faixa.appendChild(criarFila(com, false, false));
-          faixa.appendChild(criarFila(com.slice().reverse(), true, true));
+          faixa.appendChild(criarFila(com));
         }
       
         function preencherHero(caixa, f, rec, vit) {
@@ -332,7 +352,12 @@
             nums.appendChild(li);
             contar(s, n, mais);
           });
-          if (vit && Array.isArray(vit.itens)) preencherFaixa(faixa, vit.itens); else faixa.hidden = true;
+          // a faixa mostra peças diferentes das que aparecem em "Adicionados recentemente"
+          const todas = vit && Array.isArray(vit.itens) ? vit.itens : [];
+          const jaNaTela = new Set(rec && rec.itens ? rec.itens.map(m => m.id) : []);
+          let lista = todas.filter(m => !jaNaTela.has(m.id));
+          if (lista.length < 8) lista = todas;
+          if (lista.length) preencherFaixa(faixa, lista); else faixa.hidden = true;
         }
       
         // ---------- INÍCIO ----------
@@ -348,23 +373,30 @@
             carregarFiltros(),
             api('/materiais?dificuldade=iniciante&limite=6').catch(() => null),
             api('/materiais?ordem=recentes&limite=6').catch(er => er),
-            api('/materiais?formato=pdf&limite=24').catch(() => null)
+            api('/materiais?formato=pdf&limite=30').catch(() => null)
           ]);
           if (meu !== ticket) return;
       
           if (hero) preencherHero(hero, f, rec, vit);
       
           if (f.instrumentos.length) {
-            const vistos = new Set();
-            f.instrumentos
-              .filter(n => { const k = instrPt(n); if (vistos.has(k)) return false; vistos.add(k); return true; })
-              .slice(0, 16)
-              .forEach(nome => {
-                const b = el('button', 'bb-chip'); b.type = 'button';
-                b.append(icone('ph ' + ICONE_GRUPO[grupo(nome)]), document.createTextNode(instrPt(nome)));
-                b.onclick = () => ir('#/explorar?instrumento=' + encodeURIComponent(nome));
-                chips.appendChild(b);
-              });
+            const PREF = ['Piano', 'Violão/guitarra', 'Violino', 'Voz', 'Flauta', 'Violoncelo', 'Órgão', 'Cravo', 'Alaúde', 'Clarinete', 'Trompete', 'Oboé', 'Fagote', 'Trompa'];
+            const vistos = new Set(), lista = [];
+            f.instrumentos.forEach(n => { const k = instrPt(n); if (!vistos.has(k)) { vistos.add(k); lista.push([k, n]); } });
+            const pos = k => { const i = PREF.indexOf(k); return i < 0 ? 99 : i; };
+            lista.sort((a, b) => pos(a[0]) - pos(b[0]) || a[0].localeCompare(b[0], 'pt-BR'));
+            lista.slice(0, 10).forEach(([rotulo, nome]) => {
+              const b = el('button', 'bb-chip'); b.type = 'button';
+              b.append(icone('ph ' + ICONE_GRUPO[grupo(nome)]), document.createTextNode(rotulo));
+              b.onclick = () => ir('#/explorar?instrumento=' + encodeURIComponent(nome));
+              chips.appendChild(b);
+            });
+            if (lista.length > 10) {
+              const b = el('button', 'bb-chip'); b.type = 'button';
+              b.append(icone('ph ph-squares-four'), document.createTextNode('Ver todos (' + lista.length + ')'));
+              b.onclick = () => ir('#/explorar');
+              chips.appendChild(b);
+            }
             $('#bbSecInstrumentos').hidden = false;
           }
           if (ini && ini.itens && ini.itens.length) {
