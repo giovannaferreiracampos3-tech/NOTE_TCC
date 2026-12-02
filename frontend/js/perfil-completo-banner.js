@@ -19,6 +19,16 @@
   
     function aplicarCor(banner, cor) { banner.style.setProperty('--c', cor); }
   
+    // Usa o próprio avatar como fundo: as bordas dele se estendem pelos lados do banner
+    function fundoAvatar(banner, avatar, src) {
+      ['esq', 'dir'].forEach(l => {
+        let d = banner.querySelector('.pc-bgx.' + l);
+        if (!avatar) { if (d) d.remove(); return; }
+        if (!d) { d = document.createElement('div'); d.className = 'pc-bgx ' + l; banner.insertBefore(d, banner.firstChild); }
+        d.style.backgroundImage = 'url("' + src + '")';
+      });
+    }
+  
     function contar() {
       if (contou) return;
       contou = true;
@@ -120,6 +130,7 @@
       banner.classList.toggle('modo-foto', !avatar);
       aplicarCor(banner, avatar ? (perfil.bannerCor || COR_PADRAO_AVATAR) : (corSalva(perfil) || COR_PADRAO_FOTO));
   
+      fundoAvatar(banner, avatar, $('pcFoto').src);
       montarPaleta(banner, perfil, api);
       montarCompartilhar(perfil);
   
@@ -127,13 +138,6 @@
       if (av && !av.dataset.vivo) {
         av.dataset.vivo = '1';
         av.addEventListener('click', e => notinhas(e, banner));
-        banner.addEventListener('mousemove', e => {          // leve efeito de profundidade no avatar
-          if (!banner.classList.contains('modo-avatar')) return;
-          const r = banner.getBoundingClientRect();
-          banner.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5) * 10 + 'px');
-          banner.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5) * 6 + 'px');
-        });
-        banner.addEventListener('mouseleave', () => { banner.style.setProperty('--px', '0px'); banner.style.setProperty('--py', '0px'); });
       }
       if (!perfil.restrito) contar();
     };
