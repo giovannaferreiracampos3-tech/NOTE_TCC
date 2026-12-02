@@ -88,18 +88,24 @@ module.exports = function (db) {
     res.json(rows);
   }));
 
-  // ---------- STORIES ATIVOS DE TODOS (a tela da comunidade vem na próxima etapa) ----------
-  router.get('/ativos', seguro(async (req, res) => {
-    const eu = exigir(req, res); if (!eu) return;
-    const { rows } = await db.query(
-      `SELECT s.id_story AS id, s.modelo, s.dados, s.criado_em AS "criadoEm", ${SEGUNDOS} AS "segundosRestantes",
-              u.id_usuario AS "idUsuario", u.nome AS autor, u.foto AS "autorFoto",
-              (s.id_usuario = $1) AS meu
-       FROM stories s JOIN usuarios u ON u.id_usuario = s.id_usuario
-       WHERE s.criado_em > now() - INTERVAL '24 hours'
-       ORDER BY s.criado_em DESC LIMIT 100`, [eu]);
-    res.json(rows);
-  }));
+    // ---------- STORIES ATIVOS: os meus + de quem eu sigo ----------
+    router.get('/ativos', seguro(async (req, res) => {
+        const eu = exigir(req, res); if (!eu) return;
+        const { rows } = await db.query(
+          `SELECT s.id_story AS id, s.modelo, s.dados, s.criado_em AS "criadoEm", ${SEGUNDOS} AS "segundosRestantes",
+                  u.id_usuario AS "idUsuario", u.nome AS autor, u.foto AS "autorFoto",
+                  (s.id_usuario = $1) AS meu
+           FROM stories s JOIN usuarios u ON u.id_usuario = s.id_usuario
+           WHERE s.criado_em > now() - INTERVAL '24 hours'
+             AND (
+               s.id_usuario = $1
+               OR s.id_usuario IN (
+                 SELECT id_seguido FROM seguidores WHERE id_seguidor = $1
+               )
+             )
+           ORDER BY s.criado_em DESC LIMIT 100`, [eu]);
+        res.json(rows);
+      }));
 
     // ---------- APAGAR MEU STORY ----------
     router.delete('/:id', seguro(async (req, res) => {
