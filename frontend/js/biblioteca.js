@@ -83,7 +83,7 @@
       
         function vazio(box, msg, link) {
           const v = el('div', 'bb-vazio'), i = el('img');
-          i.src = '../img/nota.png'; i.alt = 'Notinha';
+          i.src = '../img/notinha-part.png'; i.alt = 'Notinha';
           v.append(i, el('p', '', msg));
           if (link) { const a = el('a', 'bb-btn primario', link[0]); a.href = link[1]; v.appendChild(a); }
           box.appendChild(v);
@@ -273,7 +273,7 @@
           if (texto) {
             const cta = el('a', 'bb-btn bb-cta');
             cta.href = '#/explorar';
-            cta.append(icone('ph-compass'), document.createTextNode('Explorar partituras'));
+            cta.append(icone('ph-compass'), document.createTextNode('Explorar partituras'), icone('ph-arrow-right'));
             texto.appendChild(cta);
           }
       
