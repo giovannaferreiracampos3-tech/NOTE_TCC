@@ -727,18 +727,29 @@
           'M64 72C64 52 78 42 100 42C122 42 136 52 136 72V94L128 116Q120 130 100 130Q80 130 72 116L64 94Z'
         ];
       
+        /* Encaixe por formato: largura do cabelo, posição das orelhas e largura do pescoço seguem o rosto */
+        const FACE_SX = [1.03, .94, 1.03, 1.05, 1.08, .89, .97, .96, 1];
+        const EAR_X = [64, 67, 63.5, 64, 62, 69.5, 66, 65.5, 64];
+        const NECK_HW = [12, 11, 12, 11, 13, 10, 11, 12, 12];
+      
         // ---------- Monta o avatar completo ----------
         function svgAvatar(c, vb = '0 0 200 200') {
           const p = PELES[c.pele], hc = CORES_CABELO[c.corCabelo], rc = CORES_ROUPA[c.corRoupa], H = CABELOS[c.cabelo];
           const cobre = CHAPEUS.includes(c.acess);
           const CLIP_CHAPEU = '<defs><clipPath id="nwSemChapeu"><path d="M0 60H200V200H0Z"/></clipPath></defs>';
-          const sh = x => cobre ? `<g clip-path="url(#nwSemChapeu)">${x}</g>` : x;
+          const fi = c.formato, sx = FACE_SX[fi] ?? 1, ex = EAR_X[fi] ?? 64, hw = NECK_HW[fi] ?? 12;
+          const ajuste = x => sx === 1 ? x : `<g transform="translate(100 0) scale(${sx} 1) translate(-100 0)">${x}</g>`;
+          const sh = x => cobre ? `<g clip-path="url(#nwSemChapeu)">${ajuste(x)}</g>` : ajuste(x);
+          /* pescoço: alarga até o ombro e a sombra do queixo segue o formato do rosto */
+          const pescoco = `<defs><clipPath id="nwPescoco"><path d="M${100 - hw} 106V134Q${100 - hw} 142 ${91 - hw} 148H${109 + hw}Q${100 + hw} 142 ${100 + hw} 134V106Z"/></clipPath></defs>`
+            + `<path d="M${100 - hw} 106V134Q${100 - hw} 142 ${91 - hw} 148H${109 + hw}Q${100 + hw} 142 ${100 + hw} 134V106Z" fill="${p}"/>`
+            + `<g clip-path="url(#nwPescoco)"><path d="${FACES[fi]}" transform="translate(0 9)" fill="#000" fill-opacity=".15"/></g>`;
           const orelha = x => `<circle cx="${x}" cy="94" r="8" fill="${p}"/><circle cx="${x}" cy="94" r="4" fill="#ff5a7a" fill-opacity=".22"/>`;
           return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">`
             + fundoSvg(c.fundo) + (cobre ? CLIP_CHAPEU : '') + sh(H.back(hc, FACES[c.formato]))
-            + `<rect x="88" y="110" width="24" height="36" fill="${p}"/><ellipse cx="100" cy="129" rx="12" ry="7" fill="#000" fill-opacity=".14"/>`
+            + pescoco
             + ROUPAS[c.roupa](rc, p)
-            + orelha(64) + orelha(136)
+            + orelha(ex) + orelha(200 - ex)
             + `<path d="${FACES[c.formato]}" fill="${p}" stroke="${tom(p, -.1)}" stroke-width="1.2" stroke-linejoin="round"/>`
             + `<ellipse cx="86" cy="58" rx="11" ry="5" fill="#fff" fill-opacity=".13" transform="rotate(-18 86 58)"/>`
             + `<circle cx="76" cy="104" r="6.5" fill="#ff5a7a" fill-opacity=".22"/><circle cx="124" cy="104" r="6.5" fill="#ff5a7a" fill-opacity=".22"/>`
