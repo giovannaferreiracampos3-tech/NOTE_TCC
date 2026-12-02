@@ -640,6 +640,9 @@ app.use('/api/journal', require('./journalApi')(db, transporter));
 app.use('/api/stories', require('./storiesApi')(db));
 app.use('/api/perfil', require('./perfilApi')(db));
 
+// Biblioteca Musical (catálogo, favoritos, histórico, compositores)
+app.use('/api/biblioteca', require('./bibliotecaApi')(db));
+
 // Imagens de capa dos artigos publicados
 app.use('/uploads', express.static(require('path').join(__dirname, 'uploads')));
 
