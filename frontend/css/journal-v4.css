@@ -288,3 +288,5 @@ body.dark-mode .jr-modal-caixa .jr-erro{color:#fca5a5}
 .jr .st-item:hover .st-ring{transform:translateY(-2px)}
 .jr .st-ring{transition:transform .15s}
 @media(prefers-reduced-motion:reduce){.jr .st-ring{transition:none}}
+
+.jr-nome-link:hover{text-decoration:underline}

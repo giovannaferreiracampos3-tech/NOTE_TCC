@@ -651,7 +651,11 @@ function formResposta(cm, paiId) {
 
 function comentarioItem(cm, paiId) {
   const it = el('div', 'jr-coment' + (paiId ? ' jr-resposta' : '')), corpo = el('div', 'jr-coment-corpo'), topo = el('div', 'jr-coment-topo');
-  topo.append(el('b', '', '@' + cm.autor), el('span', '', dataBR(cm.data)));
+    // Nome clicável: leva ao perfil completo (o meu, ou o de quem comentou)
+    const nomeLink = el('a', 'jr-nome-link', '@' + cm.autor);
+    nomeLink.href = cm.meu ? 'perfil-completo.html' : 'perfil-completo.html?u=' + encodeURIComponent(cm.idAutor);
+    const nomeB = el('b'); nomeB.appendChild(nomeLink);
+    topo.append(nomeB, el('span', '', dataBR(cm.data)));
   if (a.origem !== 'equipe' && cm.autor === a.autor) topo.insertBefore(el('span', 'jr-selo', 'Autor'), topo.children[1]);
   if (cm.meu || a.meu || ehEquipe) { // autor, dono do artigo ou equipe
     const x = el('button', 'jr-mini'); x.type = 'button'; x.title = 'Apagar comentário'; x.setAttribute('aria-label', 'Apagar comentário'); x.appendChild(el('i', 'ph ph-trash'));

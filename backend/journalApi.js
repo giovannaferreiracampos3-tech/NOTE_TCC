@@ -220,6 +220,7 @@ module.exports = function (db, transporter) {
       ...formatar(linhas[0], eu), blocos: lerJson(linhas[0].blocos), ...(await reacoesDe(id, eu)),
       comentarios: coms.map(c => ({
         id: c.id, texto: c.texto, data: c.data, autor: c.autor, autorFoto: c.autorFoto || null,
+        idAutor: c.idAutor,
         respostaId: c.respostaId || null, meu: !!eu && Number(c.idAutor) === eu
       }))
     });
