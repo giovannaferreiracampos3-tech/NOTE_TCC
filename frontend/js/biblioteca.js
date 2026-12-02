@@ -15,17 +15,26 @@
         const POR_PAGINA = 24;
       
         // Os dados do Mutopia vêm em inglês. Aqui só traduzimos o que aparece na tela; os filtros continuam usando o valor original.
+        // (aceita plural: "Bassoons", "French Horns", "Oboes"...)
         const INSTRUMENTOS_PT = [
           [/string quartet/gi, 'Quarteto de cordas'], [/string orchestra/gi, 'Orquestra de cordas'], [/trombone quartet/gi, 'Quarteto de trombones'],
-          [/\bvoice\b/gi, 'Voz'], [/\bguitar\b/gi, 'Violão/guitarra'], [/\bviolin\b/gi, 'Violino'], [/\bcello\b/gi, 'Violoncelo'],
-          [/\bdouble bass\b/gi, 'Contrabaixo'], [/\bflute\b/gi, 'Flauta'], [/\brecorder\b/gi, 'Flauta doce'], [/\boboe\b/gi, 'Oboé'],
-          [/\bclarinet\b/gi, 'Clarinete'], [/\bbassoon\b/gi, 'Fagote'], [/\bhorn\b/gi, 'Trompa'], [/\btrumpet\b/gi, 'Trompete'],
-          [/\bharp\b/gi, 'Harpa'], [/\borgan\b/gi, 'Órgão'], [/\bharpsichord\b/gi, 'Cravo'], [/\blute\b/gi, 'Alaúde'],
-          [/\bmandolin\b/gi, 'Bandolim'], [/\baccordion\b/gi, 'Acordeão'], [/\bsaxophone\b/gi, 'Saxofone'], [/\bchoir\b/gi, 'Coro'],
-          [/\borchestra\b/gi, 'Orquestra'], [/\bpercussion\b/gi, 'Percussão'], [/\bkeyboard\b/gi, 'Teclado']
+          [/\bvoices?\b/gi, 'Voz'], [/\bguitars?\b/gi, 'Violão/guitarra'], [/\bviolins?\b/gi, 'Violino'], [/\bviolas?\b/gi, 'Viola'],
+          [/\bcellos?\b/gi, 'Violoncelo'], [/\b(?:double basses?|contrabass(?:es)?)\b/gi, 'Contrabaixo'], [/\bflutes?\b/gi, 'Flauta'],
+          [/\brecorders?\b/gi, 'Flauta doce'], [/\boboes?\b/gi, 'Oboé'], [/\bclarinets?\b/gi, 'Clarinete'], [/\bbassoons?\b/gi, 'Fagote'],
+          [/\bfrench horns?\b/gi, 'Trompa'], [/\bhorns?\b/gi, 'Trompa'], [/\btrumpets?\b/gi, 'Trompete'], [/\btrombones?\b/gi, 'Trombone'],
+          [/\btubas?\b/gi, 'Tuba'], [/\bharps?\b/gi, 'Harpa'], [/\borgans?\b/gi, 'Órgão'], [/\bharpsichords?\b/gi, 'Cravo'],
+          [/\blutes?\b/gi, 'Alaúde'], [/\bmandolins?\b/gi, 'Bandolim'], [/\baccordions?\b/gi, 'Acordeão'], [/\bsaxophones?\b/gi, 'Saxofone'],
+          [/\bchoir\b/gi, 'Coro'], [/\borchestra\b/gi, 'Orquestra'], [/\bpercussion\b/gi, 'Percussão'], [/\btimpani\b/gi, 'Tímpanos'],
+          [/\bkeyboard\b/gi, 'Teclado'], [/\bduet\b/gi, 'Dueto'], [/\bin (?=[A-G]\b)/g, 'em ']
         ];
-        const ESTILOS_PT = { baroque: 'Barroco', classical: 'Clássico', romantic: 'Romântico', renaissance: 'Renascimento', modern: 'Moderno', folk: 'Folclórico', hymn: 'Hino', medieval: 'Medieval' };
-        const instrPt = t => INSTRUMENTOS_PT.reduce((acc, [re, pt]) => acc.replace(re, pt), String(t || ''));
+        const ESTILOS_PT = { baroque: 'Barroco', classical: 'Clássico', romantic: 'Romântico', renaissance: 'Renascimento', modern: 'Moderno', folk: 'Folclórico', hymn: 'Hino', medieval: 'Medieval', jazz: 'Jazz' };
+        const instrPt = t => INSTRUMENTOS_PT.reduce((acc, [re, pt]) => acc.replace(re, pt),
+          String(t || '').replace(/(^|[\s,(])'+(?=[A-Za-z])/g, '$1'));   // tira o apóstrofo de "'Cello"
+        const instrCurto = t => {
+          const s = instrPt(t);
+          if (s.length <= 42) return s;
+          return /orquestra/i.test(s) ? 'Orquestra' : s.slice(0, 40).replace(/[,\s]+\S*$/, '') + '…';
+        };
         const estiloPt = t => ESTILOS_PT[String(t || '').trim().toLowerCase()] || t;
       
         const FONTES = { mutopia: 'Mutopia Project', openscore: 'OpenScore', notewave: 'NoteWave' };
@@ -50,6 +59,7 @@
         const logado = () => !!localStorage.getItem('token');
         const urlSegura = u => (typeof u === 'string' && /^https?:\/\//i.test(u) ? u : '');
         const dataBR = iso => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+        const semMovimento = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       
         function toast(msg) {
           const t = el('div', 'bb-toast', msg);
@@ -186,7 +196,11 @@
           corpo.append(h, el('p', 'bb-autor', m.compositor || 'Compositor não informado'));
       
           const tags = el('div', 'bb-tags');
-          if (m.instrumento) tags.appendChild(el('span', 'bb-tag', instrPt(m.instrumento)));
+          if (m.instrumento) {
+            const t = el('span', 'bb-tag', instrCurto(m.instrumento));
+            t.title = instrPt(m.instrumento);
+            tags.appendChild(t);
+          }
           if (m.estilo) tags.appendChild(el('span', 'bb-tag', estiloPt(m.estilo)));
           if (m.dificuldade) tags.appendChild(el('span', 'bb-tag dif-' + m.dificuldade, DIFICULDADES[m.dificuldade] || m.dificuldade));
           if (tags.children.length) corpo.appendChild(tags);
@@ -239,28 +253,118 @@
           await carregar();
         }
       
+        // ---------- VITRINE (números + faixa de partituras) ----------
+        // Transforma o bloco de boas-vindas que já existe no HTML: nada muda no .html.
+        function montarHero() {
+          const caixa = $('#v-home .bb-boasvindas');
+          if (!caixa) return null;
+          if (caixa.dataset.pronto) return caixa;
+          caixa.dataset.pronto = '1';
+          caixa.classList.add('bb-hero');
+          const topo = el('div', 'bb-hero-topo');
+          while (caixa.firstChild) topo.appendChild(caixa.firstChild);
+          const numeros = el('ul', 'bb-numeros'), faixa = el('div', 'bb-faixa');
+          numeros.setAttribute('aria-label', 'Números da biblioteca');
+          numeros.hidden = true; faixa.hidden = true;
+          caixa.append(topo, numeros, faixa);
+          return caixa;
+        }
+      
+        function contar(alvoEl, alvo, mais) {
+          const fmt = n => n.toLocaleString('pt-BR') + (mais ? '+' : '');
+          if (semMovimento()) { alvoEl.textContent = fmt(alvo); return; }
+          const t0 = performance.now(), dur = 1000;
+          const passo = t => {
+            const p = Math.min(1, (t - t0) / dur);
+            alvoEl.textContent = (p < 1 ? Math.round(alvo * (1 - Math.pow(1 - p, 3))).toLocaleString('pt-BR') : fmt(alvo));
+            if (p < 1) requestAnimationFrame(passo);
+          };
+          requestAnimationFrame(passo);
+        }
+      
+        function criarFila(itens, volta, escondida) {
+          const fila = el('div', 'bb-fila' + (volta ? ' volta' : ''));
+          if (escondida) fila.setAttribute('aria-hidden', 'true');
+          fila.style.setProperty('--dur', Math.max(40, itens.length * 5) + 's');
+          [...itens, ...itens].forEach((m, i) => {
+            const a = el('a', 'bb-folha');
+            a.href = '#/material/' + m.id;
+            const copia = i >= itens.length;
+            if (escondida || copia) { a.tabIndex = -1; if (copia) a.setAttribute('aria-hidden', 'true'); }
+            a.setAttribute('aria-label', m.titulo + (m.compositor ? ' – ' + m.compositor : ''));
+            const papel = el('span', 'bb-papel'), im = el('img');
+            im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.draggable = false;
+            im.onerror = () => im.remove();
+            im.src = urlSegura(m.urlPrevia);
+            papel.appendChild(im);
+            const leg = el('span', 'bb-legenda'), b = el('b', '', m.titulo);
+            leg.append(b, document.createTextNode(m.compositor ? ' · ' + m.compositor : ''));
+            a.append(papel, leg);
+            fila.appendChild(a);
+          });
+          return fila;
+        }
+      
+        function preencherFaixa(faixa, itens) {
+          faixa.textContent = '';
+          const com = itens.filter(m => urlSegura(m.urlPrevia));
+          if (com.length < 4) { faixa.hidden = true; return; }
+          faixa.hidden = false;
+          faixa.appendChild(criarFila(com, false, false));
+          faixa.appendChild(criarFila(com.slice().reverse(), true, true));
+        }
+      
+        function preencherHero(caixa, f, rec, vit) {
+          const nums = caixa.querySelector('.bb-numeros'), faixa = caixa.querySelector('.bb-faixa');
+          nums.textContent = '';
+          const total = rec && !(rec instanceof Error) ? rec.total : 0;
+          const nInstr = new Set((f.instrumentos || []).map(instrPt)).size;
+          const nComp = (f.compositores || []).length;
+          const dados = [
+            [total, 'partituras', false],
+            [nComp, 'compositores', nComp >= 600],
+            [nInstr, 'instrumentos', false]
+          ].filter(d => d[0] > 0);
+          nums.hidden = !dados.length;
+          dados.forEach(([n, rotulo, mais]) => {
+            const li = el('li'), s = el('strong', '0');
+            li.append(s, el('span', '', rotulo));
+            nums.appendChild(li);
+            contar(s, n, mais);
+          });
+          if (vit && Array.isArray(vit.itens)) preencherFaixa(faixa, vit.itens); else faixa.hidden = true;
+        }
+      
         // ---------- INÍCIO ----------
         async function home() {
           ver('home'); const meu = ++ticket; campoQ.value = '';
+          const hero = montarHero();
           const chips = $('#bbInstrumentos'), comecar = $('#bbComecar'), recentes = $('#bbRecentes');
           chips.textContent = ''; comecar.textContent = ''; recentes.textContent = '';
           $('#bbSecInstrumentos').hidden = true; $('#bbSecComecar').hidden = true;
           recentes.appendChild(el('p', 'bb-carregando', 'Carregando…'));
       
-          const [f, ini, rec] = await Promise.all([
+          const [f, ini, rec, vit] = await Promise.all([
             carregarFiltros(),
             api('/materiais?dificuldade=iniciante&limite=6').catch(() => null),
-            api('/materiais?ordem=recentes&limite=6').catch(er => er)
+            api('/materiais?ordem=recentes&limite=6').catch(er => er),
+            api('/materiais?formato=pdf&limite=24').catch(() => null)
           ]);
           if (meu !== ticket) return;
       
+          if (hero) preencherHero(hero, f, rec, vit);
+      
           if (f.instrumentos.length) {
-            f.instrumentos.slice(0, 16).forEach(nome => {
-              const b = el('button', 'bb-chip'); b.type = 'button';
-              b.append(icone('ph ' + ICONE_GRUPO[grupo(nome)]), document.createTextNode(instrPt(nome)));
-              b.onclick = () => ir('#/explorar?instrumento=' + encodeURIComponent(nome));
-              chips.appendChild(b);
-            });
+            const vistos = new Set();
+            f.instrumentos
+              .filter(n => { const k = instrPt(n); if (vistos.has(k)) return false; vistos.add(k); return true; })
+              .slice(0, 16)
+              .forEach(nome => {
+                const b = el('button', 'bb-chip'); b.type = 'button';
+                b.append(icone('ph ' + ICONE_GRUPO[grupo(nome)]), document.createTextNode(instrPt(nome)));
+                b.onclick = () => ir('#/explorar?instrumento=' + encodeURIComponent(nome));
+                chips.appendChild(b);
+              });
             $('#bbSecInstrumentos').hidden = false;
           }
           if (ini && ini.itens && ini.itens.length) {
