@@ -9,6 +9,12 @@
     const token = () => ls.getItem('token');
     const authHeaders = () => ({ Authorization: 'Bearer ' + token() });
 
+        // Página de perfil. Se o nome do arquivo for outro, é só trocar aqui.
+        const PERFIL_URL = window.NW_PERFIL_URL || 'perfil.html';
+        const urlPerfil = grupo => grupo.meu
+          ? PERFIL_URL                                              // meu perfil
+          : PERFIL_URL + '?id=' + encodeURIComponent(grupo.idUsuario); // perfil de outra pessoa
+
       // ---------- "já vi": guarda no navegador os ids dos stories vistos ----------
   const CHAVE_VISTOS = 'noteWave_storiesVistos';
   function lerVistos() {
@@ -169,6 +175,22 @@
         });
       });
       ov.querySelector('.st-x').addEventListener('click', fechar);
+      
+            // Clicar na foto ou no nome leva ao perfil (o meu ou o de quem postou)
+            const irPerfil = () => {
+                const url = urlPerfil(grupos[g]);   // pega o grupo atual antes de fechar
+                fechar();
+                location.href = url;
+              };
+              ['.st-av', '.st-info'].forEach(sel => {
+                const n = ov.querySelector(sel);
+                n.classList.add('st-link');
+                n.setAttribute('role', 'link');
+                n.tabIndex = 0;
+                n.addEventListener('click', irPerfil);
+                n.addEventListener('keydown', e => { if (e.key === 'Enter') irPerfil(); });
+              });
+              
       ov.addEventListener('click', e => { if (e.target === ov) fechar(); });
       document.addEventListener('keydown', teclas);
       mostra();

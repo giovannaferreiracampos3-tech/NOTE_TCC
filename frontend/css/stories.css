@@ -28,12 +28,13 @@
 .st-head { position: relative; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 6px 14px; }
 .st-av { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: #fff;
   border: 2px solid rgba(255, 255, 255, 0.8); }
+.st-link { cursor: pointer; }
 .st-info { flex: 1; min-width: 0; }
 .st-info strong { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-info small { font-size: 12px; opacity: 0.8; }
 .st-x { border: none; background: rgba(255, 255, 255, 0.18); color: #fff; width: 34px; height: 34px;
   border-radius: 50%; font-size: 16px; cursor: pointer; }
-
+  
 .st-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .st-zona { position: absolute; top: 70px; bottom: 64px; width: 50%; border: none; background: none;
   cursor: pointer; z-index: 2; }
