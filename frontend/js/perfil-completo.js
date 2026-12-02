@@ -101,11 +101,11 @@
           ? 'No NoteWave desde ' + new Date(perfil.desde).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
           : '';
         desenharTitulo();
-        $('pcSeq').textContent = perfil.sequencia;
-        $('pcMoedas').textContent = perfil.moedas;
-        $('pcRecorde').textContent = perfil.recorde;
-        $('pcSeqDesafios').textContent = perfil.sequenciaDesafios;
-        $('pcMedalhas').textContent = perfil.medalhas;
+        contar($('pcSeq'), perfil.sequencia);
+        contar($('pcMoedas'), perfil.moedas);
+        contar($('pcRecorde'), perfil.recorde);
+        contar($('pcSeqDesafios'), perfil.sequenciaDesafios);
+        contar($('pcMedalhas'), perfil.medalhas);
         desenharProgresso();
         desenharTags();
       }
@@ -122,6 +122,7 @@
       $('pcPriv').hidden = !perfil.souEu;
       if (perfil.souEu) $('pcSelPriv').value = perfil.privacidade || 'publico';
 
+      desenharCompletar();
       if (window.nwPerfilDesenhado) window.nwPerfilDesenhado(perfil, api);
     }
   
@@ -149,6 +150,7 @@
       bioEdit.hidden = true;
       $('pcBtnEditarBio').hidden = !perfil.souEu;
       mostrarBio();
+      desenharCompletar();
     }
     $('pcBioCancelar').addEventListener('click', fecharEdicao);
     bioTexto.addEventListener('input', atualizarContador);
@@ -185,6 +187,7 @@
     function fecharGostos() {
       gostosEdit.hidden = true;
       $('pcBtnGostos').hidden = !perfil.souEu;
+      desenharCompletar();
     }
   
     $('pcBtnGostos').addEventListener('click', async () => {
@@ -251,6 +254,121 @@
   
     // ---------------- abas e listas ----------------
     const lista = $('pcLista');
+
+        // ---------------- números que "contam" até o valor ----------------
+        function contar(el, fim) {
+            fim = Number(fim) || 0;
+            if (fim === 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = fim; return; }
+            const t0 = performance.now(), dur = 700;
+            (function passo(t) {
+              const p = Math.min(1, (t - t0) / dur);
+              el.textContent = Math.round(fim * (1 - Math.pow(1 - p, 3)));
+              if (p < 1) requestAnimationFrame(passo);
+            })(t0);
+          }
+      
+          // ---------------- card "Termine o seu perfil" (só no meu perfil) ----------------
+          function desenharCompletar() {
+            const antigo = $('pcCompletar'); if (antigo) antigo.remove();
+            const lateral = document.querySelector('.pc-lateral');
+            if (!perfil || !perfil.souEu || !lateral) return;
+      
+            const abrirGostos = () => $('pcBtnGostos').click();
+            const passos = [
+              { ok: !!perfil.bio, texto: 'Escrever sua bio', agir: () => $('pcBtnEditarBio').click() },
+              { ok: !!perfil.titulo, texto: 'Escolher seu título', agir: abrirGostos },
+              { ok: !!perfil.instrumento, texto: 'Escolher seu instrumento', agir: abrirGostos },
+              { ok: !!perfil.genero, texto: 'Escolher seu gênero favorito', agir: abrirGostos }
+            ];
+            const faltam = passos.filter(p => !p.ok);
+            if (!faltam.length) return;
+      
+            const feitos = passos.length - faltam.length;
+            const c = document.createElement('section'); c.id = 'pcCompletar'; c.className = 'pc-completar';
+            const h = document.createElement('h3'); h.textContent = 'Termine o seu perfil!';
+            const s = document.createElement('small'); s.textContent = 'Faltam ' + faltam.length + (faltam.length === 1 ? ' passo' : ' passos');
+            const tr = document.createElement('div'); tr.className = 'pc-completar-trilho';
+            const br = document.createElement('div'); br.className = 'pc-completar-barra';
+            tr.appendChild(br);
+            const ul = document.createElement('ul');
+            passos.forEach(p => {
+              const li = document.createElement('li'); li.className = p.ok ? 'ok' : '';
+              const i = document.createElement('i'); i.className = 'ph ' + (p.ok ? 'ph-check-circle' : 'ph-circle');
+              li.append(i, document.createTextNode(p.texto)); ul.appendChild(li);
+            });
+            const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Continuar';
+            b.addEventListener('click', () => {
+              document.querySelector('.pc-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+              faltam[0].agir();
+            });
+            c.append(h, s, tr, ul, b);
+            lateral.prepend(c);
+            requestAnimationFrame(() => { br.style.width = (feitos / passos.length * 100) + '%'; });
+          }
+      
+          // ---------------- cartão de compartilhar (foto + QR code) ----------------
+          function carregarQR() {
+            if (window.QRCode) return Promise.resolve();
+            return new Promise((ok, no) => {
+              const s = document.createElement('script');
+              s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+              s.onload = ok; s.onerror = no; document.head.appendChild(s);
+            });
+          }
+      
+          function abrirCartao() {
+            const u = new URL('perfil-completo.html', location.href); u.searchParams.set('u', perfil.id);
+            const link = u.href;
+            const texto = 'Conheça o perfil de ' + perfil.nome + ' no NoteWave! 🎵';
+      
+            const ov = document.createElement('div'); ov.className = 'pc-modal';
+            ov.innerHTML = `
+              <div class="pc-share" role="dialog" aria-modal="true" aria-label="Compartilhar perfil">
+                <div class="pc-cartao">
+                  <div class="pc-cartao-foto"><img alt=""></div>
+                  <div class="pc-cartao-base">
+                    <div><strong></strong><small></small><span class="marca">NoteWave</span></div>
+                    <div class="pc-qr"></div>
+                  </div>
+                </div>
+                <div class="pc-share-acoes">
+                  <a class="zap" target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo"></i>WhatsApp</a>
+                  <a class="xis" target="_blank" rel="noopener"><i class="ph ph-x-logo"></i>X</a>
+                  <button type="button" class="copiar"><i class="ph ph-link"></i><span>Copiar link</span></button>
+                  <button type="button" class="mais"><i class="ph ph-dots-three"></i>Mais</button>
+                </div>
+                <button type="button" class="pc-share-fechar">Fechar</button>
+              </div>`;
+            document.body.appendChild(ov);
+      
+            ov.querySelector('img').src = fotoUrl(perfil.foto);
+            ov.querySelector('strong').textContent = perfil.nome;
+            ov.querySelector('small').textContent = perfil.titulo || 'Aprendendo música';
+            ov.querySelector('.zap').href = 'https://wa.me/?text=' + encodeURIComponent(texto + ' ' + link);
+            ov.querySelector('.xis').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(texto) + '&url=' + encodeURIComponent(link);
+      
+            const copiar = ov.querySelector('.copiar');
+            copiar.addEventListener('click', async () => {
+              const r = copiar.querySelector('span'), orig = r.textContent;
+              try { await navigator.clipboard.writeText(link); r.textContent = 'Copiado! ✓'; }
+              catch (e) { window.prompt('Copie o link:', link); }
+              setTimeout(() => { r.textContent = orig; }, 2000);
+            });
+            const mais = ov.querySelector('.mais');
+            if (navigator.share) {
+              mais.addEventListener('click', () => navigator.share({ title: 'NoteWave', text: texto, url: link }).catch(() => {}));
+            } else mais.hidden = true;
+      
+            const qr = ov.querySelector('.pc-qr');
+            carregarQR().then(() => new QRCode(qr, { text: link, width: 112, height: 112, correctLevel: QRCode.CorrectLevel.M }))
+                        .catch(() => { qr.hidden = true; });
+      
+            const fechar = () => { ov.remove(); document.removeEventListener('keydown', esc); };
+            const esc = e => { if (e.key === 'Escape') fechar(); };
+            document.addEventListener('keydown', esc);
+            ov.querySelector('.pc-share-fechar').addEventListener('click', fechar);
+            ov.addEventListener('mousedown', e => { if (e.target === ov) fechar(); });
+          }
   
     function vazio(texto, comBotaoConvidar) {
       lista.innerHTML = '';
@@ -379,6 +497,15 @@
       if (perfil && !perfil.souEu && history.length > 1) { e.preventDefault(); history.back(); }
     });
   
+        // Liga o botão "Compartilhar perfil" (criado por outro script) ao cartão novo
+        document.addEventListener('click', e => {
+            const b = e.target.closest('#pcBtnCompartilhar');
+            if (!b) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();   // impede o comportamento antigo do botão
+            if (perfil) abrirCartao();
+          }, true);
+
     // ---------------- iniciar ----------------
     (async function iniciar() {
       try { perfil = await api('/' + encodeURIComponent(alvo)); }

@@ -154,6 +154,5 @@
         av.dataset.vivo = '1';
         av.addEventListener('click', e => notinhas(e, banner));
       }
-      if (!perfil.restrito) contar();
     };
   })();

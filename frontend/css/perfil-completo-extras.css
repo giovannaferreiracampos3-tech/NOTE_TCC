@@ -37,3 +37,79 @@
   .pc-prog-topo b { font-size: 20px; font-weight: 800; }
   .pc-prog-trilho { height: 12px; border-radius: 999px; overflow: hidden; background: var(--border-light); }
   .pc-prog-barra { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #2a5298, #38bdf8); transition: width 0.6s ease; }
+
+  /* ===== Perfil: visual novo e interações ===== */
+
+/* Segue / Seguidores em destaque */
+.pc-contagens { gap: 12px; width: 100%; justify-content: center; }
+.pc-contagens button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 110px;
+  padding: 10px 18px; border-radius: 18px; border: 1px solid var(--border-light); background: var(--bg-color);
+  font-size: 13px; font-weight: 700; color: var(--text-muted); transition: transform .15s, box-shadow .2s, border-color .2s; }
+.pc-contagens button b { margin: 0; font-size: 24px; font-weight: 800; color: var(--primary-blue); }
+.pc-contagens button:hover { text-decoration: none; transform: translateY(-3px); border-color: #38bdf8;
+  box-shadow: 0 10px 22px rgba(0, 51, 153, .14); }
+
+/* Cards de números reagem ao mouse */
+.pc-stats, .pc-progresso { transition: transform .2s, box-shadow .2s; }
+.pc-stats:hover, .pc-progresso:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(0, 43, 122, .12); }
+.pc-stats2 .pc-stat { transition: transform .2s; cursor: default; }
+.pc-stats2 .pc-stat:hover { transform: scale(1.12); }
+
+/* Etiquetas e título */
+.pc-tag { transition: transform .15s, border-color .2s; }
+.pc-tag:hover { transform: translateY(-2px) rotate(-1deg); border-color: #38bdf8; }
+.pc-titulo { background: linear-gradient(135deg, rgba(0, 51, 153, .12), rgba(56, 189, 248, .22)); }
+
+/* Foto: leve zoom ao passar o mouse */
+.pc-avatar img { transition: transform .4s; }
+.pc-banner:hover .pc-avatar img { transform: scale(1.05); }
+
+/* ---- Card "Termine o seu perfil" ---- */
+.pc-completar { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; border-radius: 24px;
+  background: linear-gradient(135deg, #1e3c72, #2a5298 60%, #38bdf8); color: #fff;
+  box-shadow: 0 10px 24px rgba(0, 51, 153, .25); animation: pc-entra .4s ease-out; }
+.pc-completar h3 { font-size: 18px; font-weight: 800; color: #fff; }
+.pc-completar small { font-weight: 700; letter-spacing: .5px; text-transform: uppercase; opacity: .85; }
+.pc-completar-trilho { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .25); overflow: hidden; }
+.pc-completar-barra { height: 100%; border-radius: 999px; background: #fde047; transition: width .5s ease; }
+.pc-completar ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.pc-completar li { display: flex; align-items: center; gap: 8px; }
+.pc-completar li.ok { opacity: .6; text-decoration: line-through; }
+.pc-completar li i { font-size: 18px; }
+.pc-completar button { align-self: stretch; border: 0; border-radius: 14px; padding: 12px; cursor: pointer;
+  background: #fff; color: #1e3c72; font: 800 14px inherit; letter-spacing: .5px; text-transform: uppercase;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .18); transition: transform .1s, box-shadow .1s; }
+.pc-completar button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .18); }
+@keyframes pc-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---- Cartão de compartilhar ---- */
+.pc-modal { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; padding: 16px;
+  background: rgba(10, 20, 50, .6); backdrop-filter: blur(3px); animation: pc-fade .2s; }
+.pc-share { width: 100%; max-width: 360px; max-height: calc(100vh - 32px); overflow-y: auto; display: flex;
+  flex-direction: column; gap: 16px; animation: pc-entra .3s ease-out; }
+.pc-cartao { background: #f7f7f7; border-radius: 24px; padding: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, .35); }
+.pc-cartao-foto { border-radius: 16px; overflow: hidden; aspect-ratio: 1 / 1;
+  background: linear-gradient(135deg, #1e3c72, #38bdf8); }
+.pc-cartao-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pc-cartao-base { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 4px 2px; }
+.pc-cartao-base strong { display: block; font-size: 20px; font-weight: 800; color: #1a1d20; overflow-wrap: anywhere; }
+.pc-cartao-base small { display: block; font-size: 13px; color: #6c757d; margin-top: 2px; }
+.pc-cartao-base .marca { display: block; margin-top: 6px; font-size: 18px; font-weight: 800; color: #003399; }
+.pc-qr { flex: none; width: 112px; height: 112px; background: #fff; border-radius: 10px; padding: 4px; }
+.pc-qr img, .pc-qr canvas { width: 100% !important; height: 100% !important; }
+.pc-share-acoes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 16px; border-radius: 20px;
+  background: var(--card-bg); border: 1px solid var(--border-light); }
+.pc-share-acoes a, .pc-share-acoes button { display: flex; flex-direction: column; align-items: center; gap: 6px;
+  border: 0; background: none; cursor: pointer; font: 600 12px inherit; color: var(--text-main); text-decoration: none; }
+.pc-share-acoes i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  font-size: 24px; background: var(--border-light); transition: transform .15s; }
+.pc-share-acoes a:hover i, .pc-share-acoes button:hover i { transform: translateY(-3px) scale(1.06); }
+.pc-share-acoes .zap i { background: #25d366; color: #fff; }
+.pc-share-acoes .xis i { background: #000; color: #fff; }
+.pc-share-fechar { align-self: center; border: 0; border-radius: 999px; padding: 10px 22px; cursor: pointer;
+  background: rgba(255, 255, 255, .2); color: #fff; font: 700 14px inherit; }
+@keyframes pc-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .pc-completar, .pc-share, .pc-modal { animation: none; }
+  .pc-contagens button, .pc-stats, .pc-progresso, .pc-tag, .pc-avatar img { transition: none; }
+}
