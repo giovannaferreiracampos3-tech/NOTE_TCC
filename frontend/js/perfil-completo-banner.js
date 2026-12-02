@@ -19,11 +19,26 @@
   
     function aplicarCor(banner, cor) { banner.style.setProperty('--c', cor); }
   
-    // Usa o próprio avatar como fundo: as bordas dele se estendem pelos lados do banner
-    function fundoAvatar(banner, avatar, src) {
+    // Número do cenário que a pessoa escolheu no editor de avatar
+    function indiceFundo(p) {
+      if (Number.isInteger(p.avatarFundo)) return p.avatarFundo;                       // vindo do servidor (vale para qualquer perfil)
+      if (p.souEu) { try { const c = JSON.parse(ls.getItem('noteWave_avatarConfig')); if (c && Number.isInteger(c.fundo)) return c.fundo; } catch (e) {} }
+      return null;
+    }
+  
+    // Fundo do banner no modo avatar: o cenário redesenhado em largura de banner (continuação exata).
+    // Se não souber o cenário, usa a borda da própria imagem esticada (plano B).
+    function fundoAvatar(banner, avatar, src, idx) {
+      const svg = avatar && window.nwFundoSvg && Number.isInteger(idx) ? window.nwFundoSvg(idx) : '';
+      let w = banner.querySelector('.pc-bgsvg');
+      if (!svg) { if (w) w.remove(); }
+      else {
+        if (!w) { w = document.createElement('div'); w.className = 'pc-bgsvg'; banner.insertBefore(w, banner.firstChild); }
+        if (w.dataset.i !== String(idx)) { w.innerHTML = svg; w.dataset.i = idx; }
+      }
       ['esq', 'dir'].forEach(l => {
         let d = banner.querySelector('.pc-bgx.' + l);
-        if (!avatar) { if (d) d.remove(); return; }
+        if (!avatar || svg) { if (d) d.remove(); return; }
         if (!d) { d = document.createElement('div'); d.className = 'pc-bgx ' + l; banner.insertBefore(d, banner.firstChild); }
         d.style.backgroundImage = 'url("' + src + '")';
       });
@@ -130,7 +145,7 @@
       banner.classList.toggle('modo-foto', !avatar);
       aplicarCor(banner, avatar ? (perfil.bannerCor || COR_PADRAO_AVATAR) : (corSalva(perfil) || COR_PADRAO_FOTO));
   
-      fundoAvatar(banner, avatar, $('pcFoto').src);
+      fundoAvatar(banner, avatar, $('pcFoto').src, indiceFundo(perfil));
       montarPaleta(banner, perfil, api);
       montarCompartilhar(perfil);
   

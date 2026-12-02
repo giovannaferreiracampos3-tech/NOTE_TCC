@@ -992,6 +992,16 @@
             const url = fotoUrl(d.foto);
             ls.setItem(CHAVE_FOTO, url);
             if (!fotoCanvas) ls.setItem(CHAVE_CFG, JSON.stringify(cfg));
+
+            // avisa o servidor qual cenário foi escolhido
+            if (!fotoCanvas) {
+                fetch(API_BASE + '/perfil/me/avatar-fundo', {
+                method: 'PUT',
+                headers: { Authorization: 'Bearer ' + token(), 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fundo: cfg.fundo })
+                }).catch(() => {});
+            }
+
             window.dispatchEvent(new CustomEvent('nw-avatar', { detail: { url } }));
       
             $('status').textContent = 'Avatar salvo!';

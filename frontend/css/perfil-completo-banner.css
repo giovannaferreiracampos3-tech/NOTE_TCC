@@ -19,7 +19,9 @@
 }
 .pc-banner.modo-avatar .pc-avatar img { object-fit: cover; transition: transform 0.25s cubic-bezier(.3,1.6,.5,1); }
 .pc-banner.modo-avatar .pc-avatar:active img { transform: scale(1.04); }
-/* laterais: a borda do próprio avatar esticada, espelhada para encaixar sem emenda */
+.pc-bgsvg { position: absolute; inset: 0; }
+.pc-bgsvg svg { width: 100%; height: 100%; display: block; }
+/* plano B (cenário desconhecido): a borda do próprio avatar esticada, espelhada para encaixar sem emenda */
 .pc-bgx { position: absolute; top: 0; bottom: 0; width: max(0px, calc(50% - var(--bh) / 2));
   background-repeat: no-repeat; background-size: 1250% 100%; transform: scaleX(-1); }
 .pc-bgx.esq { left: 0; background-position: 0 0; }
