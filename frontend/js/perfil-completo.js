@@ -370,6 +370,57 @@
             ov.querySelector('.pc-share-fechar').addEventListener('click', fechar);
             ov.addEventListener('mousedown', e => { if (e.target === ov) fechar(); });
           }
+
+                    // ---------------- cartão de convite (QR leva ao cadastro) ----------------
+                    function abrirConvite() {
+                        const link = new URL('login.html', location.href).href;
+                        const texto = 'Estou aprendendo música no NoteWave! Vem aprender comigo 🎵';
+            
+                        const ov = document.createElement('div'); ov.className = 'pc-modal';
+                        ov.innerHTML = `
+                          <div class="pc-share" role="dialog" aria-modal="true" aria-label="Convidar amigos">
+                            <div class="pc-cartao pc-convite">
+                              <img class="pc-convite-img" src="../img/nota.png" alt="">
+                              <h3>Convide seus amigos!</h3>
+                              <p>Aprender música é mais divertido em grupo. Peça para escanear o código:</p>
+                              <div class="pc-qr pc-qr-grande"></div>
+                              <span class="marca">NoteWave</span>
+                            </div>
+                            <div class="pc-share-acoes">
+                              <a class="zap" target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo"></i>WhatsApp</a>
+                              <a class="xis" target="_blank" rel="noopener"><i class="ph ph-x-logo"></i>X</a>
+                              <button type="button" class="copiar"><i class="ph ph-link"></i><span>Copiar link</span></button>
+                              <button type="button" class="mais"><i class="ph ph-dots-three"></i>Mais</button>
+                            </div>
+                            <button type="button" class="pc-share-fechar">Fechar</button>
+                          </div>`;
+                        document.body.appendChild(ov);
+            
+                        ov.querySelector('.zap').href = 'https://wa.me/?text=' + encodeURIComponent(texto + ' ' + link);
+                        ov.querySelector('.xis').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(texto) + '&url=' + encodeURIComponent(link);
+            
+                        const copiar = ov.querySelector('.copiar');
+                        copiar.addEventListener('click', async () => {
+                          const r = copiar.querySelector('span'), orig = r.textContent;
+                          try { await navigator.clipboard.writeText(link); r.textContent = 'Copiado! ✓'; }
+                          catch (e) { window.prompt('Copie o link:', link); }
+                          setTimeout(() => { r.textContent = orig; }, 2000);
+                        });
+                        const mais = ov.querySelector('.mais');
+                        if (navigator.share) {
+                          mais.addEventListener('click', () => navigator.share({ title: 'NoteWave', text: texto, url: link }).catch(() => {}));
+                        } else mais.hidden = true;
+            
+                        const qr = ov.querySelector('.pc-qr');
+                        carregarQR().then(() => new QRCode(qr, { text: link, width: 168, height: 168, correctLevel: QRCode.CorrectLevel.M }))
+                                    .catch(() => { qr.hidden = true; });
+            
+                        const fechar = () => { ov.remove(); document.removeEventListener('keydown', esc); };
+                        const esc = e => { if (e.key === 'Escape') fechar(); };
+                        document.addEventListener('keydown', esc);
+                        ov.querySelector('.pc-share-fechar').addEventListener('click', fechar);
+                        ov.addEventListener('mousedown', e => { if (e.target === ov) fechar(); });
+                      }
   
     function vazio(texto, comBotaoConvidar) {
       lista.innerHTML = '';
@@ -381,7 +432,7 @@
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'btn-primary pc-convidar';
         b.innerHTML = '<i class="ph ph-share-network"></i><span>Convidar amigos</span>';
-        b.addEventListener('click', () => convidarAmigos(b));
+        b.addEventListener('click', abrirConvite);
         d.appendChild(b);
       }
       lista.appendChild(d);
@@ -509,7 +560,7 @@
 
               // Card "Adicionar amigos"
     $('pcEncontrar').addEventListener('click', () => { if (perfil) abrirAba('buscar'); });
-    $('pcConvidar').addEventListener('click', e => convidarAmigos(e.currentTarget));
+    $('pcConvidar').addEventListener('click', abrirConvite);
 
     // ---------------- iniciar ----------------
     (async function iniciar() {
