@@ -7,6 +7,53 @@ if (localStorage.getItem('theme') === 'dark') {
     document.body.classList.add('dark-mode');
 }
 
+// ---------- SONS (gerados no próprio navegador, sem arquivos de áudio) ----------
+let audioCtx = null;
+
+function contextoAudio() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+}
+
+function tocarNota(ctx, freq, inicio, dur, tipo = 'triangle', vol = 0.18) {
+    const osc = ctx.createOscillator();
+    const ganho = ctx.createGain();
+    osc.type = tipo;
+    osc.frequency.setValueAtTime(freq, inicio);
+    ganho.gain.setValueAtTime(0.0001, inicio);
+    ganho.gain.exponentialRampToValueAtTime(vol, inicio + 0.02);
+    ganho.gain.exponentialRampToValueAtTime(0.0001, inicio + dur);
+    osc.connect(ganho);
+    ganho.connect(ctx.destination);
+    osc.start(inicio);
+    osc.stop(inicio + dur + 0.05);
+}
+
+// Medalha conquistada: arpejo alegre subindo (dó-mi-sol-dó) e acorde final
+function somConquista() {
+    try {
+        const ctx = contextoAudio();
+        if (!ctx) return;
+        const t = ctx.currentTime + 0.02;
+        const notas = [523.25, 659.25, 783.99, 1046.5];
+        notas.forEach((f, i) => tocarNota(ctx, f, t + i * 0.11, 0.35));
+        notas.forEach(f => tocarNota(ctx, f, t + 0.5, 0.9, 'sine', 0.1));
+    } catch (e) { /* sem som: a página continua normal */ }
+}
+
+// Medalha ainda bloqueada: três notas suaves descendo ("ainda não...")
+function somBloqueada() {
+    try {
+        const ctx = contextoAudio();
+        if (!ctx) return;
+        const t = ctx.currentTime + 0.02;
+        [392, 329.63, 261.63].forEach((f, i) => tocarNota(ctx, f, t + i * 0.16, 0.3, 'sine', 0.16));
+    } catch (e) { /* sem som: a página continua normal */ }
+}
+
 // Atividades do Recife que precisam ter 3 estrelas para a medalha
 const ATIVIDADES_RECIFE = ['ouvir', 'pauta', 'sobe', 'teoria'];
 
@@ -231,7 +278,10 @@ cards.forEach(card => {
 
         // a explosão sai do card que abriu (espera ele terminar de "pular" na tela)
         if (desbloqueado) {
+            somConquista();
             setTimeout(() => dispararExplosaoConquista(modalBalao), 180);
+        } else {
+            somBloqueada();
         }
     });
 });
