@@ -290,3 +290,67 @@ html body .pc-lista > * {
 @media (max-width: 400px) {
   html body .pc-abas button { font-size: 11px; letter-spacing: 0; }
 }
+
+/* ===== CADERNO NO CELULAR ===== */
+@media (max-width: 819px) {
+
+  /* nada passa da largura da tela; sobra espaço para o menu de baixo */
+  html body .main-in {
+    display: flex; flex-direction: column; gap: 16px;
+    width: 100%; max-width: 100%; min-width: 0;
+    padding: 0 10px 110px; box-sizing: border-box;
+  }
+  html body .main-in > *,
+  html body #stage,
+  html body .book.single { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+  html body .panel { padding: 14px 10px; box-sizing: border-box; }
+
+  /* topo: ícone + título, botão na linha de baixo */
+  html body .panel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  html body .panel-head .nb { width: 36px; height: 42px; }
+  html body .panel-head h1 { font-size: 22px; }
+  html body .panel-head p { display: none; }
+  html body #newNote { width: 100%; justify-content: center; min-height: 46px; }
+
+  /* abas em uma faixa que desliza de lado */
+  html body .tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  html body .tabs > * { flex: 0 0 auto; white-space: nowrap; }
+  html body .tabs .grow { display: none; }
+
+  /* topo da página: atividade, data e apagar */
+  html body .pg-top { display: flex; flex-wrap: wrap; gap: 8px; }
+  html body .pg-top .rt { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+  html body .clear-btn { min-height: 36px; }
+
+  /* 16px evita o zoom automático ao digitar no iPhone */
+  html body .pg-title,
+  html body .pg-date,
+  html body .page select,
+  html body .box textarea,
+  html body #search,
+  html body #ownerName { font-size: 16px; }
+  html body .pg-title { width: 100%; min-width: 0; }
+
+  /* área de escrita maior e caixas uma embaixo da outra */
+  html body .page textarea.lined { width: 100%; min-height: 300px; }
+  html body .boxes { grid-template-columns: minmax(0, 1fr); }
+  html body .box textarea { width: 100%; min-height: 80px; }
+
+  /* paginação: número em cima, botões grandes embaixo */
+  html body .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  html body .pager .mid { grid-column: 1 / -1; grid-row: 1; display: flex; justify-content: center; align-items: center; gap: 10px; }
+  html body .pager > .btn { min-height: 46px; justify-content: center; }
+  html body #gotoPg { width: 80px; font-size: 16px; }
+
+  /* cartões das anotações em uma coluna */
+  html body .cards { grid-template-columns: minmax(0, 1fr); }
+  html body .card { min-width: 0; overflow-wrap: anywhere; }
+
+  /* escolha de capa: deslizar de lado */
+  html body .cv-grid {
+    display: flex; gap: 14px; overflow-x: auto;
+    scroll-snap-type: x mandatory; padding-bottom: 10px;
+  }
+  html body .cv-opt { flex: 0 0 72%; scroll-snap-align: center; }
+  html body .cs-actions { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding-bottom: 110px; }
+}
