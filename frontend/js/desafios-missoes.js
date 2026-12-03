@@ -815,7 +815,25 @@
         corpo.appendChild($e('p', 'nwm-desafio', '<span class="nwm-nivel nwm-nivel--' + ch.tier + '">' + (NIVEIS[ch.tier] || '') + '</span> Desafio do dia: <b>' + ch.titulo + '</b>'));
         corpo.appendChild($e('div', 'nwm-ensino', def.ensino));
         if (def.demo) { const d = $e('div', 'nwm-demo'); def.demo(d); corpo.appendChild(d); }
-        if (!somLigado()) corpo.appendChild($e('p', 'nwm-aviso', '🔇 O som do jogo está desligado. Ligue em “Som”, na aba Jogar, para ouvir as notas.'));
+        if (NW.som && typeof NW.som.alternar === 'function') {
+          const barraSom = $e('div', 'nwm-aviso');
+          const textoSom = $e('span');
+          const btnSom = botao('', function () {
+            NW.som.alternar();
+            contexto();                 // destrava o áudio com o clique
+            if (somLigado()) nota(72, 0, 0.4);   // toca uma nota de teste ao ligar
+            pintarSom();
+          }, true);
+          const pintarSom = function () {
+            const ligado = somLigado();
+            textoSom.textContent = ligado ? '🔊 Som ligado. ' : '🔇 O som está desligado. ';
+            btnSom.textContent = ligado ? 'Desligar som' : 'Ligar som';
+          };
+          barraSom.appendChild(textoSom);
+          barraSom.appendChild(btnSom);
+          pintarSom();
+          corpo.appendChild(barraSom);
+        }
         const acoes = $e('div', 'nwm-acoes');
         if (def.exemplo) acoes.appendChild(botaoSom(def.exemplo.rotulo, def.exemplo.tocar));
         acoes.appendChild(botao('Começar a prática', function () { contexto(); mostrarPratica(); }));
