@@ -428,3 +428,27 @@ html body .pc-lista > * {
     background: linear-gradient(90deg, #36d1d6, #38bdf8);
   }
 }
+
+/* ===== PERFIL: carrossel das medalhas no celular ===== */
+@media (max-width: 700px) {
+  .car-wrap .badges-grid {
+    position: relative;
+    flex-wrap: nowrap;
+    justify-content: flex-start;   /* vence o "center" do @media 900px */
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    /* espaço em cima/embaixo para o hover não ser cortado; nas laterais, o item central fica no meio */
+    padding: 16px calc(50% - 70px) 20px;
+  }
+  .car-wrap .badges-grid::-webkit-scrollbar { display: none; }
+
+  .car-wrap .badge-item {
+    flex: 0 0 140px;
+    width: 140px;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+}

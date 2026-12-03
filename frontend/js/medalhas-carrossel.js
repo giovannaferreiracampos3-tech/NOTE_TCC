@@ -1,7 +1,11 @@
-// Carrossel das medalhas no celular: envolve a grade existente, sem mexer no HTML.
+// Carrossel das medalhas no celular. Serve para duas páginas, sem mexer no HTML:
+//   - Medalhas: grade .grid-medalhas com cards .card-medalha
+//   - Perfil:   grade .badges-grid com itens .badge-item (criados pelo perfil.js)
 (() => {
-    const grid = document.querySelector('.grid-medalhas');
+    const grid = document.querySelector('.grid-medalhas, .badges-grid');
     if (!grid) return;
+  
+    const SELETOR_ITEM = '.card-medalha, .badge-item';
   
     const wrap = document.createElement('div');
     wrap.className = 'car-wrap';
@@ -22,14 +26,14 @@
     pontos.className = 'car-pontos';
     wrap.append(ant, prox, pontos);
   
-    const cards = () => [...grid.querySelectorAll('.card-medalha')];
+    const itens = () => [...grid.querySelectorAll(SELETOR_ITEM)];
     const reduzir = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   
-    // qual card está mais perto do centro da grade
+    // qual item está mais perto do centro da grade
     function atual() {
       const centro = grid.scrollLeft + grid.clientWidth / 2;
       let melhor = 0, dist = Infinity;
-      cards().forEach((c, i) => {
+      itens().forEach((c, i) => {
         const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - centro);
         if (d < dist) { dist = d; melhor = i; }
       });
@@ -37,7 +41,7 @@
     }
   
     function irPara(i) {
-      const lista = cards();
+      const lista = itens();
       const c = lista[Math.max(0, Math.min(lista.length - 1, i))];
       if (!c) return;
       grid.scrollTo({
@@ -48,7 +52,7 @@
   
     function desenharPontos() {
       pontos.textContent = '';
-      cards().forEach((c, i) => {
+      itens().forEach((c, i) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'car-ponto';
@@ -59,7 +63,7 @@
     }
   
     function atualizar() {
-      const i = atual(), n = cards().length;
+      const i = atual(), n = itens().length;
       [...pontos.children].forEach((p, k) => p.classList.toggle('ativo', k === i));
       ant.disabled = i <= 0;
       prox.disabled = i >= n - 1;
@@ -69,6 +73,11 @@
     prox.onclick = () => irPara(atual() + 1);
     grid.addEventListener('scroll', () => requestAnimationFrame(atualizar), { passive: true });
     window.addEventListener('resize', atualizar);
+  
+    // No Perfil, o perfil.js (re)cria as medalhas depois que a página carrega:
+    // quando a lista mudar, refaz as bolinhas.
+    new MutationObserver(() => { desenharPontos(); atualizar(); })
+      .observe(grid, { childList: true });
   
     desenharPontos();
     atualizar();
