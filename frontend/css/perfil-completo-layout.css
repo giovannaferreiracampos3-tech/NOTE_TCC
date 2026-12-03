@@ -48,3 +48,10 @@
   .pc-convite p { font-size: 14px; line-height: 1.45; color: #4a5568; max-width: 28ch; }
   .pc-qr-grande { width: 184px; height: 184px; padding: 8px; border-radius: 16px; box-shadow: 0 6px 18px rgba(0, 51, 153, .15); }
   .pc-convite .marca { font-size: 18px; font-weight: 800; color: #003399; }
+
+  /* Cartões de estatística clicáveis */
+a.pc-est-card { text-decoration: none; color: inherit; cursor: pointer; }
+a.pc-est-card:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+a.pc-est-card::after { content: "›"; margin-left: auto; font-size: 26px; font-weight: 700;
+  color: var(--text-muted); transition: transform .2s, color .2s; }
+a.pc-est-card:hover::after { transform: translateX(4px); color: #38bdf8; }

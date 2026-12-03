@@ -124,6 +124,10 @@
 
       desenharCompletar();
       $('pcAmigos').hidden = !perfil.souEu;
+      document.querySelectorAll('a.pc-est-card').forEach(a => {
+        a.style.pointerEvents = perfil.souEu ? '' : 'none';
+        a.classList.toggle('so-leitura', !perfil.souEu);
+      });
       if (window.nwPerfilDesenhado) window.nwPerfilDesenhado(perfil, api);
     }
   

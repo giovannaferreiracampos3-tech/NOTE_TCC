@@ -81,3 +81,6 @@
 
 .pc-convidar { margin-top: 6px; }
 .pc-convidar i { margin-right: 8px; vertical-align: -2px; }
+
+a.pc-est-card.so-leitura { cursor: default; }
+a.pc-est-card.so-leitura::after { display: none; }
