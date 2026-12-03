@@ -36,6 +36,10 @@ function montarDados(modelo, d) {
     const id = Number(d.id);
     return CLAVES.includes(d.clave) && Number.isInteger(id) && id >= 1 && id <= 1000 ? { clave: d.clave, id } : null;
   }
+  if (modelo === 'progresso') {
+    const pct = Number(d.pct);
+    return Number.isInteger(pct) && pct >= 0 && pct <= 100 ? { pct } : null;
+  }
   return null;
 }
 

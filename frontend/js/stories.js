@@ -57,6 +57,11 @@
         return `<div class="st-card"><div class="st-emoji">🎵</div>
           <h3>Lição ${id}</h3><p>${d.clave === 'fa' ? 'Clave de Fá' : 'Clave de Sol'} concluída!</p></div>`;
       }
+      if (s.modelo === 'progresso') {
+        const p = Math.max(0, Math.min(100, Number(d.pct) || 0));
+        return `<div class="st-card"><div class="st-emoji">📈</div>
+          <h3>${p}%</h3><p>do curso concluído</p></div>`;
+      }
       return '';
     }
   
