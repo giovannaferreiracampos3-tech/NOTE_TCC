@@ -14,8 +14,34 @@ function contextoAudio() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     if (!audioCtx) audioCtx = new AC();
-    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     return audioCtx;
+}
+
+// Celulares só liberam o áudio depois de um toque. Aqui "acordamos" o áudio no
+// primeiro toque em qualquer lugar da página (inclusive rolando o carrossel).
+const EVENTOS_DESTRAVAR = ['touchstart', 'touchend', 'pointerdown', 'click'];
+function destravarAudio() {
+    const ctx = contextoAudio();
+    if (!ctx) return;
+    try {
+        // toca 1 amostra em silêncio: é o que o iPhone exige para liberar o som
+        const src = ctx.createBufferSource();
+        src.buffer = ctx.createBuffer(1, 1, 22050);
+        src.connect(ctx.destination);
+        src.start(0);
+    } catch (e) { /* segue */ }
+    ctx.resume().then(() => {
+        EVENTOS_DESTRAVAR.forEach(ev => document.removeEventListener(ev, destravarAudio));
+    }).catch(() => {});
+}
+EVENTOS_DESTRAVAR.forEach(ev => document.addEventListener(ev, destravarAudio, { passive: true }));
+
+// Só toca quando o áudio já estiver liberado (no celular, espera o "resume" terminar)
+function comAudio(tocar) {
+    const ctx = contextoAudio();
+    if (!ctx) return;
+    if (ctx.state === 'running') { tocar(ctx); return; }
+    ctx.resume().then(() => tocar(ctx)).catch(() => {});
 }
 
 function tocarNota(ctx, freq, inicio, dur, tipo = 'triangle', vol = 0.18) {
@@ -34,24 +60,24 @@ function tocarNota(ctx, freq, inicio, dur, tipo = 'triangle', vol = 0.18) {
 
 // Medalha conquistada: arpejo alegre subindo (dó-mi-sol-dó) e acorde final
 function somConquista() {
-    try {
-        const ctx = contextoAudio();
-        if (!ctx) return;
-        const t = ctx.currentTime + 0.02;
-        const notas = [523.25, 659.25, 783.99, 1046.5];
-        notas.forEach((f, i) => tocarNota(ctx, f, t + i * 0.11, 0.35));
-        notas.forEach(f => tocarNota(ctx, f, t + 0.5, 0.9, 'sine', 0.1));
-    } catch (e) { /* sem som: a página continua normal */ }
+    comAudio(ctx => {
+        try {
+            const t = ctx.currentTime + 0.02;
+            const notas = [523.25, 659.25, 783.99, 1046.5];
+            notas.forEach((f, i) => tocarNota(ctx, f, t + i * 0.11, 0.35));
+            notas.forEach(f => tocarNota(ctx, f, t + 0.5, 0.9, 'sine', 0.1));
+        } catch (e) { /* sem som: a página continua normal */ }
+    });
 }
 
 // Medalha ainda bloqueada: três notas suaves descendo ("ainda não...")
 function somBloqueada() {
-    try {
-        const ctx = contextoAudio();
-        if (!ctx) return;
-        const t = ctx.currentTime + 0.02;
-        [392, 329.63, 261.63].forEach((f, i) => tocarNota(ctx, f, t + i * 0.16, 0.3, 'sine', 0.16));
-    } catch (e) { /* sem som: a página continua normal */ }
+    comAudio(ctx => {
+        try {
+            const t = ctx.currentTime + 0.02;
+            [392, 329.63, 261.63].forEach((f, i) => tocarNota(ctx, f, t + i * 0.16, 0.3, 'sine', 0.16));
+        } catch (e) { /* sem som: a página continua normal */ }
+    });
 }
 
 // Atividades do Recife que precisam ter 3 estrelas para a medalha
