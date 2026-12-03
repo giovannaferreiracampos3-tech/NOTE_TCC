@@ -222,3 +222,17 @@
     .main-content.dc .dc-stats { grid-template-columns: 1fr; }
     .main-content.dc .dc-stat { flex-direction: row; text-align: left; gap: 12px; padding: 10px 14px; }
   }
+
+  /* ===== CELULAR: conteúdo centralizado com o menu novo (#nwMenu) ===== */
+@media (max-width: 700px) {
+  html .app-container > .main-content,
+  html .app-container > .caderno-main {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 auto !important;
+    padding: 16px 12px 24px !important;
+  }
+  .profile-card, .stat-card, .badges-section { max-width: 100%; box-sizing: border-box; }
+}

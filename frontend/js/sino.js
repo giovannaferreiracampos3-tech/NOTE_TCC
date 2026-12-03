@@ -43,7 +43,7 @@
       'body.dark-mode .nw-item:hover{background:#16213f}',
       'body.dark-mode .nw-item.nova{background:#16213f}',
       'body.dark-mode .nw-item small,body.dark-mode .nw-vazio{color:#94a3b8}',
-      '@media(max-width:900px){.nw-sino-wrap{top:auto;bottom:84px;right:16px}.nw-painel{top:auto;bottom:56px}}'
+      '@media(max-width:700px){.nw-sino-wrap{top:calc(10px + env(safe-area-inset-top,0px));right:12px}.nw-sino{width:42px;height:42px;font-size:20px;border-radius:14px}.nw-painel{position:fixed;top:calc(62px + env(safe-area-inset-top,0px));left:12px;right:12px;width:auto;max-width:none;max-height:calc(100dvh - 160px)}}'
     ].join('\n');
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   

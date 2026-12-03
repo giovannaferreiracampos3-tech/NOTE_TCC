@@ -100,12 +100,12 @@
    
    /* janelinha do "Mais": cartão branco com borda fina, como os cartões do site */
    #nwMenu .nw-popup{
-     position:fixed; left:calc(var(--nw-w) - 6px); bottom:14px; z-index:1001;
-     width:260px; max-height:calc(100vh - 28px); max-height:calc(100dvh - 28px);
-     overflow-y:auto; padding:8px 0;
-     background:var(--pop-bg); border:1.5px solid var(--line); border-radius:20px;
-     box-shadow:0 8px 24px rgba(20,80,140,.14);
-   }
+    left:50%; right:auto; transform:translateX(-50%);
+    bottom:calc(var(--nw-bar) + 10px);
+    width:min(320px,calc(100vw - 24px));
+    max-height:calc(100vh - var(--nw-bar) - 20px);
+    max-height:calc(100dvh - var(--nw-bar) - 20px);
+  }
    #nwMenu .nw-popup[hidden]{ display:none; }
    #nwMenu .nw-link{
      display:flex; align-items:center; gap:14px; min-height:46px; margin:0; padding:6px 22px;

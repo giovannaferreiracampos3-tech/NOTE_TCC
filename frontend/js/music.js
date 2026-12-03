@@ -107,6 +107,13 @@
   
       atualizar();
       document.body.appendChild(btn);
+      function ajustarBase() {
+        btn.style.bottom = window.matchMedia('(max-width:700px)').matches
+          ? 'calc(72px + env(safe-area-inset-bottom, 0px) + 14px)'
+          : '18px';
+      }
+      ajustarBase();
+      window.addEventListener('resize', ajustarBase);
       if (!frame) posicionar(nomeDaPagina(location.pathname));
     }
   
