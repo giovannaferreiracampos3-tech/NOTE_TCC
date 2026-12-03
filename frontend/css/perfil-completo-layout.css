@@ -55,3 +55,69 @@ a.pc-est-card:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
 a.pc-est-card::after { content: "›"; margin-left: auto; font-size: 26px; font-weight: 700;
   color: var(--text-muted); transition: transform .2s, color .2s; }
 a.pc-est-card:hover::after { transform: translateX(4px); color: #38bdf8; }
+
+/* ===== Cartão do perfil: visual renovado ===== */
+.pc-info { gap: 10px; padding: 58px 28px 26px; }
+
+/* Ordem dos blocos (só visual, o HTML continua igual) */
+.pc-info > h1 { order: 1; }
+.pc-info > .pc-titulo { order: 2; }
+.pc-info > .pc-desde { order: 3; }
+.pc-info > .pc-contagens { order: 4; }
+.pc-info > .pc-bio { order: 5; }
+.pc-info > .pc-bio-edit { order: 5; }
+.pc-info > .pc-tags { order: 6; }
+.pc-info > .pc-botoes { order: 7; }
+.pc-info > .pc-priv { order: 8; }
+.pc-info > .pc-restrito { order: 9; }
+
+/* Nome e título */
+.pc-info h1 { font-size: 30px; letter-spacing: -.5px; line-height: 1.1; }
+.pc-titulo { font-size: 13px; padding: 5px 14px; box-shadow: 0 2px 8px rgba(0, 51, 153, .1); }
+.pc-desde { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.pc-desde::before { content: "📅"; font-size: 13px; }
+
+/* Segue / Seguidores: uma pílula só, com divisória */
+.pc-contagens { display: grid; grid-template-columns: 1fr 1fr; gap: 0; width: 100%; max-width: 320px;
+  margin: 6px 0; padding: 0; overflow: hidden; border-radius: 18px;
+  background: var(--bg-color); border: 1px solid var(--border-light); }
+.pc-contagens button { min-width: 0; padding: 12px 8px; border: 0; border-radius: 0; background: none;
+  box-shadow: none; transform: none; transition: background .15s; }
+.pc-contagens button + button { border-left: 1px solid var(--border-light); }
+.pc-contagens button b { font-size: 26px; }
+.pc-contagens button:hover { background: rgba(56, 189, 248, .14); transform: none; box-shadow: none; }
+
+/* Bio em caixinha */
+.pc-bio { width: 100%; max-width: 440px; padding: 14px 18px; border-radius: 18px; font-size: 15px;
+  background: var(--bg-color); border: 1px solid var(--border-light); position: relative; }
+.pc-bio:not(.vazia)::before { content: "“"; position: absolute; top: -6px; left: 12px; font-size: 38px; line-height: 1;
+  font-weight: 800; color: #38bdf8; }
+.pc-bio.vazia { border-style: dashed; }
+
+/* Etiquetas */
+.pc-tags { gap: 6px; }
+.pc-tag { padding: 6px 14px; font-size: 13px; background: var(--card-bg); box-shadow: 0 2px 6px rgba(0, 43, 122, .06); }
+.pc-link { padding: 2px 8px; border-radius: 8px; transition: background .15s; }
+.pc-link:hover { background: rgba(56, 132, 255, .1); text-decoration: none; }
+.pc-link::before { content: "✎ "; }
+
+/* Botões principais */
+.pc-info > .pc-botoes { gap: 10px; margin-top: 4px; }
+.pc-info > .pc-botoes button { padding: 11px 20px; border-radius: 14px; font-weight: 700;
+  transition: transform .15s, box-shadow .2s; }
+.pc-info > .pc-botoes button:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0, 51, 153, .16); }
+.pc-info > .pc-botoes button:active { transform: translateY(0); }
+
+/* Privacidade: faixa discreta no rodapé do cartão */
+.pc-priv { width: 100%; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--border-light);
+  justify-content: center; font-size: 12px; }
+.pc-priv label::before { content: "🔒 "; }
+.pc-priv select { padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+@media (max-width: 480px) {
+  .pc-info { padding: 56px 18px 22px; }
+  .pc-info h1 { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-info > .pc-botoes button, .pc-contagens button, .pc-link { transition: none; }
+}
