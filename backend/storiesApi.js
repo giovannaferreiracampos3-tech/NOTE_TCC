@@ -9,7 +9,7 @@ const jwt = require('jsonwebtoken');
 // Mesmo segredo que o journalApi.js e o login usam
 const SEGREDO = process.env.JWT_SECRET;
 
-const MAX_STORIES_POR_DIA = 3;
+const MAX_STORIES_POR_DIA = 50;
 const MEDALHAS = ['medalha_clave_sol', 'medalha_clave_fa', 'medalha_recife'];
 const CLAVES = ['sol', 'fa'];
 
@@ -23,25 +23,40 @@ function usuarioDaRequisicao(req) {
 }
 
 // Só aceita os campos conhecidos de cada modelo; nunca grava o corpo recebido como veio
-function montarDados(modelo, d) {
-  d = d && typeof d === 'object' ? d : {};
-  if (modelo === 'medalha') {
-    return MEDALHAS.includes(d.chave) ? { chave: d.chave } : null;
+const DESAFIOS = [
+    'partidas-facil', 'moedas-facil', 'acertos-facil',
+    'acertos-medio', 'pontos-medio', 'sequencia-medio', 'estrelas-medio',
+    'estrelas-dificil', 'semErros-dificil', 'sequencia-dificil', 'partidas-dificil'
+  ];
+  
+  // Só aceita os campos conhecidos de cada modelo; nunca grava o corpo recebido como veio
+  function montarDados(modelo, d) {
+    d = d && typeof d === 'object' ? d : {};
+    if (modelo === 'medalha') {
+      return MEDALHAS.includes(d.chave) ? { chave: d.chave } : null;
+    }
+    if (modelo === 'sequencia') {
+      const dias = Number(d.dias);
+      return Number.isInteger(dias) && dias >= 1 && dias <= 3650 ? { dias } : null;
+    }
+    if (modelo === 'licao') {
+      const id = Number(d.id);
+      return CLAVES.includes(d.clave) && Number.isInteger(id) && id >= 1 && id <= 1000 ? { clave: d.clave, id } : null;
+    }
+    if (modelo === 'progresso') {
+      const pct = Number(d.pct);
+      return Number.isInteger(pct) && pct >= 0 && pct <= 100 ? { pct } : null;
+    }
+    if (modelo === 'missao') {
+      const id = String(d.id || '');
+      return DESAFIOS.includes(id) ? { id } : null;
+    }
+    if (modelo === 'marco') {
+      const n = Number(d.n);
+      return Number.isInteger(n) && n >= 1 && n <= 1000 ? { n } : null;
+    }
+    return null;
   }
-  if (modelo === 'sequencia') {
-    const dias = Number(d.dias);
-    return Number.isInteger(dias) && dias >= 1 && dias <= 3650 ? { dias } : null;
-  }
-  if (modelo === 'licao') {
-    const id = Number(d.id);
-    return CLAVES.includes(d.clave) && Number.isInteger(id) && id >= 1 && id <= 1000 ? { clave: d.clave, id } : null;
-  }
-  if (modelo === 'progresso') {
-    const pct = Number(d.pct);
-    return Number.isInteger(pct) && pct >= 0 && pct <= 100 ? { pct } : null;
-  }
-  return null;
-}
 
 // `db` deve ser um pg.Pool
 module.exports = function (db) {

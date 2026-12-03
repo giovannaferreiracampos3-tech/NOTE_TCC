@@ -40,30 +40,55 @@
     };
   
     // Só monta HTML a partir de dados fixos e números: nada digitado pelo usuário entra aqui
-    function cartao(s) {
-      const d = s.dados || {};
-      if (s.modelo === 'medalha' && MED[d.chave]) {
-        const m = MED[d.chave];
-        return `<div class="st-card"><div class="st-medalha-ic"><svg viewBox="0 0 100 100">${m.svg}</svg></div>
-          <h3>${m.titulo}</h3><p>Medalha conquistada!</p></div>`;
+    const NOMES_MISSAO = {
+        'partidas-facil': 'Desafio: Partidas',
+        'moedas-facil': 'Desafio: Moedas',
+        'acertos-facil': 'Desafio: Acertos',
+        'acertos-medio': 'Desafio: Acertos',
+        'pontos-medio': 'Desafio: Pontos',
+        'sequencia-medio': 'Desafio: Sequência',
+        'estrelas-medio': 'Desafio: Estrelas',
+        'estrelas-dificil': 'Desafio: 3 Estrelas',
+        'semErros-dificil': 'Desafio: Sem Erros',
+        'sequencia-dificil': 'Desafio: Sequência',
+        'partidas-dificil': 'Desafio: Partidas'
+      };
+  
+      // Só monta HTML a partir de dados fixos e números: nada digitado pelo usuário entra aqui
+      function cartao(s) {
+        const d = s.dados || {};
+        if (s.modelo === 'medalha' && MED[d.chave]) {
+          const m = MED[d.chave];
+          return `<div class="st-card"><div class="st-medalha-ic"><svg viewBox="0 0 100 100">${m.svg}</svg></div>
+            <h3>${m.titulo}</h3><p>Medalha conquistada!</p></div>`;
+        }
+        if (s.modelo === 'sequencia') {
+          const n = Number(d.dias) || 1;
+          return `<div class="st-card"><div class="st-emoji">🔥</div>
+            <h3>${n} ${n === 1 ? 'dia' : 'dias'}</h3><p>de sequência de estudos</p></div>`;
+        }
+        if (s.modelo === 'licao') {
+          const id = Number(d.id) || 1;
+          return `<div class="st-card"><div class="st-emoji">🎵</div>
+            <h3>Lição ${id}</h3><p>${d.clave === 'fa' ? 'Clave de Fá' : 'Clave de Sol'} concluída!</p></div>`;
+        }
+        if (s.modelo === 'progresso') {
+          const p = Math.max(0, Math.min(100, Number(d.pct) || 0));
+          return `<div class="st-card"><div class="st-emoji">📈</div>
+            <h3>${p}%</h3><p>do curso concluído</p></div>`;
+        }
+        if (s.modelo === 'missao') {
+          const nome = NOMES_MISSAO[d.id] || 'Desafio do dia';
+          return `<div class="st-card"><div class="st-emoji">🎯</div>
+            <h3>${nome}</h3><p>Desafio diário concluído!</p></div>`;
+        }
+        if (s.modelo === 'marco') {
+          const n = Number(d.n) || 1;
+          return `<div class="st-card"><div class="st-emoji">🏆</div>
+            <h3>${n} ${n === 1 ? 'missão' : 'missões'}</h3><p>musicais concluídas</p></div>`;
+        }
+        return '';
       }
-      if (s.modelo === 'sequencia') {
-        const n = Number(d.dias) || 1;
-        return `<div class="st-card"><div class="st-emoji">🔥</div>
-          <h3>${n} ${n === 1 ? 'dia' : 'dias'}</h3><p>de sequência de estudos</p></div>`;
-      }
-      if (s.modelo === 'licao') {
-        const id = Number(d.id) || 1;
-        return `<div class="st-card"><div class="st-emoji">🎵</div>
-          <h3>Lição ${id}</h3><p>${d.clave === 'fa' ? 'Clave de Fá' : 'Clave de Sol'} concluída!</p></div>`;
-      }
-      if (s.modelo === 'progresso') {
-        const p = Math.max(0, Math.min(100, Number(d.pct) || 0));
-        return `<div class="st-card"><div class="st-emoji">📈</div>
-          <h3>${p}%</h3><p>do curso concluído</p></div>`;
-      }
-      return '';
-    }
   
     function haQuanto(iso) {
       const min = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
