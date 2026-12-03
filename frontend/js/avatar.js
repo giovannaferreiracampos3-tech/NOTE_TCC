@@ -557,6 +557,229 @@
           }
         ];
       
+        /* ================= REVISÃO: cachos em "gomos", lenços/hijabs e novos estilos =================
+           Substitui as versões antigas dos índices citados (os índices continuam os mesmos).
+           Estilo: poucas formas grandes e limpas, volume perto da cabeça (no máximo ~20% maior),
+           sombra suave embaixo e reflexo claro. */
+        const CTX = { fi: 1, estampa: 0, ex: 64 };           // formato do rosto, estampa do lenço e orelha em uso (preenchido em svgAvatar)
+        const LENCOS = new Set([10, 11, 51, 52, 53, 54, 55]); // cabelos que são lenços (cobrem todo o cabelo)
+      
+        /* silhueta recortada em gomos (lóbulos grandes) ao redor de uma elipse */
+        const gomos = (cx, cy, rx, ry, n, a0 = 0, a1 = 360, k = .62) => {
+          const P = Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; return [r1(cx + rx * Math.cos(a)), r1(cy + ry * Math.sin(a))]; });
+          let d = `M${P[0][0]} ${P[0][1]}`;
+          for (let i = 1; i <= n; i++) { const ch = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]), r = r1(ch * k); d += `A${r} ${r} 0 0 1 ${P[i][0]} ${P[i][1]}`; }
+          return { d, P };
+        };
+        /* linhas curvas que separam as mechas, saindo dos entalhes entre os gomos */
+        const linhasGomos = (c, P, cx, cy, cada = 2, off = 0) => P.slice(0, -1).filter((_, i) => (i + off) % cada === 0).map(([x, y]) => {
+          const dx = cx - x, dy = cy - y, L = Math.hypot(dx, dy) || 1, ex = x + dx / L * 17, ey = y + dy / L * 17, mx = x + dx / L * 9 - dy / L * 5, my = y + dy / L * 9 + dx / L * 5;
+          return tr(`M${x} ${y}Q${r1(mx)} ${r1(my)} ${r1(ex)} ${r1(ey)}`, escuro(c) ? lt(c, .3) : dk(c, .32), 1.7, .6);
+        }).join('') + tr(P.slice(0, -1).map(([x, y], i) => {
+          const mx = (x + P[i + 1][0]) / 2, my = (y + P[i + 1][1]) / 2, dx = mx - cx, dy = my - cy, L = Math.hypot(dx, dy) || 1;
+          return `M${r1(mx + dx / L * 4 - 3)} ${r1(my + dy / L * 4)}a3.2 3.2 0 1 1 3.2 3.2`;
+        }).join(''), escuro(c) ? lt(c, .34) : dk(c, .36), 1.7, .6);
+        /* massa de cachos atrás da cabeça */
+        const cachoMassa = (c, cx, cy, rx, ry, n, o = {}) => {
+          const a0 = o.a0 ?? 10, g = gomos(cx, cy, rx, ry, n, a0, a0 + 360, o.k ?? .52);
+          return pintar(c, g.d + 'Z', k => linhasGomos(k, g.P, cx, cy, o.cada ?? 2, o.off ?? 0)
+            + brilho(k, `M${r1(cx - rx * .62)} ${r1(cy - ry * .45)}Q${r1(cx - rx * .3)} ${r1(cy - ry * .92)} ${r1(cx + rx * .15)} ${r1(cy - ry * .9)}`, 5));
+        };
+        /* franja de cachos: arco no topo e linha do cabelo com gomos arredondados */
+        const franjaGomos = (c, o = {}) => {
+          const top = o.top ?? 44, hy = o.hy ?? 58, n = o.n ?? 5, W = o.W ?? 38, k = o.k ?? .6, ys = o.ys ?? 90;
+          const P = Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [r1(100 - W + 2 * W * t), r1(hy + 12 * (1 - Math.sin(Math.PI * t)))]; });
+          let d = `M${100 + W + 12} ${ys}C${100 + W + 16} ${top + 6} ${100 + W - 4} ${top} 100 ${top}C${100 - W + 4} ${top} ${100 - W - 16} ${top + 6} ${100 - W - 12} ${ys}L${P[0][0]} ${P[0][1]}`;
+          for (let i = 1; i <= n; i++) { const ch = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]), r = r1(ch * k); d += `A${r} ${r} 0 0 0 ${P[i][0]} ${P[i][1]}`; }
+          return pintar(c, d + 'Z', kk => brilho(kk, `M${100 - W + 8} ${top + 16}C${100 - W + 18} ${top + 4} 92 ${top - 2} 112 ${top + 2}`, 5)
+            + tr(P.slice(0, -1).map(([x, y], i) => { const mx = (x + P[i + 1][0]) / 2, my = (y + P[i + 1][1]) / 2 - 7; return `M${r1(mx - 3)} ${r1(my)}a3.2 3.2 0 1 1 3.2 3.2`; }).join(''), escuro(c) ? lt(c, .34) : dk(c, .36), 1.7, .6));
+        };
+        /* trança em diagonal (para tranças laterais): elipses alternadas ao longo de uma curva */
+        const trancaCurva = (c, x0, y0, dx, dy, w = 11, amp = 5) => {
+          let s = '';
+          for (let i = 0; i < 10; i++) {
+            const t = i / 9, x = r1(x0 + dx * t + amp * Math.sin(t * Math.PI * 1.6)), y = r1(y0 + dy * t), rx = r1(w * .62 * (1 - .3 * t));
+            s += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${r1(w * .5)}" transform="rotate(${i % 2 ? 32 : -32} ${x} ${y})" fill="${c}" stroke="${dk(c, .3)}" stroke-opacity=".5" stroke-width="1.2"/>`;
+          }
+          return s + `<circle cx="${r1(x0 + dx + amp * Math.sin(Math.PI * 1.6))}" cy="${r1(y0 + dy + 4)}" r="4.2" fill="#ec4899"/>`;
+        };
+      
+        /* ---------- lenços: tecido que emoldura o rosto (segue o formato escolhido), passa sob o queixo e cai nos ombros ---------- */
+        const contraste = c => escuro(c) ? lt(c, .55) : dk(c, .3);
+        const padraoLenco = (c, F) => {
+          const e = CTX.estampa, claro = lt(c, .5);
+          if (e === 1) return `<g stroke="${claro}" stroke-opacity=".5" stroke-width="3" stroke-linecap="round">${Array.from({ length: 14 }, (_, i) => `<path d="M${-30 + i * 17} 210L${50 + i * 17} -10"/>`).join('')}</g>`;
+          if (e === 2) return `<g fill="${claro}" fill-opacity=".75">${Array.from({ length: 140 }, (_, i) => `<circle cx="${(i % 14) * 14 + (Math.floor(i / 14) % 2 ? 7 : 0)}" cy="${Math.floor(i / 14) * 14 + 6}" r="1.9"/>`).join('')}</g>`;
+          if (e === 3) return `<path d="${F}" transform="translate(100 84) scale(1.2) translate(-100 -84)" fill="none" stroke="${claro}" stroke-opacity=".9" stroke-width="2.2" stroke-dasharray="1 5" stroke-linecap="round"/>`
+            + `<g fill="${claro}" fill-opacity=".85">${Array.from({ length: 11 }, (_, i) => `<path d="M${22 + i * 16} 184l5 -6l5 6l-5 6z"/>`).join('')}</g>` + tr('M14 176Q100 168 186 176', claro, 2, .7);
+          return '';
+        };
+        /* o = { sil: silhueta, ye/yc: arco da linha da testa, det: dobras, antes/depois: camadas extras, semContorno } */
+        const lenco = (c, o) => {
+          const F = FACES[CTX.fi], k = 'nwl' + (++nwId), rx = o.rx ?? 40, ry = r1(84 - (o.ye + o.yc) / 2);   // linha da testa = arco de elipse (acompanha a curva da cabeça)
+          const base = `<path d="${o.sil}" fill="${c}"/>${o.det ? o.det(c) : ''}${padraoLenco(c, F)}`;
+          const baseLados = base + `<path d="${F}" transform="translate(0 7)" fill="${dk(c, .4)}" fill-opacity=".38"/>`;   // sombra do queixo (só abaixo da testa; acompanha o formato)
+          return `<defs><clipPath id="${k}s"><path clip-rule="evenodd" d="M0 0H200V200H0ZM${F.slice(1)}"/></clipPath>`
+            + `<clipPath id="${k}o"><path d="${o.sil}"/></clipPath>`
+            + `<clipPath id="${k}t"><path d="M0 0H200V84H${100 + rx}A${rx} ${ry} 0 0 0 ${100 - rx} 84H0Z"/></clipPath>`
+            + `<clipPath id="${k}u"><path d="M0 84H${100 - rx}A${rx} ${ry} 0 0 1 ${100 + rx} 84H200V200H0Z"/></clipPath></defs>`
+            + (o.antes ? o.antes(c) : '')
+            + `<g clip-path="url(#${k}s)"><g clip-path="url(#${k}o)">${baseLados}</g></g>`
+            + (o.semContorno ? '' : `<g clip-path="url(#${k}u)"><path d="${F}" fill="none" stroke="${dk(c, .4)}" stroke-opacity=".5" stroke-width="1.6"/></g>`)
+            + `<g clip-path="url(#${k}t)"><g clip-path="url(#${k}o)">${base}</g></g>`
+            + (o.depois ? o.depois(c) : '');
+        };
+        const SIL_HIJAB = 'M54 100C50 52 70 26 100 26C130 26 150 52 146 100C148 122 158 140 166 160L174 200H26L34 160C42 140 52 122 54 100Z';
+        const detHijab = c => `<path d="M26 176Q100 152 174 176V200H26Z" fill="${dk(c, .3)}" fill-opacity=".28"/>` + brilho(c, 'M66 52C72 36 88 30 108 30', 5)
+          + tr('M138 66C130 98 116 126 92 152', dk(c, .35), 2.4, .55) + tr('M144 72C138 104 126 130 102 158', lt(c, .4), 3.2, .4)
+          + tr('M58 128C56 146 50 164 44 184', dk(c, .3), 2.2, .45) + tr('M142 128C144 146 150 164 156 184', dk(c, .3), 2.2, .45);
+        const SIL_AFEGAO = 'M48 104C42 46 68 22 100 22C132 22 158 46 152 104C158 128 172 156 180 200H20C28 156 42 128 48 104Z';
+        const SIL_CHADOR = 'M50 104C46 46 70 22 100 22C130 22 154 46 150 104C156 132 172 158 182 200H18C28 158 44 132 50 104Z';
+        const SIL_NO = 'M52 94C48 46 70 24 100 24C130 24 152 46 148 94C140 82 124 74 100 74C76 74 60 82 52 94Z';
+        const SIL_TURB = 'M54 96C48 44 72 22 100 22C128 22 152 44 146 96C140 80 124 70 100 70C76 70 60 80 54 96Z';
+        const bordaSil = (c, sil) => `<path d="${sil}" fill="none" stroke="${lt(c, .5)}" stroke-width="9" stroke-opacity=".5"/><path d="${sil}" fill="none" stroke="${dk(c, .35)}" stroke-width="1.6" stroke-opacity=".6" stroke-dasharray="4 3" transform="translate(100 112) scale(.95) translate(-100 -112)"/>`;
+      
+        /* 10 hijab */
+        CABELOS[10] = { back: () => '', front: c => lenco(c, { sil: SIL_HIJAB, ye: 66, yc: 46, det: detHijab }) };
+        /* 11 lenço amarrado atrás (turbante leve) */
+        CABELOS[11] = {
+          back: () => '',
+          front: c => lenco(c, {
+            sil: SIL_TURB, ye: 60, yc: 44, semContorno: true,
+            det: k => brilho(k, 'M64 56C72 38 90 30 112 30', 5) + tr('M58 76C84 56 118 50 144 62', dk(k, .35), 2.4, .55) + tr('M56 62C84 44 120 40 144 50', dk(k, .35), 2.2, .45) + tr('M60 84C84 66 116 64 142 74', lt(k, .4), 3, .4),
+            depois: k => `<g transform="translate(138 60) rotate(24)"><path d="M0 0L16 -9L14 10Z" fill="${dk(k, .1)}" stroke="${dk(k, .35)}" stroke-opacity=".5" stroke-width="1.2" stroke-linejoin="round"/><path d="M0 0L14 14L-4 16Z" fill="${dk(k, .2)}" stroke="${dk(k, .35)}" stroke-opacity=".5" stroke-width="1.2" stroke-linejoin="round"/><circle r="5.5" fill="${k}" stroke="${dk(k, .35)}" stroke-opacity=".5" stroke-width="1.2"/></g>`
+          })
+        };
+        /* ---- novos lenços (51-55) ---- */
+        CABELOS[51] = {   // hijab com touca por baixo (duas camadas)
+          back: () => '',
+          front: c => lenco(c, { sil: SIL_HIJAB, ye: 66, yc: 46, det: detHijab, antes: k => `<path d="M60 84A40 28 0 0 1 140 84V94A40 28 0 0 0 60 94Z" fill="${contraste(k)}"/><path d="M60 94A40 28 0 0 1 140 94" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="1.4"/>` })
+        };
+        CABELOS[52] = {   // hijab drapeado de lado, com a ponta caindo sobre o ombro
+          back: () => '',
+          front: c => lenco(c, {
+            sil: SIL_HIJAB, ye: 66, yc: 46, det: detHijab,
+            depois: k => `<path d="M140 104C158 118 168 148 152 194L112 200L126 162C132 142 136 122 138 106Z" fill="${k}" stroke="${dk(k, .35)}" stroke-opacity=".45" stroke-width="1.4" stroke-linejoin="round"/>`
+              + tr('M142 120C150 140 148 164 136 188', dk(k, .35), 2.2, .5) + tr('M148 130C156 148 154 170 146 188', lt(k, .4), 2.6, .4)
+              + `<circle cx="141" cy="116" r="4" fill="#fde047" stroke="#b45309" stroke-width="1.2"/>`
+          })
+        };
+        CABELOS[53] = {   // lenço afegão: largo, solto, franja à mostra e borda bordada
+          back: () => '',
+          front: c => lenco(c, {
+            sil: SIL_AFEGAO, ye: 58, yc: 40, rx: 42,
+            antes: () => `<path d="M58 84A42 35 0 0 1 142 84C134 74 122 66 100 66C78 66 66 74 58 84Z" fill="#3b2a24"/><path d="M72 62C84 56 98 55 112 57" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2.4" stroke-linecap="round"/>`,
+            det: k => bordaSil(k, SIL_AFEGAO) + `<path d="M20 178Q100 156 180 178V200H20Z" fill="${dk(k, .3)}" fill-opacity=".25"/>` + brilho(k, 'M62 50C70 34 88 28 108 28', 5)
+              + tr('M60 120C56 150 46 172 36 194', dk(k, .3), 2.2, .45) + tr('M140 120C144 150 154 172 164 194', dk(k, .3), 2.2, .45) + tr('M132 66C124 100 112 130 90 158', dk(k, .35), 2.2, .5)
+          })
+        };
+        CABELOS[54] = {   // chador / xale com bordado simples
+          back: () => '',
+          front: c => lenco(c, {
+            sil: SIL_CHADOR, ye: 66, yc: 46,
+            det: k => bordaSil(k, SIL_CHADOR) + `<path d="${FACES[CTX.fi]}" transform="translate(100 84) scale(1.22) translate(-100 -84)" fill="none" stroke="${lt(k, .55)}" stroke-width="2" stroke-dasharray="1 4.5" stroke-linecap="round"/>`
+              + `<g fill="${lt(k, .55)}" fill-opacity=".9">${Array.from({ length: 13 }, (_, i) => `<path d="M${14 + i * 14} 188l4.5 -5.5l4.5 5.5l-4.5 5.5z"/>`).join('')}</g>`
+              + `<path d="M18 172Q100 150 182 172V200H18Z" fill="${dk(k, .3)}" fill-opacity=".25"/>` + brilho(k, 'M66 52C72 36 88 30 108 30', 5)
+              + tr('M140 70C132 104 118 134 94 162', dk(k, .35), 2.6, .55) + tr('M60 126C56 152 46 174 34 196', dk(k, .3), 2.2, .45) + tr('M140 126C144 152 154 174 166 196', dk(k, .3), 2.2, .45)
+          })
+        };
+        CABELOS[55] = {   // lenço de cabeça com nó no alto
+          back: () => '',
+          front: c => lenco(c, {
+            sil: SIL_NO, ye: 62, yc: 46, semContorno: true,
+            det: k => brilho(k, 'M66 52C72 38 88 30 108 30', 5) + tr('M58 80C84 62 118 58 144 70', dk(k, .35), 2.2, .5),
+            depois: k => `<g transform="translate(80 32) rotate(-26)"><ellipse cx="-10" rx="11" ry="6.5" fill="${k}" stroke="${dk(k, .35)}" stroke-opacity=".5" stroke-width="1.2"/><ellipse cx="10" rx="11" ry="6.5" fill="${k}" stroke="${dk(k, .35)}" stroke-opacity=".5" stroke-width="1.2"/><circle r="5.2" fill="${dk(k, .12)}" stroke="${dk(k, .35)}" stroke-opacity=".5" stroke-width="1.2"/></g>`
+          })
+        };
+      
+        /* ---------- cachos revisados: silhueta de 5 a 12 gomos, bem perto da cabeça ---------- */
+        CABELOS[3] = { back: c => cachoMassa(c, 100, 72, 43, 46, 10), front: c => franjaGomos(c, { W: 38 }) };
+        CABELOS[6] = { back: c => cachoMassa(c, 100, 73, 34, 41, 8) + par(ringlet(c, 49, 100, 66, 1, 4, 12)), front: c => franjaGomos(c, { W: 36 }) + par(ringlet(c, 58, 96, 46, 1, 3, 10)) };
+        CABELOS[18] = { back: c => cachoMassa(c, 100, 69, 32, 36, 7), front: c => franjaGomos(c, { W: 33, n: 4 }) };
+        CABELOS[27] = { back: c => cachoMassa(c, 100, 66, 29, 31, 7), front: c => franjaGomos(c, { top: 46, hy: 60, W: 30, n: 4, ys: 86 }) };
+        CABELOS[31] = { back: () => '', front: c => pintar(c, FADE_P, null, .55) + franjaGomos(c, { top: 30, hy: 60, W: 34, n: 4 }) };
+        CABELOS[38] = { back: c => cachoMassa(c, 100, 73, 35, 42, 8) + par(ringlet(c, 48, 98, 84, 1, 4, 13)), front: c => par(ringlet(c, 56, 96, 66, 1, 3.5, 12)) + franjaGomos(c, { W: 37 }) };
+        CABELOS[39] = { back: c => cachoMassa(c, 100, 72, 41, 45, 9), front: c => franjaGomos(c, { W: 38, n: 6 }) };
+        CABELOS[40] = { back: c => cachoMassa(c, 100, 78, 35, 45, 8), front: c => franjaGomos(c, { W: 36 }) };
+        CABELOS[41] = {
+          back: c => pintar(c, M_CAP, massa) + par(cachoMassa(c, 60, 35, 13, 12, 6)),
+          front: c => pintar(c, F_ARCO, detArco) + par(`<rect x="50" y="42" width="22" height="6" rx="3" fill="#ec4899" transform="rotate(-20 61 45)"/>`)
+        };
+        CABELOS[42] = { back: c => cachoMassa(c, 100, 80, 36, 46, 8), front: c => franjaGomos(c, { W: 36 }) };
+        CABELOS[43] = { back: c => cachoMassa(c, 100, 73, 34, 41, 8) + ringlet(c, 48, 100, 84, 1, 4, 13), front: c => franjaGomos(c, { W: 37 }) + ringlet(c, 57, 88, 44, 1, 3, 11) };
+        CABELOS[44] = {
+          back: c => pintar(c, M_CAP, massa) + cachoMassa(c, 152, 56, 12, 13, 6) + ringlet(c, 160, 70, 80, -1, 4, 13),
+          front: c => pintar(c, F_ARCO, detArco) + `<rect x="136" y="40" width="16" height="7" rx="3.5" fill="#ec4899" transform="rotate(-35 144 43)"/>`
+        };
+        CABELOS[45] = { back: c => cachoMassa(c, 100, 72, 40, 44, 11, { cada: 1 }), front: c => franjaGomos(c, { W: 38, n: 6 }) };
+        CABELOS[46] = {
+          back: c => pintar(c, M_CAP, massa) + par(cachoMassa(c, 44, 106, 10, 11, 6) + ringlet(c, 42, 116, 36, 1, 3, 11)),
+          front: c => pintar(c, F_ARCO, detArco) + par(`<circle cx="52" cy="88" r="6" fill="#ec4899"/>`)
+        };
+        CABELOS[48] = { back: c => cachoMassa(c, 100, 26, 13, 11, 6), front: c => pintar(c, cap(26, 60, 90), detTopo) + `<rect x="82" y="36" width="36" height="7" rx="3.5" fill="#ec4899"/>` };
+      
+        /* ---------- 12 estilos novos (56-67) ---------- */
+        CABELOS.push(
+          /* 56 ondulado médio */
+          {
+            back: c => pintar(c, M_MED, k => massa(k) + fio(k, 'M54 106C48 120 58 132 52 148', 2.2) + fio(k, 'M146 106C152 120 142 132 148 148', 2.2) + fio(k, 'M60 122C54 134 64 144 58 156', 2) + fio(k, 'M140 122C146 134 136 144 142 156', 2)),
+            front: c => pintar(c, F_MEIO_FULL, k => detMeio(k) + fio(k, 'M66 70C60 78 62 86 58 92', 2) + fio(k, 'M134 70C140 78 138 86 142 92', 2))
+          },
+          /* 57 cachos definidos */
+          { back: c => cachoMassa(c, 100, 74, 34, 43, 8) + par(ringlet(c, 47, 102, 58, 1, 3.5, 12)), front: c => franjaGomos(c, { W: 36, n: 4 }) },
+          /* 58 crespo baixinho */
+          { back: c => cachoMassa(c, 100, 63, 32, 30, 7), front: c => franjaGomos(c, { top: 34, hy: 60, W: 32, n: 4, ys: 84 }) },
+          /* 59 trança lateral */
+          {
+            back: c => pintar(c, M_CAP, massa),
+            front: c => pintar(c, F_LADO, detLado) + trancaCurva(c, 140, 98, 8, 84, 11, 6)
+          },
+          /* 60 tranças de raiz */
+          {
+            back: () => '',
+            front: c => pintar(c, cap(32, 62, 90), k => ['M70 64C66 52 66 42 70 32', 'M84 60C82 48 82 38 84 30', 'M100 58V28', 'M116 60C118 48 118 38 116 30', 'M130 64C134 52 134 42 130 32'].map(d => tr(d, dk(k, .4), 3, .55) + tr(d, lt(k, .3), 1, .5)).join('') + brilho(k, 'M72 44C82 36 98 34 114 36', 4))
+          },
+          /* 61 trança coroa */
+          {
+            back: () => '',
+            front: c => pintar(c, cap(34, 64, 90), detTopo)
+              + `<path d="M58 84C50 44 76 26 100 26C124 26 150 44 142 84" fill="none" stroke="${dk(c, .3)}" stroke-width="13" stroke-linecap="round"/><path d="M58 84C50 44 76 26 100 26C124 26 150 44 142 84" fill="none" stroke="${c}" stroke-width="10.5" stroke-linecap="round"/><path d="M58 84C50 44 76 26 100 26C124 26 150 44 142 84" fill="none" stroke="${dk(c, .3)}" stroke-opacity=".6" stroke-width="10" stroke-dasharray="2 6" stroke-linecap="round"/>` + brilho(c, 'M66 56C72 40 88 31 106 30', 3)
+          },
+          /* 62 coque baixo (de lado) */
+          {
+            back: c => bun(c, 148, 120, 14) + pintar(c, M_CAP, massa),
+            front: c => pintar(c, F_MEIO_FULL, detMeio)
+          },
+          /* 63 pixie */
+          {
+            back: () => '',
+            front: c => pintar(c, 'M52 90C44 44 70 24 102 24C134 24 156 44 148 90Q142 84 138 76L130 84L122 70L112 80L102 66L92 80L82 70L74 82L66 74Q60 84 52 90Z', k => brilho(k, 'M66 46C78 34 100 29 122 34', 5) + fio(k, 'M100 28C98 40 94 52 88 62', 2) + fio(k, 'M118 32C120 42 118 52 112 60', 2))
+          },
+          /* 64 chanel com franja curta */
+          {
+            back: c => pintar(c, M_BOB, k => massa(k) + fio(k, 'M52 108C50 122 52 132 56 140', 2.2) + fio(k, 'M148 108C150 122 148 132 144 140', 2.2)),
+            front: c => pintar(c, 'M50 96C42 40 70 20 102 20C134 20 158 40 150 96H140V66Q100 56 60 66V96Z', k => brilho(k, 'M66 44C80 32 104 28 126 34', 5) + [78, 90, 102, 114, 126].map(x => fio(k, `M${x} 34V62`, 1.8)).join(''))
+          },
+          /* 65 wolf cut */
+          {
+            back: c => pintar(c, 'M50 96C44 40 70 22 102 22C134 22 158 40 152 96L158 126L144 118L148 144L130 126L124 148L110 128L100 150L90 128L76 148L70 126L52 144L56 118L42 126Z', massa),
+            front: c => pintar(c, cap(26, 62, 92), detTopo)
+              + pintar(c, 'M58 74C50 42 74 24 104 24C136 24 152 44 142 74L134 66L126 76L116 60L106 74L96 58L86 74L76 62L68 76Z', k => brilho(k, 'M68 46C80 34 102 28 124 34', 5))
+          },
+          /* 66 puff alto */
+          {
+            back: c => cachoMassa(c, 100, 26, 22, 18, 7),
+            front: c => pintar(c, cap(34, 60, 90), detTopo) + `<rect x="84" y="38" width="32" height="7" rx="3.5" fill="#ec4899"/>`
+          },
+          /* 67 meio preso */
+          {
+            back: c => bun(c, 100, 20, 12) + pintar(c, M_LONGO, k => massa(k) + detLiso(k, 168)),
+            front: c => pintar(c, F_MEIO_FULL, detMeio) + `<rect x="88" y="30" width="24" height="6" rx="3" fill="#ec4899"/>`
+          }
+        );
+      
+      
+      
         const heart = x => `<path d="M${x} 100C${x - 14} 91 ${x - 12} 80 ${x - 5} 80C${x - 2} 80 ${x} 82 ${x} 84C${x} 82 ${x + 2} 80 ${x + 5} 80C${x + 12} 80 ${x + 14} 91 ${x} 100Z"/>`;
         const gatinho = '<path d="M69 84C69 80 74 80 80 82L96 85C96 96 90 101 82 101C73 101 69 95 69 84Z"/>';
         const aviador = '<path d="M68 82H98V92C98 100 92 104 84 104C74 104 68 98 68 82Z"/>';
@@ -622,6 +845,64 @@
           /* 19 orelhas de gato */
           `<path d="M62 62C78 46 122 46 138 62" fill="none" stroke="#1f2937" stroke-width="5" stroke-linecap="round"/><path d="M62 56L60 24L86 42Z" fill="#1f2937" ${ctr}/><path d="M66 50L65 34L78 42Z" fill="#f9a8d4"/><path d="M138 56L140 24L114 42Z" fill="#1f2937" ${ctr}/><path d="M134 50L135 34L122 42Z" fill="#f9a8d4"/>`
         ];
+      
+        /* ================= ÂNCORAS: pontos de referência de cada cabelo/lenço =================
+           topo  = ponto mais alto do cabelo (a haste do fone passa por aqui)
+           esq / dir = lugar para flor, laço, hibisco, concha e presilha (lado esquerdo e direito do cabelo)
+           coque = ponto onde o coque/rabo se prende (laço no coque); broche = ponto no peito/dobra do lenço
+           Cada cabelo só precisa declarar o que muda em relação ao ANC_PADRAO. */
+        const ANC_PADRAO = { topo: [100, 24], esq: [74, 40], dir: [126, 40], coque: null, broche: [122, 160] };
+        const ANCORAS = {
+          3: { topo: [100, 20], esq: [68, 36], dir: [132, 36] },
+          4: { coque: [100, 31], topo: [100, 6] },
+          15: { coque: [131, 50] },
+          16: { coque: [64, 44] },
+          30: { coque: [100, 31], topo: [100, 6] },
+          36: { coque: [100, 30], topo: [100, 4] },
+          39: { topo: [100, 20], esq: [66, 38], dir: [134, 38] },
+          41: { coque: [62, 46] },
+          44: { coque: [146, 44] },
+          45: { topo: [100, 20] },
+          48: { coque: [100, 36], topo: [100, 6] },
+          62: { coque: [148, 128] },
+          66: { topo: [100, 2], coque: [100, 40] },
+          67: { coque: [100, 31], topo: [100, 6] }
+        };
+        [10, 51, 52].forEach(i => { ANCORAS[i] = { topo: [100, 28], esq: [66, 70], dir: [134, 70], broche: [104, 152] }; });
+        ANCORAS[53] = { topo: [100, 24], esq: [64, 74], dir: [136, 74], broche: [104, 156] };
+        ANCORAS[54] = { topo: [100, 24], esq: [62, 74], dir: [138, 74], broche: [104, 156] };
+        [11, 55].forEach(i => { ANCORAS[i] = { topo: [100, 24], esq: [70, 60], dir: [130, 60] }; });
+        const ancoraDe = cab => ({ ...ANC_PADRAO, ...(ANCORAS[cab] || {}) });
+      
+        const sombraContato = (x, y, rx = 9, ry = 4) => `<ellipse cx="${r1(x + 1.5)}" cy="${r1(y + 3)}" rx="${rx}" ry="${ry}" fill="#000" fill-opacity=".14"/>`;
+        const LACO_CORPO = `<path d="M-3 4L-10 17L-4.5 14.5L-1.5 19L1 5Z" fill="#be185d" ${ctr}/><path d="M3 4L10 17L4.5 14.5L1.5 19L-1 5Z" fill="#be185d" ${ctr}/><path d="M-3 0C-7 -11 -19 -14 -23 -8C-27 -3 -26 4 -23 8C-19 13 -8 11 -3 0Z" fill="#ec4899" ${ctr}/><path d="M3 0C7 -11 19 -14 23 -8C27 -3 26 4 23 8C19 13 8 11 3 0Z" fill="#ec4899" ${ctr}/><path d="M-5 0C-10 -4 -15 -4 -19 -2M5 0C10 -4 15 -4 19 -2" fill="none" stroke="#be185d" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><path d="M-19 -8Q-13 -10 -8 -6M19 -8Q13 -10 8 -6" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/><ellipse rx="5" ry="6.5" fill="#db2777" ${ctr}/><path d="M-1.6 -3.2Q-.6 -4.4 1 -4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-linecap="round"/>`;
+      
+        /* fone e headset: a haste passa por cima do topo do cabelo e as conchas ficam sobre as orelhas */
+        const foneA = a => {
+          const ex = CTX.ex, ap = a.topo[1] - 2, cy = r1((ap - 23) / .75), dx = 200 - ex;
+          return `<path d="M${ex - 4} 92C${ex - 8} ${cy} ${dx + 8} ${cy} ${dx + 4} 92" fill="none" stroke="#1f2937" stroke-width="7" stroke-linecap="round"/>`
+            + `<path d="M${ex + 2} 70C${ex + 4} ${r1(ap + 20)} ${ex + 20} ${r1(ap + 6)} ${r1(100 - 10)} ${r1(ap + 2)}" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2" stroke-linecap="round"/>`
+            + `<rect x="${ex - 12}" y="80" width="18" height="34" rx="8" fill="#003399"/><rect x="${dx - 6}" y="80" width="18" height="34" rx="8" fill="#003399"/>`
+            + `<rect x="${ex - 8}" y="85" width="6" height="24" rx="3" fill="#38bdf8"/><rect x="${dx + 2}" y="85" width="6" height="24" rx="3" fill="#38bdf8"/>`;
+        };
+        ACESS[1] = a => foneA(a);
+        ACESS[3] = a => `${sombraContato(a.esq[0], a.esq[1] + 6, 17, 6)}<g transform="translate(${a.esq[0]} ${a.esq[1]}) rotate(-12) scale(1.1)">${LACO_CORPO}</g>`;
+        ACESS[4] = a => `${sombraContato(a.dir[0], a.dir[1] + 4, 12, 5)}<g transform="translate(${a.dir[0]} ${a.dir[1]})" fill="#fb7185"><circle cy="-8" r="6.5"/><circle cx="7.6" cy="-2.5" r="6.5"/><circle cx="4.7" cy="6.5" r="6.5"/><circle cx="-4.7" cy="6.5" r="6.5"/><circle cx="-7.6" cy="-2.5" r="6.5"/><circle r="5" fill="#fde047"/></g>`;
+        ACESS[6] = a => `${sombraContato(a.esq[0], a.esq[1] + 5, 12, 5)}<g transform="translate(${a.esq[0]} ${a.esq[1]}) rotate(-15)"><g fill="#ff5d73">${[0, 72, 144, 216, 288].map(r => `<ellipse cy="-9" rx="7.5" ry="10" transform="rotate(${r})"/>`).join('')}</g><circle r="4" fill="#fde047"/><path d="M0 0L9 -14" stroke="#fde047" stroke-width="2" stroke-linecap="round"/></g>`;
+        ACESS[13] = a => foneA(a) + `<path d="M${CTX.ex - 8} 112Q${CTX.ex - 6} 132 ${CTX.ex + 20} 128" fill="none" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/><circle cx="${CTX.ex + 23}" cy="128" r="4.5" fill="#1f2937"/>`;
+        ACESS[14] = a => `${sombraContato(a.esq[0], a.esq[1] + 4, 11, 4)}<g transform="translate(${a.esq[0]} ${a.esq[1]}) rotate(-20)"><path d="M0 9L-10 -4Q0 -15 10 -4Z" fill="#fbcfe8" stroke="#f472b6" stroke-width="2" stroke-linejoin="round"/><path d="M0 9V-8M-5 6L-5 -6M5 6L5 -6" stroke="#f472b6" stroke-width="1.2"/></g>`;
+        /* novos (20-23) */
+        ACESS.push(
+          /* 20 laço no coque (fica na base do coque ou rabo; sem coque, some) */
+          a => a.coque ? `${sombraContato(a.coque[0], a.coque[1] + 3, 13, 5)}<g transform="translate(${a.coque[0]} ${a.coque[1]}) scale(.8)">${LACO_CORPO}</g>` : '',
+          /* 21 presilha */
+          a => `${sombraContato(a.esq[0], a.esq[1] + 4, 10, 4)}<g transform="translate(${a.esq[0]} ${a.esq[1]}) rotate(-20)"><rect x="-8" y="-5" width="16" height="4.6" rx="2.3" fill="#38bdf8" ${ctr}/><rect x="-8" y="1" width="16" height="4.6" rx="2.3" fill="#fde047" ${ctr}/></g>`,
+          /* 22 broche (no lenço ou na roupa) */
+          a => `${sombraContato(a.broche[0], a.broche[1] + 2, 8, 3.5)}<circle cx="${a.broche[0]}" cy="${a.broche[1]}" r="6.8" fill="#fde047" stroke="#b45309" stroke-width="1.4"/><circle cx="${a.broche[0]}" cy="${a.broche[1]}" r="3.2" fill="#ec4899"/><circle cx="${a.broche[0] - 1}" cy="${a.broche[1] - 1}" r="1" fill="#fff" fill-opacity=".8"/>`,
+          /* 23 brincos de pérola */
+          () => [CTX.ex - 1, 201 - CTX.ex].map(x => `<path d="M${x} 104V108" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round"/><circle cx="${x}" cy="112" r="3.6" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/><circle cx="${x - 1}" cy="111" r="1" fill="#e2e8f0"/>`).join('')
+        );
+      
       
         /* Roupas cartoon: ombros definidos, mangas separadas e estampas retrô/musicais
            (sem aquele corpo de "balão"). Índices 0-11 mantêm a ordem; 12-16 são novos. */
@@ -763,7 +1044,12 @@
         // ---------- Monta o avatar completo ----------
         function svgAvatar(c, vb = '0 0 200 200') {
           const p = PELES[c.pele], hc = CORES_CABELO[c.corCabelo], rc = CORES_ROUPA[c.corRoupa], H = CABELOS[c.cabelo];
-          const cobre = CHAPEUS.includes(c.acess);
+          const a = ancoraDe(c.cabelo);
+          /* tabela de compatibilidade: chapéus, bandana, coroa, faixa e orelhas não combinam com lenço (somem);
+             laço no coque só existe se o cabelo tem coque/rabo */
+          const escondeAc = (LENCOS.has(c.cabelo) && (CHAPEUS.includes(c.acess) || [10, 11, 17, 19].includes(c.acess))) || (c.acess === 20 && !a.coque);
+          const ac = escondeAc ? 0 : c.acess;
+          const cobre = CHAPEUS.includes(ac);
           const CORTE_CHAPEU = {
             2: 'M0 200V96H34Q40 76 52 70Q100 78 148 70Q160 76 166 96H200V200Z',      // boné
             5: 'M0 200V96H28Q32 70 40 62Q100 82 160 62Q168 70 172 96H200V200Z',      // chapéu de palha
@@ -771,13 +1057,14 @@
             15: 'M0 200V96H32Q38 78 48 70Q100 78 152 70Q162 78 168 96H200V200Z',     // boina
             16: 'M0 200V96H30Q36 76 46 68Q100 76 154 68Q164 76 170 96H200V200Z'      // bucket
           };
-          const CLIP_CHAPEU = `<defs><clipPath id="nwSemChapeu"><path d="${CORTE_CHAPEU[c.acess] || CORTE_CHAPEU[2]}"/></clipPath></defs>`;
+          const CLIP_CHAPEU = `<defs><clipPath id="nwSemChapeu"><path d="${CORTE_CHAPEU[ac] || CORTE_CHAPEU[2]}"/></clipPath></defs>`;
           const fi = c.formato, sx = FACE_SX[fi] ?? 1, ex = EAR_X[fi] ?? 64, hw = NECK_HW[fi] ?? 12;
+          CTX.fi = fi; CTX.estampa = c.estampa | 0; CTX.ex = ex;
           const ajuste = x => sx === 1 ? x : `<g transform="translate(100 0) scale(${sx} 1) translate(-100 0)">${x}</g>`;
           const contornoCab = x => {
             if (!x) return '';
             const id = 'nwo' + (++nwId);
-            return `<defs><filter id="${id}" x="0" y="0" width="200" height="200" filterUnits="userSpaceOnUse"><feMorphology in="SourceAlpha" operator="dilate" radius="1.3" result="d"/><feFlood flood-color="${tom(hc, -.5)}" result="f"/><feComposite in="f" in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#${id})">${x}</g>`;
+            return `<defs><filter id="${id}" x="0" y="0" width="200" height="200" filterUnits="userSpaceOnUse"><feMorphology in="SourceAlpha" operator="dilate" radius="0.8" result="d"/><feFlood flood-color="${tom(hc, -.4)}" result="f"/><feComposite in="f" in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#${id})">${x}</g>`;
           };
           const sh = x => cobre ? `<g clip-path="url(#nwSemChapeu)">${contornoCab(ajuste(x))}</g>` : contornoCab(ajuste(x));
           /* pescoço: alarga até o ombro e a sombra do queixo segue o formato do rosto */
@@ -797,7 +1084,7 @@
             + `<path d="M101 93Q104 100 102 103" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="2.2" stroke-linecap="round"/><path d="M96 104.5Q100 107.5 104 104.5" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2.2" stroke-linecap="round"/>`
             + `<g transform="translate(84 88)">${OLHOS[c.olhos](0)}</g><g transform="translate(116 88)">${OLHOS[c.olhos](1)}</g>`
             + `<g transform="translate(84 73)">${SOBRANCELHAS[c.sobrancelha]}</g><g transform="translate(116 73) scale(-1 1)">${SOBRANCELHAS[c.sobrancelha]}</g>`
-            + BARBAS[c.barba](hc, p, FACES[c.formato]) + BOCAS[c.boca] + sh(H.front(hc, FACES[c.formato])) + OCULOS[c.oculos] + ACESS[c.acess]
+            + BARBAS[c.barba](hc, p, FACES[c.formato]) + BOCAS[c.boca] + sh(H.front(hc, FACES[c.formato])) + OCULOS[c.oculos] + (typeof ACESS[ac] === 'function' ? ACESS[ac](a) : ACESS[ac])
             + '</svg>';
         }
       
@@ -808,16 +1095,20 @@
           olhos: ['Clássico', 'Sorridente', 'Estrelinha', 'Bolinha', 'Piscadinha', 'Cílios', 'Chocolate', 'Apaixonado', 'Olhão', 'Arco-íris', 'Sonolento'],
           sobrancelha: ['Fina', 'Grossa', 'Arqueada', 'Sem sobrancelha', 'Surpresa', 'Reta', 'Triste', 'Brava'],
           boca: ['Sorriso', 'Aberta', 'Neutra', 'Cantando', 'Risadinha', 'Sorriso de lado', 'Beijinho', 'Língua de fora', 'Covinhas', 'Gargalhada'],
-          cabelo: ['Careca', 'Curto', 'Liso médio', 'Black power', 'Coque', 'Maria-chiquinha', 'Cacheado longo', 'Tranças', 'Dreads', 'Raspado', 'Hijab', 'Turbante', 'Ondas de surfista',
+          cabelo: ['Careca', 'Curto', 'Liso médio', 'Black power', 'Coque', 'Maria-chiquinha', 'Cacheado longo', 'Tranças', 'Dreads', 'Raspado', 'Hijab', 'Lenço amarrado', 'Ondas de surfista',
             'Chanel', 'Longo liso', 'Rabo de cavalo', 'Coques duplos', 'Topete', 'Cachos curtos', 'Franja de lado', 'Moicano', 'Undercut', 'Longo ondulado',
             'Social', 'Degradê', 'Flat top', 'Espetado', 'Crespo curto', 'Rente com risco', 'Para trás', 'Coque masculino', 'Cacheado com fade', 'Franja francesa', 'Mullet', 'Trancinhas rente', 'Bagunçado', 'Longo com coque alto', 'Franja cortininha',
             'Cachos longos', 'Cacheado volumoso', 'Cacheado com franja', 'Dois puffs', 'Bob cacheado', 'Cacheado de lado', 'Rabo cacheado', 'Twist-out', 'Chiquinhas cacheadas',
-                  'Ondulado com franja lateral', 'Coque de cachos', 'Box braids', 'Dreads longos'],
+                  'Ondulado com franja lateral', 'Coque de cachos', 'Box braids', 'Dreads longos',
+                  'Hijab com touca', 'Hijab drapeado', 'Lenço afegão', 'Chador', 'Lenço com nó',
+                  'Ondulado médio', 'Cachos definidos', 'Crespo baixinho', 'Trança lateral', 'Tranças de raiz', 'Trança coroa', 'Coque baixo', 'Pixie', 'Chanel franja curta', 'Wolf cut', 'Puff alto', 'Meio preso'],
+                estampa: ['Liso', 'Listras', 'Pontilhado', 'Bordado'],
           barba: ['Sem barba', 'Bigode', 'Barba rala', 'Barba cheia', 'Cavanhaque', 'Costeletas', 'Barba longa', 'Bigode guidão', 'Barba de contorno', 'Pera', 'Barba grisalha'],
           oculos: ['Sem óculos', 'Redondo', 'Quadrado', 'Escuro', 'Sol azul-mar', 'Sol coração', 'Gatinho', 'Aviador', 'Hexagonal'],
           acess: ['Nenhum', 'Fone de música', 'Boné com notinha', 'Laço', 'Florzinha', 'Chapéu de palha', 'Hibisco', 'Colar de conchas', 'Aparelho auditivo',
             'Brincos de argola', 'Bandana', 'Coroa de flores', 'Gorro com pompom', 'Headset', 'Concha no cabelo',
-            'Boina', 'Chapéu bucket', 'Faixa anos 80', 'Notinhas voando', 'Orelhas de gato'],
+            'Boina', 'Chapéu bucket', 'Faixa anos 80', 'Notinhas voando', 'Orelhas de gato',
+                  'Laço no coque', 'Presilha', 'Broche', 'Brincos de pérola'],
           roupa: ['Camiseta', 'Moletom', 'Gola alta retrô', 'Camisa', 'Camisa havaiana', 'Regata', 'Camiseta de música', 'Jaqueta jeans', 'Suéter listrado', 'Polo', 'Camiseta de surf', 'Macacão', 'Jaqueta de banda', 'Camiseta cassete', 'Fones no pescoço', 'Retrô anos 80', 'Cardigã'],
           fundo: ['Notas roxas', 'Ondas azuis', 'Verde-menta', 'Notas laranja', 'Areia', 'Notas rosa', 'Noite musical', 'Mar profundo', 'Pôr do sol', 'Mar calmo', 'Noite no mar', 'Palmeiras', 'Equalizador', 'Notas coral',
             'Arco-íris', 'Disco de vinil', 'Hora dourada', 'Nuvens', 'Aurora']
@@ -827,9 +1118,9 @@
         const LIM = {
           pele: PELES.length, formato: FACES.length, detalhe: DETALHES.length, olhos: OLHOS.length, sobrancelha: SOBRANCELHAS.length, boca: BOCAS.length,
           cabelo: CABELOS.length, corCabelo: CORES_CABELO.length, barba: BARBAS.length, oculos: OCULOS.length, acess: ACESS.length,
-          roupa: ROUPAS.length, corRoupa: CORES_ROUPA.length, fundo: FUNDOS.length
+          roupa: ROUPAS.length, corRoupa: CORES_ROUPA.length, fundo: FUNDOS.length, estampa: 4
         };
-        const PADRAO = { pele: 9, formato: 1, detalhe: 0, olhos: 0, sobrancelha: 0, boca: 0, cabelo: 1, corCabelo: 1, barba: 0, oculos: 0, acess: 0, roupa: 0, corRoupa: 0, fundo: 0 };
+        const PADRAO = { pele: 9, formato: 1, detalhe: 0, olhos: 0, sobrancelha: 0, boca: 0, cabelo: 1, corCabelo: 1, barba: 0, oculos: 0, acess: 0, roupa: 0, corRoupa: 0, fundo: 0, estampa: 0 };
       
         function carregarCfg() {
           let salvo = {};
@@ -847,7 +1138,7 @@
         const ABAS = [
           { i: 'smiley', t: 'Pele e rosto', s: 'Pele', g: [['Tom da pele', 'pele', 'cor', PELES], ['Formato do rosto', 'formato', 'peca', FACES.length, '50 30 100 110'], ['Detalhes da pele', 'detalhe', 'peca', DETALHES.length, '56 60 88 80']] },
           { i: 'eye', t: 'Olhos e boca', s: 'Rosto', g: [['Olhos', 'olhos', 'peca', OLHOS.length, '58 66 84 60'], ['Sobrancelhas', 'sobrancelha', 'peca', SOBRANCELHAS.length, '58 62 84 50'], ['Boca', 'boca', 'peca', BOCAS.length, '70 90 60 50']] },
-          { i: 'scissors', t: 'Cabelo e barba', s: 'Cabelo', g: [['Estilo', 'cabelo', 'peca', CABELOS.length, '14 8 172 172'], ['Cor', 'corCabelo', 'cor', CORES_CABELO], ['Barba e bigode', 'barba', 'peca', BARBAS.length, '56 76 88 90']] },
+          { i: 'scissors', t: 'Cabelo e barba', s: 'Cabelo', g: [['Estilo', 'cabelo', 'peca', CABELOS.length, '14 8 172 172'], ['Cor', 'corCabelo', 'cor', CORES_CABELO], ['Estampa do lenço', 'estampa', 'peca', 4, '14 8 172 172'], ['Barba e bigode', 'barba', 'peca', BARBAS.length, '56 76 88 90']] },
           { i: 'eyeglasses', t: 'Óculos', s: 'Óculos', g: [['Óculos', 'oculos', 'peca', OCULOS.length, '56 66 88 50']] },
           { i: 'headphones', t: 'Acessórios', s: 'Extras', g: [['Acessório', 'acess', 'peca', ACESS.length, '20 5 160 170']] },
           { i: 't-shirt', t: 'Roupa', s: 'Roupa', g: [['Estilo', 'roupa', 'peca', ROUPAS.length, '25 100 150 100'], ['Cor', 'corRoupa', 'cor', CORES_ROUPA]] },
@@ -906,7 +1197,7 @@
               b.title = nome;
               b.setAttribute('aria-label', nome);
               b.setAttribute('aria-pressed', cfg[chave] === i && !fotoCanvas);
-              b.innerHTML = tipo === 'cor' ? `<div class="sw" style="background:${cor}"></div>` : svgAvatar({ ...cfg, [chave]: i }, vb);
+              b.innerHTML = tipo === 'cor' ? `<div class="sw" style="background:${cor}"></div>` : svgAvatar(chave === 'estampa' ? { ...cfg, estampa: i, cabelo: LENCOS.has(cfg.cabelo) ? cfg.cabelo : 10 } : { ...cfg, [chave]: i }, vb);
               b.onclick = () => { cfg[chave] = i; fotoCanvas = null; atualizar(); desenharCorpo(); };
               grade.appendChild(b);
             });
@@ -992,16 +1283,15 @@
             const url = fotoUrl(d.foto);
             ls.setItem(CHAVE_FOTO, url);
             if (!fotoCanvas) ls.setItem(CHAVE_CFG, JSON.stringify(cfg));
-
+      
             // avisa o servidor qual cenário foi escolhido
             if (!fotoCanvas) {
-                fetch(API_BASE + '/perfil/me/avatar-fundo', {
+              fetch(API_BASE + '/perfil/me/avatar-fundo', {
                 method: 'PUT',
                 headers: { Authorization: 'Bearer ' + token(), 'Content-Type': 'application/json' },
                 body: JSON.stringify({ fundo: cfg.fundo })
-                }).catch(() => {});
+              }).catch(() => {});
             }
-
             window.dispatchEvent(new CustomEvent('nw-avatar', { detail: { url } }));
       
             $('status').textContent = 'Avatar salvo!';
