@@ -287,7 +287,9 @@
           ['bb-onda1', 'bb-onda2', 'bb-onda3', 'bb-areia'].forEach(c => mar.appendChild(el('span', c)));
           ['♪', '♫', '♩', '♬', '♪'].forEach(n => notas.appendChild(el('span', '', n)));
       
-          caixa.append(mar, notas, topo, numeros, faixa);
+          const lua = el('span', 'bb-lua');
+          lua.setAttribute('aria-hidden', 'true');
+          caixa.append(mar, notas, lua, topo, numeros, faixa);
           return caixa;
         }
       

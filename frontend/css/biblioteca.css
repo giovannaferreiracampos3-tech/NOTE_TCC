@@ -260,3 +260,28 @@
     .bb-faixa{overflow-x:auto}
     .bb-fila [aria-hidden="true"]{display:none}
   }
+
+  /* ===== lua no modo escuro ===== */
+.bb-hero .bb-lua { display: none; }
+
+.dark-mode .bb-hero .bb-lua {
+  display: block;
+  position: absolute;
+  top: 32px;
+  right: 72px;
+  width: 106px;
+  height: 106px;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 32% 34%, #c3cfe6 0 9px, transparent 10px),
+    radial-gradient(circle at 66% 58%, #c9d4ea 0 13px, transparent 14px),
+    radial-gradient(circle at 42% 74%, #c3cfe6 0 6px, transparent 7px),
+    radial-gradient(circle at 70% 26%, #cdd8ec 0 5px, transparent 6px),
+    radial-gradient(circle at 38% 35%, #ffffff, #dfe8f8 70%, #c8d5ee);
+  box-shadow: 0 0 24px 8px rgba(190, 215, 255, .55), 0 0 80px 30px rgba(120, 165, 255, .3);
+}
+
+@media (max-width: 700px) {
+  .dark-mode .bb-hero .bb-lua { top: 14px; right: 14px; width: 54px; height: 54px; }
+}
