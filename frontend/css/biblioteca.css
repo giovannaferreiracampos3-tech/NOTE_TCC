@@ -23,16 +23,8 @@
   /* ===== Cabeçalho e busca ===== */
   .bb-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px}
   .bb-head h1{
-    position:relative;display:inline-block;padding-bottom:14px;font-size:40px;font-weight:800;letter-spacing:-1.1px;line-height:1.05;
+    display:inline-block;font-size:40px;font-weight:800;letter-spacing:-1.1px;line-height:1.05;
     color:var(--bb-blue);
-    background:linear-gradient(100deg,var(--bb-blue) 15%,var(--bb-accent) 70%,var(--bb-aqua));
-    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  }
-  /* sublinhado em forma de onda */
-  .bb-head h1::after{
-    content:"";position:absolute;left:0;bottom:0;width:132px;height:12px;
-    background:linear-gradient(90deg,var(--bb-accent),var(--bb-aqua));
-    -webkit-mask:var(--bb-onda) 0 0/44px 100% repeat-x;mask:var(--bb-onda) 0 0/44px 100% repeat-x;
   }
   .bb-head p{margin-top:8px;font-size:16px;color:var(--bb-muted);max-width:46ch}
   .bb-busca{display:flex;align-items:center;gap:10px;flex:1;min-width:280px;max-width:440px;height:50px;padding:0 16px;background:var(--bb-card);border:1.5px solid var(--bb-border);border-radius:999px;box-shadow:0 6px 18px rgba(0,60,140,.08);transition:border-color .2s,box-shadow .2s}
