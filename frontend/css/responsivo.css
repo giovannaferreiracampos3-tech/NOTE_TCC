@@ -354,3 +354,77 @@ html body .pc-lista > * {
   html body .cv-opt { flex: 0 0 72%; scroll-snap-align: center; }
   html body .cs-actions { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding-bottom: 110px; }
 }
+
+/* ===== MEDALHAS: carrossel no celular ===== */
+.car-seta, .car-pontos { display: none; }
+
+@media (max-width: 700px) {
+  .car-wrap { position: relative; }
+
+  .car-wrap .grid-medalhas {
+    position: relative;
+    flex-wrap: nowrap;
+    justify-content: flex-start;   /* vence o "center" do @media 900px */
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    /* espaço em cima/embaixo para o brilho e o hover não serem cortados;
+       nas laterais, o card central fica no meio */
+    padding: 16px calc(50% - 100px) 20px;
+  }
+  .car-wrap .grid-medalhas::-webkit-scrollbar { display: none; }
+
+  .car-wrap .card-medalha {
+    flex: 0 0 200px;
+    width: 200px;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+
+  /* setas */
+  .car-seta {
+    position: absolute;
+    top: calc(50% - 26px);
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--primary-blue);
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0, 51, 153, 0.18);
+    transition: transform .15s ease, opacity .2s ease;
+  }
+  .car-seta:active { transform: scale(0.92); }
+  .car-seta[disabled] { opacity: .3; cursor: default; }
+  .car-seta--ant { left: -6px; }
+  .car-seta--prox { right: -6px; }
+
+  /* bolinhas */
+  .car-pontos {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .car-ponto {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: 0;
+    border-radius: 99px;
+    background: var(--border-color);
+    cursor: pointer;
+    transition: width .25s ease, background .25s ease;
+  }
+  .car-ponto.ativo {
+    width: 26px;
+    background: linear-gradient(90deg, #36d1d6, #38bdf8);
+  }
+}

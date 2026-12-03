@@ -1,196 +1,262 @@
-// Mapeamento de qual módulo desbloqueia qual medalha
-const regrasMedalhas = {
-    'Primeiros Passos': 'modulo1',
-    'Ritmo e Pulsação': 'modulo2',
-    'Leitura Avançada': 'modulo3'
-};
+/* NoteWave – Medalhas (js/medalhas.js)
+   Lógica da página medalhas.html: desbloqueio pelo progresso,
+   janela de detalhes ao clicar e explosão de notas/bolhas. */
 
-function atualizarMedalhas() {
-    // Busca o progresso atualizado que foi salvo no localStorage
-    const dadosProgresso = JSON.parse(localStorage.getItem('progressoModulos')) || { modulo1: 0, modulo2: 0, modulo3: 0 };
-    
-    const cardsMedalhas = document.querySelectorAll('.card-medalha');
-    
-    cardsMedalhas.forEach(card => {
-        const nomeMedalha = card.querySelector('h3').textContent;
-        const moduloCorrespondente = rulesMedalhas[nomeMedalha] || regrasMedalhas[nomeMedalha];
-        
-        if (moduloCorrespondente) {
-            const progressoDoModulo = dadosProgresso[moduloCorrespondente];
-            const iconeContainer = card.querySelector('.icone-medalha');
-            const statusTexto = card.querySelector('.status');
-            
-            // Se o módulo está 100% concluído, desbloqueia a medalha
-            if (progressoDoModulo === 100) {
-                card.classList.remove('bloqueada');
-                card.classList.add('ativa');
-                statusTexto.textContent = 'Desbloqueado';
-                
-                // Define um ícone musical específico caso estivesse com cadeado
-                if (nomeMedalha === 'Ritmo e Pulsação') {
-                    iconeContainer.innerHTML = '<i class="fa-solid fa-drum"></i>';
-                } else if (nomeMedalha === 'Leitura Avançada') {
-                    iconeContainer.innerHTML = '<i class="fa-solid fa-book-open-reader"></i>';
-                }
-            } else {
-                // Garante que permaneça bloqueada caso não tenha atingido 100%
-                card.classList.remove('ativa');
-                card.classList.add('bloqueada');
-                statusTexto.textContent = 'Bloqueado';
-                iconeContainer.innerHTML = '<i class="fa-solid fa-lock"></i>';
-            }
+// Aplica o Modo Escuro automaticamente ao carregar
+if (localStorage.getItem('theme') === 'dark') {
+    document.body.classList.add('dark-mode');
+}
+
+// Atividades do Recife que precisam ter 3 estrelas para a medalha
+const ATIVIDADES_RECIFE = ['ouvir', 'pauta', 'sobe', 'teoria'];
+
+function estrelasDoRecife() {
+    return ATIVIDADES_RECIFE.filter(id => Number(localStorage.getItem('status_mar_' + id)) === 3).length;
+}
+
+// Função para atualizar o status das medalhas com base no localStorage
+function atualizarMedalhasPeloProgresso() {
+    const cards = document.querySelectorAll('.card-medalha');
+    const dadosProgresso = JSON.parse(localStorage.getItem('progressoModulos')) || {};
+    let conquistadas = 0;
+
+    cards.forEach(card => {
+        const chave = card.dataset.chaveMedalha;
+        const modulo = card.dataset.modulo;
+        const statusTexto = card.querySelector('.status');
+
+        const medalhaConcluida = localStorage.getItem(chave) === 'true';
+        let moduloConcluido = dadosProgresso[modulo] === 100;
+
+        // Mestre do Recife: 3 estrelas em cada uma das 4 atividades
+        if (chave === 'medalha_recife') {
+            moduloConcluido = estrelasDoRecife() === ATIVIDADES_RECIFE.length;
+        }
+
+        if (medalhaConcluida || moduloConcluido) {
+            conquistadas++;
+            card.classList.remove('bloqueada');
+            card.classList.add('ativa');
+            card.dataset.status = "desbloqueado";
+            if (statusTexto) statusTexto.textContent = 'Desbloqueado';
+        } else {
+            card.classList.remove('ativa');
+            card.classList.add('bloqueada');
+            card.dataset.status = "bloqueado";
+            if (statusTexto) statusTexto.textContent = 'Bloqueado';
         }
     });
-}
 
-// Captura os parâmetros da URL na página de medalhas
-const urlParams = new URLSearchParams(window.location.search);
-const destaque = urlParams.get("destaque");
-
-if (destaque === "fa") {
-    // Procure o elemento HTML/card correspondente à medalha da Clave de Fá na sua página de medalhas
-    // (substitua '.card-medalha-fa' pela classe ou ID real que você usa para ela)
-    const medalhaFa = document.querySelector(".card-medalha-fa"); 
-
-    if (medalhaFa) {
-        // Aplica o brilho amarelinho/dourado em volta
-        medalhaFa.style.border = "4px solid #ffc94a";
-        medalhaFa.style.boxShadow = "0 0 20px rgba(255, 201, 74, 0.8)";
-        
-        // Opcional: Se você tiver uma função que abre a descrição/modal da medalha, chame-a aqui:
-        // abrirDescricaoMedalha('fa');
+    // Resumo no topo da página
+    const resumoTexto = document.getElementById('resumoTexto');
+    const resumoBarra = document.getElementById('resumoBarra');
+    if (resumoTexto) {
+        resumoTexto.textContent = `🏅 ${conquistadas} de ${cards.length} medalhas conquistadas`;
+    }
+    if (resumoBarra) {
+        resumoBarra.style.width = (cards.length ? conquistadas / cards.length * 100 : 0) + '%';
     }
 }
- // Função para criar a explosão de confetes e notas musicais
- function dispararExplosaoConquista(cardElement) {
-    const rect = cardElement.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
 
-    // Lista de caracteres/formas (Notas musicais e confetes)
-    const elementos = ['🎵', '🎶', '⭐', '💙', '✨', '🔵', '🎵'];
-    const quantidade = 35; // Quantidade de partículas
+// Explosão de notas, bolhas e estrelas que SAI DO CARD que abriu (não da medalha)
+function dispararExplosaoConquista(alvo) {
+    const rect = alvo.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const alturaTela = window.innerHeight;
+
+    const notas = ['♪', '♫', '♬', '♩'];
+    const emojis = ['⭐', '✨', '💙', '🎵', '🎶'];
+    const cores = ['#38bdf8', '#36d1d6', '#ffd43b', '#ffffff', '#7fe9ff', '#ff9ec4', '#a78bfa'];
+    const quantidade = 70;
 
     for (let i = 0; i < quantidade; i++) {
         const particula = document.createElement('div');
         particula.classList.add('particula-explosao');
-        
-        particula.innerText = elementos[Math.floor(Math.random() * elementos.length)];
-        
-        particula.style.left = `${x}px`;
-        particula.style.top = `${y}px`;
 
+        const sorteio = Math.random();
+        if (sorteio < 0.45) {
+            particula.textContent = notas[Math.floor(Math.random() * notas.length)];
+            particula.style.color = cores[Math.floor(Math.random() * cores.length)];
+            particula.style.fontSize = `${20 + Math.random() * 22}px`;
+        } else if (sorteio < 0.72) {
+            particula.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            particula.style.fontSize = `${16 + Math.random() * 16}px`;
+        } else {
+            const tamanho = 8 + Math.random() * 16;
+            particula.classList.add('bolha');
+            particula.style.width = `${tamanho}px`;
+            particula.style.height = `${tamanho}px`;
+        }
+
+        // nasce em um ponto dentro do card, perto das bordas, e segue para fora
         const angulo = Math.random() * Math.PI * 2;
-        const distancia = 70 + Math.random() * 150;
-        const tx = Math.cos(angulo) * distancia;
-        const ty = Math.sin(angulo) * distancia - 90;
-        const rot = Math.random() * 720 - 360;
+        const alcance = 0.55 + Math.random() * 0.45;
+        const origemX = cx + Math.cos(angulo) * (rect.width / 2) * alcance;
+        const origemY = cy + Math.sin(angulo) * (rect.height / 2) * alcance;
 
-        particula.style.setProperty('--tx', `${tx}px`);
-        particula.style.setProperty('--ty', `${ty}px`);
-        particula.style.setProperty('--rot', `${rot}deg`);
-        
-        particula.style.fontSize = `${14 + Math.random() * 16}px`;
+        const distancia = 140 + Math.random() * 220;
+        const txMeio = Math.cos(angulo) * distancia;
+        const tyMeio = Math.sin(angulo) * distancia - 90;
+        const txFim = txMeio + (Math.random() * 180 - 90);
+        const tyFim = alturaTela - origemY + 80;
+
+        particula.style.left = `${origemX}px`;
+        particula.style.top = `${origemY}px`;
+        particula.style.setProperty('--tx-meio', `${txMeio}px`);
+        particula.style.setProperty('--ty-meio', `${tyMeio}px`);
+        particula.style.setProperty('--tx-fim', `${txFim}px`);
+        particula.style.setProperty('--ty-fim', `${tyFim}px`);
+        particula.style.setProperty('--rot', `${Math.random() * 720 - 360}deg`);
+
+        const duracao = 1.4 + Math.random() * 0.9;
+        particula.style.animationDuration = `${duracao}s`;
 
         document.body.appendChild(particula);
-
-        setTimeout(() => {
-            particula.remove();
-        }, 1200);
+        setTimeout(() => particula.remove(), duracao * 1000 + 100);
     }
+
+    // brilho dourado passando pelo card
+    alvo.classList.remove('mc-flash');
+    void alvo.offsetWidth;
+    alvo.classList.add('mc-flash');
+    setTimeout(() => alvo.classList.remove('mc-flash'), 1000);
 }
 
-// Evento de clique atualizado para verificar a classe ativa
+// Monta o conteúdo do card que abre ao clicar na medalha
+function estrelasHTML(qtd) {
+    const caminho = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z';
+    const estrela = i => `<svg class="mc-estrela ${i < qtd ? 'on' : 'off'}" style="--i:${i}" viewBox="0 0 24 24" aria-hidden="true"><path d="${caminho}"/></svg>`;
+    return `<div class="mc-estrelas" role="img" aria-label="${qtd} de 3 estrelas">${[0, 1, 2].map(estrela).join('')}</div>`;
+}
+
+const NOTAS_FLUTUANTES = `
+    <span class="mc-nota" style="--x:8%;--d:0s" aria-hidden="true">♪</span>
+    <span class="mc-nota" style="--x:24%;--d:1.6s" aria-hidden="true">♫</span>
+    <span class="mc-nota" style="--x:70%;--d:0.8s" aria-hidden="true">♬</span>
+    <span class="mc-nota" style="--x:88%;--d:2.4s" aria-hidden="true">♩</span>
+    <span class="mc-nota" style="--x:48%;--d:3.2s" aria-hidden="true">♪</span>`;
+
+function montarCardConquistada(card) {
+    const icone = card.querySelector('.icone-medalha').innerHTML;
+    return `
+        <div class="mc-banner">
+            ${NOTAS_FLUTUANTES}
+            <div class="mc-medalha">${icone}</div>
+            <span class="mc-tag">Conquista desbloqueada</span>
+            <h2>${card.dataset.titulo}</h2>
+            <div class="mc-onda mc-onda--2"></div>
+            <div class="mc-onda"></div>
+        </div>
+        <div class="mc-corpo">
+            ${estrelasHTML(3)}
+            <div class="mc-secao">
+                <div class="mc-ico" aria-hidden="true">🏆</div>
+                <div>
+                    <h3>O que você conquistou?</h3>
+                    <p>${card.dataset.conquistou || ''}</p>
+                </div>
+            </div>
+            <div class="mc-secao">
+                <div class="mc-ico" aria-hidden="true">🎼</div>
+                <div>
+                    <h3>O que você aprendeu?</h3>
+                    <p>${card.dataset.aprendeu || ''}</p>
+                </div>
+            </div>
+            <div class="mc-incentivo">
+                <span class="mc-barco" aria-hidden="true">⛵</span>
+                <p><strong>${card.dataset.incentivo || ''}</strong></p>
+            </div>
+        </div>`;
+}
+
+function montarCardBloqueada(card) {
+    const icone = card.querySelector('.icone-medalha').innerHTML;
+    const texto = card.dataset.bloqueado || 'Finalize a lição correspondente na trilha com aproveitamento superior a 50% para desbloqueá-la.';
+
+    let progresso = '';
+    if (card.dataset.chaveMedalha === 'medalha_recife') {
+        const feitas = estrelasDoRecife();
+        const total = ATIVIDADES_RECIFE.length;
+        progresso = `
+            <div class="mc-progresso">
+                <div class="mc-progresso-topo">
+                    <span>Atividades com 3 estrelas</span>
+                    <span>${feitas} de ${total}</span>
+                </div>
+                <div class="mc-progresso-barra"><i style="width:${feitas / total * 100}%"></i></div>
+            </div>`;
+    }
+
+    return `
+        <div class="mc-banner mc-banner--lock">
+            ${NOTAS_FLUTUANTES}
+            <div class="mc-medalha">${icone}<span class="mc-cadeado" aria-hidden="true">🔒</span></div>
+            <span class="mc-tag">Medalha bloqueada</span>
+            <h2>${card.dataset.titulo}</h2>
+            <div class="mc-onda mc-onda--2"></div>
+            <div class="mc-onda"></div>
+        </div>
+        <div class="mc-corpo">
+            ${estrelasHTML(0)}
+            <div class="mc-secao">
+                <div class="mc-ico" aria-hidden="true">🧭</div>
+                <div>
+                    <h3>Você ainda não conquistou esta medalha.</h3>
+                    <p>${texto}</p>
+                </div>
+            </div>
+            ${progresso}
+        </div>`;
+}
+
+const cards = document.querySelectorAll(".card-medalha");
+const modal = document.getElementById("modalConquista");
+const modalBalao = modal.querySelector(".modal-balao");
+const conteudoModal = document.getElementById("conteudoModal");
+const btnFechar = document.getElementById("btnFecharModal");
+
+// Gerenciamento dos cliques nos cards
 cards.forEach(card => {
     card.addEventListener("click", () => {
-        const isAtiva = card.classList.contains('ativa');
-        const titulo = card.dataset.titulo;
+        const desbloqueado = card.dataset.status === "desbloqueado";
 
-        if (isAtiva) {
-            // Dispara a chuva de confetes e notas musicais passando o card
-            dispararExplosaoConquista(card);
+        conteudoModal.innerHTML = desbloqueado
+            ? montarCardConquistada(card)
+            : montarCardBloqueada(card);
 
-            conteudoModal.innerHTML = `
-                <div class="modal-header">
-                    <span class="tag-sucesso">Conquista Desbloqueada</span>
-                    <h2>${titulo}</h2>
-                </div>
-                <div class="estrelas">⭐ ⭐ ⭐</div>
-                <div class="modal-secao">
-                    <h3>O que você conquistou?</h3>
-                    <p>${card.dataset.conquistou || ''}</p>
-                </div>
-                <div class="modal-secao">
-                  <h3>O que você aprendeu?</h3>
-                  <p>${card.dataset.aprendeu || ''}</p>
-                </div>
-                <div class="modal-secao incentivo">
-                    <p><strong>${card.dataset.incentivo || ''}</strong></p>
-                </div>
-            `;
-        } else {
-            conteudoModal.innerHTML = `
-                <div class="modal-header">
-                    <span class="tag-bloqueado">🔒 Medalha Bloqueada</span>
-                    <h2>${titulo}</h2>
-                </div>
-                <div class="estrelas bloqueadas">☆ ☆ ☆</div>
-                <div class="modal-secao">
-                    <h3>Você ainda não conquistou esta medalha.</h3>
-                    <p>Finalize a lição correspondente na trilha com aproveitamento superior a 50% para desbloqueá-la.</p>
-                </div>
-            `;
-        }
+        modalBalao.scrollTop = 0;
         modal.classList.add("visivel");
-    });
-});
 
-// Atualize o evento de clique nos cards para chamar a explosão se a medalha estiver desbloqueada
-cards.forEach(card => {
-    card.addEventListener("click", (e) => {
-        const status = card.dataset.status;
-        const titulo = card.dataset.titulo;
-
-        if (status === "desbloqueado") {
-            // Dispara a chuva de confetes e notas musicais
-            dispararExplosaoConquista(e);
-
-            conteudoModal.innerHTML = `
-                <div class="modal-header">
-                    <span class="tag-sucesso">Conquista Desbloqueada</span>
-                    <h2>${titulo}</h2>
-                </div>
-                <div class="estrelas">⭐ ⭐ ⭐</div>
-                <div class="modal-secao">
-                    <h3>O que você conquistou?</h3>
-                    <p>${card.dataset.conquistou || ''}</p>
-                </div>
-                <div class="modal-secao">
-                  <h3>O que você aprendeu?</h3>
-                  <p>${card.dataset.aprendeu || ''}</p>
-                </div>
-                <div class="modal-secao incentivo">
-                    <p><strong>${card.dataset.incentivo || ''}</strong></p>
-                </div>
-            `;
-            modal.classList.add("visivel");
-        } else {
-            // Comportamento normal para bloqueadas (sem explosão)
-            conteudoModal.innerHTML = `
-                <div class="modal-header">
-                    <span class="tag-bloqueado">🔒 Medalha Bloqueada</span>
-                    <h2>${titulo}</h2>
-                </div>
-                <div class="estrelas bloqueadas">☆ ☆ ☆</div>
-                <div class="modal-secao">
-                    <h3>Você ainda não conquistou esta medalha.</h3>
-                    <p>Finalize a lição correspondente na trilha com aproveitamento superior a 50% para desbloqueá-la.</p>
-                </div>
-            `;
-            modal.classList.add("visivel");
+        // a explosão sai do card que abriu (espera ele terminar de "pular" na tela)
+        if (desbloqueado) {
+            setTimeout(() => dispararExplosaoConquista(modalBalao), 180);
         }
     });
 });
 
-// Executa a verificação assim que a página de medalhas abre
-document.addEventListener('DOMContentLoaded', atualizarMedalhas);
+btnFechar.addEventListener("click", () => modal.classList.remove("visivel"));
+modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("visivel"); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") modal.classList.remove("visivel"); });
+
+document.addEventListener('DOMContentLoaded', () => {
+    atualizarMedalhasPeloProgresso();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('recompensa') === 'true' || params.get('destaque') === 'fa') {
+        const tituloMedalha = params.get('titulo') || 'Clave de Fá';
+        const cardPremiado = Array.from(document.querySelectorAll('.card-medalha')).find(c => c.dataset.titulo === tituloMedalha);
+
+        if (cardPremiado) {
+            cardPremiado.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            cardPremiado.style.transition = "all 0.5s ease";
+            cardPremiado.style.borderColor = "#ffd43b";
+            cardPremiado.style.boxShadow = "0 0 30px #ffd43b, 0 0 60px rgba(255,212,59,0.4)";
+
+            setTimeout(() => {
+                cardPremiado.click();
+            }, 1000);
+        }
+    }
+});
