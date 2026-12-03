@@ -49,6 +49,26 @@
             font-weight: 700;
             color: #073763;
           }
+                    .rodape-nw,
+          .rodape-nw * { box-sizing: border-box; }
+
+          @media (max-width: 700px) {
+            .rodape-nw {
+              align-self: stretch;
+              flex: 0 0 auto;
+              width: 100%;
+              max-width: 100vw;
+              margin-left: 0;
+              margin-right: 0;
+              padding-left: 16px;
+              padding-right: 16px;
+            }
+            .rodape-nw .rodape-nomes {
+              flex-direction: column;   /* um nome embaixo do outro */
+              align-items: center;
+              gap: 4px;
+            }
+          }
           body.dark-mode .rodape-nw { color: #94a3b8; }
           body.dark-mode .rodape-nw .rodape-nomes { color: #e2e8f0; }
   
