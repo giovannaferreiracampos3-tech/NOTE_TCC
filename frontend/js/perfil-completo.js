@@ -120,7 +120,7 @@
   
       // Privacidade: só no meu perfil
       $('pcPriv').hidden = !perfil.souEu;
-      if (perfil.souEu) $('pcSelPriv').value = perfil.privacidade || 'publico';
+      if (perfil.souEu) pintarPriv();
 
       desenharCompletar();
       $('pcAmigos').hidden = !perfil.souEu;
@@ -224,20 +224,33 @@
       finally { b.disabled = false; }
     });
   
-    // ---------------- privacidade ----------------
-    $('pcSelPriv').addEventListener('change', async () => {
-      const sel = $('pcSelPriv'), msg = $('pcPrivMsg'), anterior = perfil.privacidade || 'publico';
-      sel.disabled = true; msg.textContent = '';
-      try {
-        const d = await api('/me/privacidade', { method: 'PUT', body: JSON.stringify({ privacidade: sel.value }) });
-        perfil.privacidade = d.privacidade;
-        msg.textContent = 'Salvo ✓';
-        setTimeout(() => { if (msg.textContent === 'Salvo ✓') msg.textContent = ''; }, 2000);
-      } catch (e) {
-        sel.value = anterior;
-        msg.textContent = e.message;
-      } finally { sel.disabled = false; }
-    });
+       // ---------------- privacidade ----------------
+       function pintarPriv() {
+        const atual = perfil.privacidade || 'publico';
+        document.querySelectorAll('[data-priv]').forEach(b => {
+          const on = b.dataset.priv === atual;
+          b.classList.toggle('ativa', on);
+          b.setAttribute('aria-checked', on);
+        });
+      }
+      document.querySelectorAll('[data-priv]').forEach(b => b.addEventListener('click', async () => {
+        if (!perfil || !perfil.souEu) return;
+        const nova = b.dataset.priv, anterior = perfil.privacidade || 'publico';
+        if (nova === anterior) return;
+        const msg = $('pcPrivMsg'), todos = document.querySelectorAll('[data-priv]');
+        msg.textContent = ''; msg.classList.remove('ok');
+        perfil.privacidade = nova; pintarPriv();            // responde na hora
+        todos.forEach(x => { x.disabled = true; });
+        try {
+          const d = await api('/me/privacidade', { method: 'PUT', body: JSON.stringify({ privacidade: nova }) });
+          perfil.privacidade = d.privacidade; pintarPriv();
+          msg.classList.add('ok'); msg.textContent = 'Salvo ✓';
+          setTimeout(() => { if (msg.textContent === 'Salvo ✓') msg.textContent = ''; }, 2000);
+        } catch (e) {
+          perfil.privacidade = anterior; pintarPriv();      // volta ao que estava se o servidor recusar
+          msg.textContent = e.message;
+        } finally { todos.forEach(x => { x.disabled = false; }); }
+      }));
   
     // ---------------- seguir (botão do perfil de outra pessoa) ----------------
     $('pcBtnSeguir').addEventListener('click', async () => {

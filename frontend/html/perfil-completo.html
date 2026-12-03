@@ -13,10 +13,10 @@
   <link rel="stylesheet" href="../css/menu-lateral.css">
   <link rel="stylesheet" href="../css/tema.css">
   <link rel="stylesheet" href="../css/responsivo.css">
-  <link rel="stylesheet" href="../css/perfil-completo-layout.css">
   <link rel="stylesheet" href="../css/perfil-completo.css">
   <link rel="stylesheet" href="../css/perfil-completo-extras.css">
   <link rel="stylesheet" href="../css/perfil-completo-banner.css">
+  <link rel="stylesheet" href="../css/perfil-completo-layout.css">
   <link rel="icon" type="image/png" href="../img/nota.png">
 </head>
 <body>
@@ -80,20 +80,26 @@
                 </div>
   
                 <div class="pc-priv" id="pcPriv" hidden>
-                  <label for="pcSelPriv">Quem pode ver meu perfil</label>
-                  <select id="pcSelPriv">
-                    <option value="publico">Todos</option>
-                    <option value="seguidores">Só quem me segue</option>
-                    <option value="privado">Só eu</option>
-                  </select>
-                  <span id="pcPrivMsg" class="pc-msg" role="status"></span>
+                    <p class="pc-priv-tit"><i class="ph ph-shield-check"></i>Quem pode ver meu perfil</p>
+                    <div class="pc-priv-opcoes" role="radiogroup" aria-label="Quem pode ver meu perfil">
+                      <button type="button" role="radio" data-priv="publico">
+                        <i class="ph ph-globe-hemisphere-west"></i><b>Todos</b><small>Qualquer pessoa</small>
+                      </button>
+                      <button type="button" role="radio" data-priv="seguidores">
+                        <i class="ph ph-users"></i><b>Seguidores</b><small>Só quem me segue</small>
+                      </button>
+                      <button type="button" role="radio" data-priv="privado">
+                        <i class="ph ph-lock-simple"></i><b>Só eu</b><small>Perfil fechado</small>
+                      </button>
+                    </div>
+                    <span id="pcPrivMsg" class="pc-msg" role="status"></span>
                 </div>
-  
+
                 <div class="pc-contagens">
                   <button type="button" data-aba="seguindo"><b id="pcQtdSeguindo">0</b>Segue</button>
                   <button type="button" data-aba="seguidores"><b id="pcQtdSeguidores">0</b>Seguidores</button>
                 </div>
-  
+
                 <p class="pc-restrito" id="pcRestrito" hidden></p>
               </div>
             </section>

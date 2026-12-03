@@ -56,68 +56,76 @@ a.pc-est-card::after { content: "›"; margin-left: auto; font-size: 26px; font-
   color: var(--text-muted); transition: transform .2s, color .2s; }
 a.pc-est-card:hover::after { transform: translateX(4px); color: #38bdf8; }
 
-/* ===== Cartão do perfil: visual renovado ===== */
-.pc-info { gap: 10px; padding: 58px 28px 26px; }
+/* ===== Cartão do perfil: visual renovado (v2) ===== */
+.pc-info { gap: 12px; padding: 58px 28px 28px; }
 
-/* Ordem dos blocos (só visual, o HTML continua igual) */
+/* Ordem dos blocos (só visual) */
 .pc-info > h1 { order: 1; }
 .pc-info > .pc-titulo { order: 2; }
 .pc-info > .pc-desde { order: 3; }
 .pc-info > .pc-contagens { order: 4; }
-.pc-info > .pc-bio { order: 5; }
-.pc-info > .pc-bio-edit { order: 5; }
+.pc-info > .pc-bio, .pc-info > .pc-bio-edit { order: 5; }
 .pc-info > .pc-tags { order: 6; }
 .pc-info > .pc-botoes { order: 7; }
 .pc-info > .pc-priv { order: 8; }
 .pc-info > .pc-restrito { order: 9; }
 
-/* Nome e título */
 .pc-info h1 { font-size: 30px; letter-spacing: -.5px; line-height: 1.1; }
-.pc-titulo { font-size: 13px; padding: 5px 14px; box-shadow: 0 2px 8px rgba(0, 51, 153, .1); }
-.pc-desde { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
-.pc-desde::before { content: "📅"; font-size: 13px; }
+.pc-titulo { font-size: 13px; padding: 5px 14px; }
+.pc-desde { font-size: 13px; }
 
-/* Segue / Seguidores: uma pílula só, com divisória */
-.pc-contagens { display: grid; grid-template-columns: 1fr 1fr; gap: 0; width: 100%; max-width: 320px;
-  margin: 6px 0; padding: 0; overflow: hidden; border-radius: 18px;
+/* Segue / Seguidores: dois blocos lado a lado */
+.pc-info .pc-contagens { display: grid; grid-template-columns: 1fr 1fr; gap: 0; width: 100%; max-width: 300px;
+  margin: 4px 0; padding: 0; overflow: hidden; border-radius: 18px;
   background: var(--bg-color); border: 1px solid var(--border-light); }
-.pc-contagens button { min-width: 0; padding: 12px 8px; border: 0; border-radius: 0; background: none;
+.pc-info .pc-contagens button { min-width: 0; padding: 12px 8px; border: 0; border-radius: 0; background: none;
   box-shadow: none; transform: none; transition: background .15s; }
-.pc-contagens button + button { border-left: 1px solid var(--border-light); }
-.pc-contagens button b { font-size: 26px; }
-.pc-contagens button:hover { background: rgba(56, 189, 248, .14); transform: none; box-shadow: none; }
+.pc-info .pc-contagens button + button { border-left: 1px solid var(--border-light); }
+.pc-info .pc-contagens button b { font-size: 26px; }
+.pc-info .pc-contagens button:hover { background: rgba(56, 189, 248, .14); border-color: var(--border-light);
+  transform: none; box-shadow: none; }
 
-/* Bio em caixinha */
-.pc-bio { width: 100%; max-width: 440px; padding: 14px 18px; border-radius: 18px; font-size: 15px;
-  background: var(--bg-color); border: 1px solid var(--border-light); position: relative; }
-.pc-bio:not(.vazia)::before { content: "“"; position: absolute; top: -6px; left: 12px; font-size: 38px; line-height: 1;
-  font-weight: 800; color: #38bdf8; }
-.pc-bio.vazia { border-style: dashed; }
+/* Bio: texto limpo, centralizado, sem aspa solta */
+.pc-bio { width: 100%; max-width: 420px; padding: 12px 18px; border-radius: 16px; font-size: 15px; line-height: 1.55;
+  background: transparent; border: 0; }
+.pc-bio.vazia { border: 1px dashed var(--border-light); }
 
 /* Etiquetas */
 .pc-tags { gap: 6px; }
 .pc-tag { padding: 6px 14px; font-size: 13px; background: var(--card-bg); box-shadow: 0 2px 6px rgba(0, 43, 122, .06); }
-.pc-link { padding: 2px 8px; border-radius: 8px; transition: background .15s; }
+.pc-link { padding: 3px 10px; border-radius: 8px; transition: background .15s; }
 .pc-link:hover { background: rgba(56, 132, 255, .1); text-decoration: none; }
-.pc-link::before { content: "✎ "; }
 
-/* Botões principais */
-.pc-info > .pc-botoes { gap: 10px; margin-top: 4px; }
+/* Botões */
+.pc-info > .pc-botoes { gap: 10px; margin-top: 2px; }
 .pc-info > .pc-botoes button { padding: 11px 20px; border-radius: 14px; font-weight: 700;
   transition: transform .15s, box-shadow .2s; }
 .pc-info > .pc-botoes button:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0, 51, 153, .16); }
-.pc-info > .pc-botoes button:active { transform: translateY(0); }
 
-/* Privacidade: faixa discreta no rodapé do cartão */
-.pc-priv { width: 100%; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--border-light);
-  justify-content: center; font-size: 12px; }
-.pc-priv label::before { content: "🔒 "; }
-.pc-priv select { padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; }
+/* Privacidade: três opções clicáveis */
+.pc-priv { flex-direction: column; align-items: stretch; gap: 10px; width: 100%; margin-top: 10px;
+  padding-top: 18px; border-top: 1px solid var(--border-light); }
+.pc-priv-tit { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px;
+  font-weight: 800; color: var(--text-muted); }
+.pc-priv-opcoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pc-priv-opcoes button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px;
+  border-radius: 16px; border: 2px solid var(--border-light); background: var(--card-bg); cursor: pointer;
+  font-family: inherit; color: var(--text-main); transition: transform .15s, border-color .2s, background .2s; }
+.pc-priv-opcoes button i { font-size: 22px; color: var(--text-muted); transition: color .2s; }
+.pc-priv-opcoes button b { font-size: 13px; font-weight: 800; }
+.pc-priv-opcoes button small { font-size: 11px; font-weight: 600; color: var(--text-muted); line-height: 1.2; }
+.pc-priv-opcoes button:hover:not(:disabled) { transform: translateY(-2px); border-color: #38bdf8; }
+.pc-priv-opcoes button.ativa { border-color: var(--primary-blue); background: rgba(56, 132, 255, .1); }
+.pc-priv-opcoes button.ativa i { color: var(--primary-blue); }
+.pc-priv-opcoes button:disabled { opacity: .6; cursor: default; }
+.pc-priv .pc-msg { text-align: center; min-height: 16px; font-size: 12px; }
+.pc-priv .pc-msg.ok { color: #16a34a; }
 
 @media (max-width: 480px) {
   .pc-info { padding: 56px 18px 22px; }
   .pc-info h1 { font-size: 26px; }
+  .pc-priv-opcoes small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pc-info > .pc-botoes button, .pc-contagens button, .pc-link { transition: none; }
+  .pc-info > .pc-botoes button, .pc-priv-opcoes button, .pc-link { transition: none; }
 }
