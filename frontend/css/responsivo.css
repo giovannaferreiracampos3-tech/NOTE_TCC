@@ -236,3 +236,57 @@
   }
   .profile-card, .stat-card, .badges-section { max-width: 100%; box-sizing: border-box; }
 }
+
+/* ===== PERFIL COMPLETO: painel Segue/Seguidores/Buscar ===== */
+
+/* colunas nunca passam da largura da página */
+html body .main-content { min-width: 0; }
+html body .pc-wrap {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  min-width: 0;
+  max-width: 1000px;
+}
+html body .pc-principal,
+html body .pc-lateral { min-width: 0; max-width: 100%; }
+
+/* painel sempre do mesmo tamanho, com ou sem usuários */
+html body .pc-painel {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 100%;
+  height: 380px;
+  min-width: 0;
+  overflow: hidden;
+}
+html body .pc-abas,
+html body .pc-busca { flex-shrink: 0; }
+
+/* abas e campo de busca podem encolher */
+html body .pc-abas button { min-width: 0; padding-inline: 4px; }
+html body .pc-busca input { min-width: 0; width: 100%; }
+
+/* a lista ocupa o espaço que sobra e rola por dentro */
+html body .pc-lista {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+html body .pc-lista > * {
+  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* tablet e celular: uma coluna só */
+@media (max-width: 900px) {
+  html body .pc-wrap { grid-template-columns: minmax(0, 1fr); max-width: 100%; }
+}
+
+/* telas bem estreitas: letras das abas um pouco menores */
+@media (max-width: 400px) {
+  html body .pc-abas button { font-size: 11px; letter-spacing: 0; }
+}
