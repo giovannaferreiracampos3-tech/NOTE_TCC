@@ -1281,23 +1281,23 @@
             $('status').textContent = (fotoCanvas || mudou) ? '● Mudanças não salvas' : '';
           }
       
-        function desenharAbas() {
-          const nav = $('tabs');
-          nav.innerHTML = '';
-          nav.setAttribute('role', 'tablist');
-          ABAS.forEach((a, n) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'ed-opt' + (ativo ? ' sel' : '');
-            b.title = a.t;
-            b.setAttribute('role', 'tab');
-            b.setAttribute('aria-selected', n === abaAtual);
-            b.setAttribute('aria-label', a.t);
-            b.innerHTML = `<i class="ph ph-${a.i}"></i><span>${a.s}</span>`;
-            b.onclick = () => { abaAtual = n; desenharAbas(); desenharCorpo(); };
-            nav.appendChild(b);
-          });
-        }
+          function desenharAbas() {
+            const nav = $('tabs');
+            nav.innerHTML = '';
+            nav.setAttribute('role', 'tablist');
+            ABAS.forEach((a, n) => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'ed-tab' + (n === abaAtual ? ' active' : '');
+              b.title = a.t;
+              b.setAttribute('role', 'tab');
+              b.setAttribute('aria-selected', n === abaAtual);
+              b.setAttribute('aria-label', a.t);
+              b.innerHTML = `<i class="ph ph-${a.i}"></i><span>${a.s}</span>`;
+              b.onclick = () => { abaAtual = n; desenharAbas(); desenharCorpo(); };
+              nav.appendChild(b);
+            });
+          }
       
         function desenharCorpo() {
             const el = $('corpo'), rolagem = el.scrollTop, aba = ABAS[abaAtual];
