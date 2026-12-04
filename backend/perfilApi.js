@@ -190,6 +190,30 @@
        await db.query('UPDATE usuarios SET privacidade = $1 WHERE id_usuario = $2', [privacidade, eu]);
        res.json({ privacidade });
      }));
+
+     // ---------- AVATAR (escolhas do editor ficam na conta) ----------
+const CHAVES_AVATAR = ['pele', 'formato', 'detalhe', 'olhos', 'sobrancelha', 'boca', 'cabelo', 'corCabelo',
+    'barba', 'oculos', 'acess', 'roupa', 'corRoupa', 'fundo', 'estampa'];
+  
+  router.get('/me/avatar', seguro(async (req, res) => {
+    const eu = exigir(req, res); if (!eu) return;
+    const { rows: [u] } = await db.query('SELECT avatar_config FROM usuarios WHERE id_usuario = $1', [eu]);
+    res.json({ config: (u && u.avatar_config) || null });
+  }));
+  
+  router.put('/me/avatar', seguro(async (req, res) => {
+    const eu = exigir(req, res); if (!eu) return;
+    const c = (req.body || {}).config;
+    if (!c || typeof c !== 'object') return res.status(400).json({ erro: 'Avatar inválido.' });
+    const limpo = {};
+    for (const k of CHAVES_AVATAR) {
+      const v = c[k];
+      if (!Number.isInteger(v) || v < 0 || v > 200) return res.status(400).json({ erro: 'Avatar inválido.' });
+      limpo[k] = v;
+    }
+    await db.query('UPDATE usuarios SET avatar_config = $1 WHERE id_usuario = $2', [JSON.stringify(limpo), eu]);
+    res.json({ config: limpo });
+  }));
    
      // ---------- VER UM PERFIL ('me' = o meu) ----------
      router.get('/:id', seguro(async (req, res) => {

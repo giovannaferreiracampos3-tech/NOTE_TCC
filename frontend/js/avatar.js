@@ -1232,17 +1232,32 @@
         };
         const PADRAO = { pele: 9, formato: 1, detalhe: 0, olhos: 0, sobrancelha: 0, boca: 0, cabelo: 1, corCabelo: 1, barba: 0, oculos: 0, acess: 0, roupa: 0, corRoupa: 0, fundo: 0, estampa: 0 };
       
-        function carregarCfg() {
-          let salvo = {};
-          try { salvo = JSON.parse(ls.getItem(CHAVE_CFG)) || {}; } catch (e) { /* sem avatar salvo */ }
-          const cfg = { ...PADRAO };
-          Object.keys(LIM).forEach(k => { if (Number.isInteger(salvo[k]) && salvo[k] >= 0 && salvo[k] < LIM[k]) cfg[k] = salvo[k]; });
-          return cfg;
+        let cfg = { ...PADRAO };
+        let vazio = true;            // true = a conta ainda não tem avatar montado
+        let inicial = null;          // JSON do avatar salvo na conta (null = nenhum)
+        let erroCarregar = false;
+        let fotoCanvas = null, fotoData = '', abaAtual = 0;
+      
+        function sanear(salvo) {
+          const o = { ...PADRAO };
+          Object.keys(LIM).forEach(k => { if (Number.isInteger(salvo[k]) && salvo[k] >= 0 && salvo[k] < LIM[k]) o[k] = salvo[k]; });
+          return o;
         }
       
-        let cfg = carregarCfg();
-        const inicial = JSON.stringify(cfg);
-        let fotoCanvas = null, fotoData = '', abaAtual = 0;
+        async function carregarDaConta() {
+          ls.removeItem(CHAVE_CFG);                       // apaga o resto do armazenamento local antigo
+          if (!token()) return;
+          try {
+            const r = await fetch(API_BASE + '/perfil/me/avatar', { headers: { Authorization: 'Bearer ' + token() } });
+            if (!r.ok) throw new Error();
+            const d = await r.json();
+            if (d.config && typeof d.config === 'object') {
+              cfg = sanear(d.config);
+              vazio = false;
+              inicial = JSON.stringify(cfg);
+            }
+          } catch (e) { erroCarregar = true; }
+        }
       
         // ---------- Abas: g = [rótulo, chave, tipo, lista|quantidade, enquadramento da miniatura] ----------
         const ABAS = [
@@ -1257,12 +1272,14 @@
         ];
       
         function atualizar() {
-          const st = $('stage'), mudou = JSON.stringify(cfg) !== inicial;
-          st.innerHTML = fotoCanvas ? `<img alt="Sua foto" src="${fotoData}">` : svgAvatar(cfg);
-          st.classList.remove('pop'); void st.offsetWidth; st.classList.add('pop');
-          $('salvar').disabled = !(fotoCanvas || mudou);
-          $('status').textContent = (fotoCanvas || mudou) ? '● Mudanças não salvas' : '';
-        }
+            const st = $('stage'), mudou = !vazio && JSON.stringify(cfg) !== inicial;
+            if (fotoCanvas) st.innerHTML = `<img alt="Sua foto" src="${fotoData}">`;
+            else if (vazio) st.innerHTML = `<div class="ed-vazio"><i class="ph ph-user-circle"></i><span>Seu avatar ainda está vazio.<br>Escolha uma peça para começar.</span></div>`;
+            else st.innerHTML = svgAvatar(cfg);
+            st.classList.remove('pop'); void st.offsetWidth; st.classList.add('pop');
+            $('salvar').disabled = !(fotoCanvas || mudou);
+            $('status').textContent = (fotoCanvas || mudou) ? '● Mudanças não salvas' : '';
+          }
       
         function desenharAbas() {
           const nav = $('tabs');
@@ -1271,7 +1288,8 @@
           ABAS.forEach((a, n) => {
             const b = document.createElement('button');
             b.type = 'button';
-            b.className = 'ed-tab' + (n === abaAtual ? ' active' : '');
+            const ativo = cfg[chave] === i && !fotoCanvas && !vazio;
+            b.className = 'ed-opt' + (ativo ? ' sel' : '');
             b.title = a.t;
             b.setAttribute('role', 'tab');
             b.setAttribute('aria-selected', n === abaAtual);
@@ -1306,9 +1324,9 @@
               b.className = 'ed-opt' + (cfg[chave] === i && !fotoCanvas ? ' sel' : '');
               b.title = nome;
               b.setAttribute('aria-label', nome);
-              b.setAttribute('aria-pressed', cfg[chave] === i && !fotoCanvas);
+              b.setAttribute('aria-pressed', ativo);
               b.innerHTML = tipo === 'cor' ? `<div class="sw" style="background:${cor}"></div>` : svgAvatar(chave === 'estampa' ? { ...cfg, estampa: i, cabelo: LENCOS.has(cfg.cabelo) ? cfg.cabelo : 10 } : { ...cfg, [chave]: i }, vb);
-              b.onclick = () => { cfg[chave] = i; fotoCanvas = null; atualizar(); desenharCorpo(); };
+              b.onclick = () => { cfg[chave] = i; vazio = false; fotoCanvas = null; atualizar(); desenharCorpo(); };
               grade.appendChild(b);
             });
             el.appendChild(grupo);
@@ -1344,6 +1362,7 @@
           cfg.detalhe = Math.random() < .6 ? 0 : cfg.detalhe;
           cfg.oculos = Math.random() < .5 ? 0 : cfg.oculos;
           cfg.acess = Math.random() < .45 ? 0 : cfg.acess;      // acessório também
+          vazio = false;
           fotoCanvas = null;
           atualizar();
           desenharCorpo();
@@ -1392,15 +1411,14 @@
       
             const url = fotoUrl(d.foto);
             ls.setItem(CHAVE_FOTO, url);
-            if (!fotoCanvas) ls.setItem(CHAVE_CFG, JSON.stringify(cfg));
       
-            // avisa o servidor qual cenário foi escolhido
             if (!fotoCanvas) {
-              fetch(API_BASE + '/perfil/me/avatar-fundo', {
+              const rc = await fetch(API_BASE + '/perfil/me/avatar', {
                 method: 'PUT',
                 headers: { Authorization: 'Bearer ' + token(), 'Content-Type': 'application/json' },
-                body: JSON.stringify({ fundo: cfg.fundo })
-              }).catch(() => {});
+                body: JSON.stringify({ config: cfg })
+              }).catch(() => null);
+              if (!rc || !rc.ok) throw new Error('A imagem foi salva, mas não consegui guardar as escolhas do avatar. Tente de novo.');
             }
             window.dispatchEvent(new CustomEvent('nw-avatar', { detail: { url } }));
       
@@ -1419,7 +1437,10 @@
           const st = document.createElement('style');
           st.id = 'nw-legenda-css';
           st.textContent = '.ed-legenda{position:absolute;z-index:3;left:50%;bottom:62px;transform:translateX(-50%);padding:9px 20px;border-radius:999px;background:#fff;color:#4b3f8f;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 8px 20px rgba(0,51,153,.18)}'
-            + '.dark-mode .ed-legenda{background:var(--card-bg);color:var(--text-main)}';
+            + '.dark-mode .ed-legenda{background:var(--card-bg);color:var(--text-main)}'
+            + '.dark-mode .ed-legenda{background:var(--card-bg);color:var(--text-main)}'
+            + '.ed-vazio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;height:100%;color:#8b84b8;text-align:center;font-size:14px;font-weight:600;padding:20px}'
+            + '.ed-vazio i{font-size:84px;opacity:.55}';
           document.head.appendChild(st);
         }
         const previa = $('stage').parentElement;
@@ -1430,7 +1451,12 @@
           previa.appendChild(leg);
         }
       
-        desenharAbas();
-        desenharCorpo();
-        atualizar();
+        $('salvar').disabled = true;
+        $('status').textContent = 'Carregando seu avatar…';
+        carregarDaConta().then(() => {
+          desenharAbas();
+          desenharCorpo();
+          atualizar();
+          if (erroCarregar) $('status').textContent = 'Não foi possível carregar seu avatar salvo.';
+        });
       });
