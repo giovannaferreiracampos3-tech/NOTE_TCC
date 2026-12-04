@@ -207,40 +207,94 @@
         const escuro = c => lumi(c) < 90;
         const tr = (d, col, w, op = 1) => `<path d="${d}" fill="none" stroke="${col}" stroke-opacity="${op}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
         const fio = (c, d, w = 2) => tr(d, escuro(c) ? lt(c, .32) : dk(c, .32), w, .55);          // mecha
-        const brilho = (c, d, w = 5) => tr(d, lt(c, .3), w, escuro(c) ? .32 : .45) + `<g transform="translate(-1 -1.2)">${tr(d, lt(c, .6), Math.max(1.3, w * .34), escuro(c) ? .55 : .8)}</g>`;   // reflexo brilhante
+        brilho = (c, d, w = 5) => tr(d, lt(c, .5), Math.max(1.5, w * .4), escuro(c) ? .5 : .7);   // reflexo fino em curva
         const sombra = (c, d) => `<path d="${d}" fill="${dk(c, .2)}" fill-opacity=".75"/>`;
         /* preenche a forma d e desenha os detalhes (det) só dentro dela */
         const pintar = (c, d, det, op = 1) => {
-          const id = 'nwc' + (++nwId);
-          /* base na cor da sombra + a mesma forma deslocada na cor cheia = meia-lua de sombra embaixo/à direita */
-          const luz = `<path d="${d}" fill="${dk(c, .2)}"/><path d="${d}" transform="translate(-3.2 -4.2)" fill="${c}"/>`;
-          return `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><g opacity="${op}"><g clip-path="url(#${id})">${luz}${det ? det(c) : ''}</g></g>`;
-        };
+                const id = 'nwc' + (++nwId), g = 'nwg' + nwId;
+                /* cor cheia + sombra suave só na parte de baixo (gradiente), sem faixa plástica */
+                const grad = `<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="${dk(c, .3)}" stop-opacity="0"/><stop offset="1" stop-color="${dk(c, .3)}" stop-opacity=".55"/></linearGradient></defs>`;
+                return `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs>${grad}<g opacity="${op}"><g clip-path="url(#${id})"><path d="${d}" fill="${c}"/><path d="${d}" fill="url(#${g})"/>${det ? det(c) : ''}</g></g>`;
+              };
         /* touca de cabelo curto: t = topo, h = linha do cabelo (testa), s = fim da costeleta */
-        const cap = (t, h, s, W = 48) => `M${100 - W} ${s}C${100 - W - 8} ${t + 26} ${100 - W + 16} ${t} 100 ${t}C${100 + W - 16} ${t} ${100 + W + 8} ${t + 26} ${100 + W} ${s}Q${100 + W - 7} ${s + 5} 134 ${s - 3}C133 ${h + 14} 122 ${h} 100 ${h}C78 ${h} 67 ${h + 14} 66 ${s - 3}Q${100 - W + 7} ${s + 5} ${100 - W} ${s}Z`;
+        cap = (t, h, s, W = 48) => frente(90, { t, hl: h - 2, s, W: W - 3 });
         const FADE_P = 'M67 92C63 78 64 62 72 54C70 66 71 78 73 88Z M133 92C137 78 136 62 128 54C130 66 129 78 127 88Z';
         const massa = c => `<ellipse cx="100" cy="118" rx="42" ry="50" fill="${dk(c, .18)}" fill-opacity=".6"/>`;   // sombra atrás da cabeça
-        const detTopo = c => brilho(c, 'M70 42C80 32 98 28 116 31', 5) + fio(c, 'M98 27C96 40 90 52 80 61', 2) + fio(c, 'M114 28C114 42 110 54 104 62', 2);
-        const detLiso = (c, y = 150) => brilho(c, 'M68 44C78 33 98 28 118 32', 5) + fio(c, `M58 96C55 ${y - 40} 55 ${y - 14} 54 ${y}`, 2.2) + fio(c, `M142 96C145 ${y - 40} 145 ${y - 14} 146 ${y}`, 2.2) + fio(c, `M50 100C48 ${y - 30} 48 ${y - 10} 46 ${y}`, 2) + fio(c, `M150 100C152 ${y - 30} 152 ${y - 10} 154 ${y}`, 2);
+        detTopo = c => detFrente(90)(c);
+        detLiso = (c, y = 150) => [[58, 92, 52, y - 20, 7, -4], [52, 98, 46, y, 6, -3], [142, 92, 148, y - 20, 7, 4], [148, 98, 154, y, 6, 3]].map(a => `<path d="${folha(...a)}" fill="${dk(c, .3)}" fill-opacity=".28"/>`).join('') + brilho(c, 'M68 44C78 33 98 28 118 32', 4);
         const CAPSULA = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
       
-        /* massas atrás do rosto */
-        const M_CAP = 'M50 94C40 40 66 20 102 20C138 20 160 40 150 94C150 104 146 110 140 112H60C54 110 50 104 50 94Z';
-        const M_BOB = 'M48 98C40 38 66 18 102 18C138 18 164 38 152 98C154 116 152 132 146 142Q136 150 122 142H78Q64 150 54 142C48 132 46 116 48 98Z';
-        const M_MED = 'M48 98C40 38 66 18 102 18C138 18 164 38 152 98C154 122 156 144 158 158Q150 168 136 160H64Q50 168 42 158C44 144 46 122 48 98Z';
-        const M_LONGO = 'M48 98C40 38 66 18 102 18C138 18 164 38 152 98C156 124 158 150 160 172Q152 184 136 178H64Q48 184 40 172C42 150 44 124 48 98Z';
-        const M_ONDA = 'M48 98C38 40 66 18 102 18C138 18 166 40 152 98C162 120 148 140 158 162C162 178 148 190 134 184Q118 176 102 188Q86 176 70 184C54 190 40 178 44 162C54 140 38 120 48 98Z';
-        /* franjas na frente */
-        const F_LADO = 'M50 88C42 40 70 20 102 20C134 20 158 40 150 88H137C137 72 126 60 106 58C90 56 78 62 72 74C68 80 65 86 64 88H50Z';
-        const F_RETA = 'M50 96C42 40 70 20 102 20C134 20 158 40 150 96L142 96V76Q102 66 62 76V96Z';
-        const F_ARCO = 'M54 84C44 40 70 20 102 20C134 20 158 40 150 84C142 66 126 56 102 56C78 56 62 66 54 84Z';
-        const F_MEIO_FULL = 'M52 94C42 44 68 20 100 20C132 20 158 44 148 94C144 90 140 88 138 86C134 68 120 54 100 50C80 54 66 68 62 86C60 88 56 90 52 94Z';
-        const F_LADO2 = 'M50 90C40 44 70 20 104 22C138 24 158 44 150 90H138C136 76 130 64 118 58C104 62 86 70 70 84C66 88 65 90 64 90H50Z';
-        const F_CORT = 'M50 90C42 40 70 20 102 20C134 20 158 40 150 90H138C138 84 134 78 126 76C116 74 108 62 100 52C92 62 84 74 74 76C66 78 62 84 62 90H50Z';
+              /* ================= v3: silhuetas naturais, mechas em folha e origem anatômica =================
+                 caminho(): monta um path a partir de comandos e pode espelhar (flip) o desenho;
+                 folha(): mecha com raiz e ponta afiladas (formato de folha/gota);
+                 frente(): cabelo que cobre o crânio com linha da testa natural, risca e costeletas em ponta. */
+              const caminho = (cmds, flip = false) => cmds.map(([k, ...v]) => k + v.map((n, i) => r1(i % 2 === 0 && flip ? 200 - n : n)).join(' ')).join('') + 'Z';
+              const folha = (x0, y0, x1, y1, w = 6, b = 0) => {
+                const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+                const P = (t, o) => `${r1(x0 + dx * t + nx * o)} ${r1(y0 + dy * t + ny * o)}`;
+                return `M${x0} ${y0}C${P(.3, b + w)} ${P(.7, b + w * .6)} ${x1} ${y1}C${P(.7, b - w * .6)} ${P(.3, b - w)} ${x0} ${y0}Z`;
+              };
+              const frente = (px = 90, o = {}) => {
+                const t = o.t ?? 24, W = o.W ?? 45, s = o.s ?? 90, hl = o.hl ?? 58, L = 100 - W, R = 100 + W;
+                return caminho([['M', L, s], ['C', L - 7, t + 24, L + 14, t, 100, t], ['C', R - 14, t, R + 7, t + 24, R, s], ['Q', R - 2, s + 6, R - 9, s - 3],
+                  ['C', R - 10, hl + 14, px + 30, hl + 2, px + 8, hl - 2], ['Q', px + 2, hl - 5, px, hl - 4],
+                  ['C', px - 12, hl - 3, px - 26, hl + 6, px - 32, hl + 18], ['C', px - 36, s - 8, L + 10, s - 4, L + 9, s - 3], ['Q', L + 2, s + 6, L, s]], o.flip);
+              };
+              const frenteMeio = (o = {}) => {
+                const t = o.t ?? 24, W = o.W ?? 45, s = o.s ?? 90, hl = o.hl ?? 54, L = 100 - W, R = 100 + W;
+                return caminho([['M', L, s], ['C', L - 7, t + 24, L + 14, t, 100, t], ['C', R - 14, t, R + 7, t + 24, R, s], ['Q', R - 2, s + 6, R - 9, s - 3],
+                  ['C', R - 10, hl + 22, R - 22, hl + 4, 100, hl], ['C', L + 22, hl + 4, L + 10, hl + 22, L + 9, s - 3], ['Q', L + 2, s + 6, L, s]]);
+              };
+              /* mechas da franja: saem da risca (px) e abrem para os dois lados, com pontas afiladas */
+              const detFrente = (px = 90, flip = false) => c => {
+                const s = [[px, 56, 56, 82, 9, -7], [px - 1, 55, 62, 70, 7, -5], [px - 3, 55, 72, 62, 6, -3], [px + 2, 56, 124, 70, 7, 5], [px + 5, 56, 134, 82, 8, 7]]
+                  .map(a => `<path d="${folha(...a)}" fill="${dk(c, .3)}" fill-opacity=".28"/>`).join('')
+                  + brilho(c, `M${px - 6} 54C${px - 20} 54 ${px - 30} 62 ${px - 34} 74`, 4) + brilho(c, 'M72 40C82 31 98 28 114 30', 4);
+                return flip ? esp(s) : s;
+              };
+              /* trança com textura de trançado (segmentos em V que afinam até a ponta); nasce em (x0,y0) */
+              const trancaPontos = (c, pts, w = 10, cor = '#ec4899') => {
+                let s = '';
+                pts.forEach(([x, y], i) => {
+                  const q = pts[Math.min(i + 1, pts.length - 1)], p0 = pts[Math.max(i - 1, 0)], ang = Math.atan2(q[1] - p0[1], q[0] - p0[0]) * 180 / Math.PI, t = i / (pts.length - 1);
+                  s += `<ellipse cx="${x}" cy="${y}" rx="${r1(w * .85 * (1 - .5 * t))}" ry="${r1(w * .55 * (1 - .35 * t))}" transform="rotate(${r1(ang + (i % 2 ? 62 : 118))} ${x} ${y})" fill="${c}" stroke="${dk(c, .3)}" stroke-opacity=".5" stroke-width="1.1"/>`;
+                });
+                const [ux, uy] = pts[pts.length - 1];
+                return s + `<circle cx="${ux}" cy="${r1(uy + 2)}" r="${r1(w * .5)}" fill="${cor}"/>`;
+              };
+              const trancaOrigem = (c, x0, y0, x1, y1, w = 10, b = 0, cor = '#ec4899') => {
+                const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, cx = (x0 + x1) / 2 - dy / L * b, cy = (y0 + y1) / 2 + dx / L * b;
+                const pts = Array.from({ length: 11 }, (_, i) => { const t = i / 10, u = 1 - t; return [r1(u * u * x0 + 2 * u * t * cx + t * t * x1), r1(u * u * y0 + 2 * u * t * cy + t * t * y1)]; });
+                return trancaPontos(c, pts, w, cor);
+              };
+              /* mecha de dread: folha grossa com marcas de torção */
+              const loc = (c, x0, y0, x1, y1, w = 9, b = 0) => {
+                const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, cx = (x0 + x1) / 2 - dy / L * b, cy = (y0 + y1) / 2 + dx / L * b, n = Math.ceil(L / (w * .5));
+                let s = '';
+                for (let i = 0; i <= n; i++) {
+                  const t = i / n, u = 1 - t, x = r1(u * u * x0 + 2 * u * t * cx + t * t * x1), y = r1(u * u * y0 + 2 * u * t * cy + t * t * y1), r = r1(w * .55 * (1 - .4 * t));
+                  s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${dk(c, .32)}" stroke-opacity=".5" stroke-width="1.1"/><path d="M${r1(x - r * .55)} ${r1(y - r * .25)}Q${x} ${r1(y + r * .3)} ${r1(x + r * .5)} ${r1(y - r * .3)}" fill="none" stroke="${lt(c, .4)}" stroke-opacity=".35" stroke-width="1.1" stroke-linecap="round"/>`;
+                }
+                return s;
+              };
       
-        const detArco = c => brilho(c, 'M72 40C82 30 98 27 116 30', 5) + fio(c, 'M98 24C96 36 88 46 76 56', 2) + fio(c, 'M112 25C113 37 112 47 108 56', 2) + fio(c, 'M126 30C130 40 132 50 134 60', 2);
-        const detMeio = c => brilho(c, 'M66 56C70 40 84 30 98 27', 5) + brilho(c, 'M134 56C130 40 116 30 102 27', 5) + fio(c, 'M100 22L100 40', 2) + fio(c, 'M84 34C76 44 70 56 66 70', 2) + fio(c, 'M116 34C124 44 130 56 134 70', 2);
-        const detLado = c => brilho(c, 'M68 46C78 33 98 28 118 32', 5) + fio(c, 'M104 24C100 38 90 52 76 62', 2) + fio(c, 'M120 28C122 40 120 52 112 60', 2) + fio(c, 'M70 70C66 76 64 82 64 88', 2);
+        /* massas atrás do rosto */
+        M_CAP = 'M54 94C46 44 68 24 100 24C132 24 154 44 146 94C146 104 142 110 138 112H62C58 110 54 104 54 94Z';
+        M_BOB = 'M52 98C44 44 68 24 100 24C132 24 156 44 148 98C150 114 148 130 142 140Q134 146 124 140H76Q66 146 58 140C52 130 50 114 52 98Z';
+        M_MED = 'M52 98C44 44 68 24 100 24C132 24 156 44 148 98C152 122 156 142 154 156L144 168L138 154L128 164L120 152H80L72 164L62 154L56 168L46 156C44 142 48 122 52 98Z';
+        M_LONGO = 'M52 98C44 44 68 24 100 24C132 24 156 44 148 98C154 124 158 152 156 182L146 192L138 176L126 190L114 176L100 192L86 176L74 190L62 176L54 192L44 182C42 152 46 124 52 98Z';
+        M_ONDA = 'M52 98C44 44 68 24 100 24C132 24 156 44 148 98C156 120 146 140 154 160C158 176 146 188 134 184Q118 176 102 188Q86 176 70 184C56 188 42 176 46 160C54 140 44 120 52 98Z';
+        /* franjas na frente */
+        F_LADO = frente(88);
+        F_RETA = caminho([['M', 55, 96], ['C', 48, 48, 69, 24, 100, 24], ['C', 131, 24, 152, 48, 145, 96], ['Q', 143, 102, 136, 93], ['L', 135, 72], ['Q', 127, 78, 116, 72], ['Q', 108, 78, 100, 70], ['Q', 90, 78, 82, 72], ['Q', 72, 78, 65, 72], ['L', 64, 93], ['Q', 57, 102, 55, 96]]);
+        F_ARCO = frenteMeio({ hl: 60, s: 84 });
+        F_MEIO_FULL = frenteMeio({ hl: 54, s: 92 });
+        F_LADO2 = frente(90, { flip: true });
+        F_CORT = caminho([['M', 55, 92], ['C', 48, 44, 69, 24, 100, 24], ['C', 131, 24, 152, 44, 145, 92], ['Q', 143, 98, 136, 89], ['C', 133, 76, 122, 74, 108, 60], ['Q', 100, 50, 92, 60], ['C', 78, 74, 67, 76, 64, 89], ['Q', 57, 98, 55, 92]]);
+      
+        detArco = c => [[80, 60, 70, 34, 7, -3], [100, 58, 100, 30, 7, 0], [120, 60, 130, 34, 7, 3]].map(a => `<path d="${folha(...a)}" fill="${dk(c, .3)}" fill-opacity=".28"/>`).join('') + brilho(c, 'M72 42C82 32 98 28 114 30', 4);
+        detMeio = c => [[100, 53, 60, 84, 9, -6], [100, 52, 66, 72, 7, -4], [100, 52, 76, 62, 6, -3], [100, 53, 140, 84, 9, 6], [100, 52, 134, 72, 7, 4], [100, 52, 124, 62, 6, 3]].map(a => `<path d="${folha(...a)}" fill="${dk(c, .3)}" fill-opacity=".28"/>`).join('') + brilho(c, 'M70 44C80 32 98 27 114 29', 4);
+        detLado = detFrente(88);
       
         /* ---------- CACHOS: silhueta recortada em "nuvem" + linhas de separação, SEM brilho de bola ---------- */
         const ptsAnel = (cx, cy, rx, ry, n, r, a0, a1) => Array.from({ length: n }, (_, i) => {
@@ -263,7 +317,7 @@
           return `<defs><clipPath id="${id}">${circ}</clipPath></defs><g fill="${c}">${circ}</g><g clip-path="url(#${id})">${camada}${det ? det(c) : ''}</g>`;
         };
         /* cachos caindo (tipo "molinha"): tubo ondulado com anéis */
-        const ringlet = (c, x, y, len, dir = 1, amp = 4, w = 11) => {
+        const ringletAntigo = (c, x, y, len, dir = 1, amp = 4, w = 11) => {
           let d = '', marcas = '';
           const px = t => x + dir * amp * Math.sin(t / 7), sw = escuro(c) ? lt(c, .34) : dk(c, .32);
           for (let t = 0; t <= len; t += 3) d += (t ? 'L' : 'M') + r1(px(t)) + ' ' + r1(y + t);
@@ -364,7 +418,7 @@
           /* 13 chanel com franja reta */
           {
             back: c => pintar(c, M_BOB, k => massa(k) + fio(k, 'M52 108C50 122 52 132 56 140', 2.2) + fio(k, 'M148 108C150 122 148 132 144 140', 2.2)),
-            front: c => pintar(c, F_RETA, k => brilho(k, 'M66 44C80 32 104 28 126 34', 5) + [78, 90, 102, 114, 126].map(x => fio(k, `M${x} 36V72`, 1.8)).join(''))
+            front: c => pintar(c, F_RETA, k => brilho(k, 'M66 44C80 32 104 28 126 34', 5) + [78, 90, 102, 114, 126].map(x => fio(k, `M${x} 34C${x - 3} 46 ${x - 2} 58 ${x - 4} 70`, 1.8)).join(''))
           },
           /* 14 longo liso */
           { back: c => pintar(c, M_LONGO, k => massa(k) + detLiso(k, 168)), front: c => pintar(c, F_MEIO_FULL, detMeio) },
@@ -461,7 +515,7 @@
           /* 32 franja francesa */
           {
             back: () => '',
-            front: c => pintar(c, 'M52 94C44 44 66 22 102 22C138 22 160 44 148 94H138V66Q100 58 62 66V94Z', k => brilho(k, 'M68 40C80 30 104 26 126 32', 5) + [76, 88, 100, 112, 124].map(x => fio(k, `M${x} 34V64`, 1.8)).join(''))
+            front: c => pintar(c, 'M52 94C44 44 66 22 102 22C138 22 160 44 148 94H138V66Q100 58 62 66V94Z', k => brilho(k, 'M68 40C80 30 104 26 126 32', 5) + [76, 88, 100, 112, 124].map(x => fio(k, `M${x} 34C${x - 3} 45 ${x - 2} 56 ${x - 4} 66`, 1.8)).join(''))
           },
           /* 33 mullet */
           {
@@ -587,7 +641,7 @@
         };
         /* franja de cachos: arco no topo e linha do cabelo com gomos arredondados */
         const franjaGomos = (c, o = {}) => {
-          const top = o.top ?? 44, hy = o.hy ?? 58, n = o.n ?? 5, W = o.W ?? 38, k = o.k ?? .6, ys = o.ys ?? 90;
+          const top = o.top ?? 44, hy = o.hy ?? 62, n = o.n ?? 5, W = o.W ?? 38, k = o.k ?? .6, ys = o.ys ?? 90;
           const P = Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [r1(100 - W + 2 * W * t), r1(hy + 12 * (1 - Math.sin(Math.PI * t)))]; });
           let d = `M${100 + W + 12} ${ys}C${100 + W + 16} ${top + 6} ${100 + W - 4} ${top} 100 ${top}C${100 - W + 4} ${top} ${100 - W - 16} ${top + 6} ${100 - W - 12} ${ys}L${P[0][0]} ${P[0][1]}`;
           for (let i = 1; i <= n; i++) { const ch = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]), r = r1(ch * k); d += `A${r} ${r} 0 0 0 ${P[i][0]} ${P[i][1]}`; }
@@ -758,7 +812,7 @@
           /* 64 chanel com franja curta */
           {
             back: c => pintar(c, M_BOB, k => massa(k) + fio(k, 'M52 108C50 122 52 132 56 140', 2.2) + fio(k, 'M148 108C150 122 148 132 144 140', 2.2)),
-            front: c => pintar(c, 'M50 96C42 40 70 20 102 20C134 20 158 40 150 96H140V66Q100 56 60 66V96Z', k => brilho(k, 'M66 44C80 32 104 28 126 34', 5) + [78, 90, 102, 114, 126].map(x => fio(k, `M${x} 34V62`, 1.8)).join(''))
+            front: c => pintar(c, 'M50 96C42 40 70 20 102 20C134 20 158 40 150 96H140V66Q100 56 60 66V96Z', k => brilho(k, 'M66 44C80 32 104 28 126 34', 5) + [78, 90, 102, 114, 126].map(x => fio(k, `M${x} 34C${x - 3} 44 ${x - 2} 54 ${x - 4} 64`, 1.8)).join(''))
           },
           /* 65 wolf cut */
           {
@@ -779,6 +833,62 @@
         );
       
       
+      
+      
+        /* ---------- v3: cachos caídos agrupados, chiquinhas, tranças e dreads que NASCEM do cabelo ---------- */
+        /* cacho caído: 3 cordões de gomos de tamanhos diferentes, afinando na ponta, saindo de uma origem (ox,oy) */
+        const cachoCaida = (c, ox, oy, len, dir = 1) => {
+          const corda = (x, y, L, r0, desl) => Array.from({ length: 5 }, (_, i) => { const t = i / 4; return [r1(x + dir * (Math.sin(t * 2.6) * 4 + t * desl)), r1(y + t * L), r1(r0 * (1 - .36 * t))]; });
+          return cachosNuvem(c, [...corda(ox - dir * 3, oy + 6, len * .5, 7, 2), ...corda(ox + dir * 9, oy + 2, len * .78, 9.5, 6), ...corda(ox, oy, len, 11, 3)]);
+        };
+        /* mantém a assinatura antiga: a origem é puxada para dentro da massa do cabelo e o cacho cai para fora */
+        const ringlet = (c, x, y, len) => { const lado = x < 100 ? -1 : 1; return cachoCaida(c, r1(100 + lado * Math.abs(100 - x) * .78), y - 10, len * .9, lado); };
+      
+        /* chiquinhas: o cabelo é repartido, sobe esticado das laterais até o elástico (na têmpora) e cai em mechas */
+        const puxadoC = c => pintar(c, frenteMeio({ W: 47, s: 86, hl: 54 }), detMeio);
+        const elastico = () => par(`<circle cx="52" cy="85" r="6.4" fill="#ec4899"/><path d="M48.5 82.5Q52 86 48.5 89" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>`);
+        CABELOS[5] = {
+          back: c => pintar(c, M_CAP, massa) + par(pintar(c, folha(52, 85, 36, 156, 15, -7), k => brilho(k, 'M46 100C40 116 38 130 40 142', 3)) + pintar(c, folha(56, 87, 54, 150, 11, 3))),
+          front: c => puxadoC(c) + elastico()
+        };
+        CABELOS[46] = {
+          back: c => pintar(c, M_CAP, massa) + par(cachoCaida(c, 50, 88, 62, -1)),
+          front: c => puxadoC(c) + elastico()
+        };
+        /* tranças: nascem atrás da orelha/têmpora (a raiz fica escondida pelo cabelo) e descem sobre o ombro */
+        CABELOS[7] = {
+          back: c => pintar(c, M_CAP, massa),
+          front: c => par(trancaOrigem(c, 62, 92, 50, 178, 11, -8)) + pintar(c, F_MEIO_FULL, detMeio)
+        };
+        CABELOS[49] = {
+          back: c => pintar(c, M_CAP, massa),
+          front: c => par(trancaOrigem(c, 56, 90, 40, 174, 8, -8) + trancaOrigem(c, 62, 92, 52, 184, 8, -5) + trancaOrigem(c, 66, 92, 66, 188, 8, 2)) + pintar(c, F_MEIO_FULL, k => detMeio(k) + [78, 90, 110, 122].map(x => fio(k, `M${x} 28C${x - 2} 38 ${x - 4} 46 ${x - 6} 54`, 1.6)).join(''))
+        };
+        CABELOS[59] = {
+          back: c => pintar(c, M_CAP, massa),
+          front: c => trancaOrigem(c, 138, 90, 150, 174, 12, 9) + pintar(c, F_LADO, detLado)
+        };
+        CABELOS[60] = {   // tranças de raiz: fileiras que saem da linha da testa e sobem para a coroa
+          back: () => '',
+          front: c => pintar(c, cap(32, 62, 90), k => detTopo(k) + [-2, -1, 0, 1, 2].map(i => {
+            const x0 = 100 + i * 13, y0 = 64 - Math.abs(i) * 2, x1 = 100 + i * 9, y1 = 32 + Math.abs(i) * 3, cx = (x0 + x1) / 2 + i * 3, cy = (y0 + y1) / 2;
+            const pts = Array.from({ length: 8 }, (_, j) => { const t = j / 7, u = 1 - t; return [r1(u * u * x0 + 2 * u * t * cx + t * t * x1), r1(u * u * y0 + 2 * u * t * cy + t * t * y1)]; });
+            return trancaPontos(k, pts, 5.5, dk(k, .2));
+          }).join(''))
+        };
+        CABELOS[61] = {   // trança coroa: trança que contorna a cabeça e sai da risca
+          back: () => '',
+          front: c => pintar(c, cap(34, 64, 90), detTopo) + trancaPontos(c, Array.from({ length: 13 }, (_, j) => { const a = (196 + j * 12) * Math.PI / 180; return [r1(100 + 41 * Math.cos(a)), r1(68 + 40 * Math.sin(a))]; }), 11, dk(c, .15))
+        };
+        /* dreads: mechas grossas que nascem do couro cabeludo e afinam */
+        CABELOS[8] = {
+          back: c => pintar(c, M_CAP, massa) + par(loc(c, 58, 88, 44, 150, 9, -6) + loc(c, 63, 92, 56, 160, 9, 3)),
+          front: c => par(loc(c, 62, 90, 52, 170, 10, -5) + loc(c, 66, 92, 64, 176, 9, 3)) + pintar(c, F_LADO, detLado)
+        };
+        CABELOS[50] = {
+          back: c => pintar(c, M_CAP, massa) + par(loc(c, 56, 86, 40, 168, 9, -8) + loc(c, 61, 90, 50, 176, 9, -3) + loc(c, 65, 92, 60, 182, 9, 3)),
+          front: c => par(loc(c, 60, 90, 48, 188, 10, -7) + loc(c, 66, 92, 62, 194, 9, 3)) + pintar(c, F_LADO, detLado)
+        };
       
         const heart = x => `<path d="M${x} 100C${x - 14} 91 ${x - 12} 80 ${x - 5} 80C${x - 2} 80 ${x} 82 ${x} 84C${x} 82 ${x + 2} 80 ${x + 5} 80C${x + 12} 80 ${x + 14} 91 ${x} 100Z"/>`;
         const gatinho = '<path d="M69 84C69 80 74 80 80 82L96 85C96 96 90 101 82 101C73 101 69 95 69 84Z"/>';
@@ -1064,7 +1174,7 @@
           const contornoCab = x => {
             if (!x) return '';
             const id = 'nwo' + (++nwId);
-            return `<defs><filter id="${id}" x="0" y="0" width="200" height="200" filterUnits="userSpaceOnUse"><feMorphology in="SourceAlpha" operator="dilate" radius="0.8" result="d"/><feFlood flood-color="${tom(hc, -.4)}" result="f"/><feComposite in="f" in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#${id})">${x}</g>`;
+            return `<defs><filter id="${id}" x="0" y="0" width="200" height="200" filterUnits="userSpaceOnUse"><feMorphology in="SourceAlpha" operator="dilate" radius="0.5" result="d"/><feFlood flood-color="${tom(hc, -.28)}" flood-opacity=".75" result="f"/><feComposite in="f" in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#${id})">${x}</g>`;
           };
           const sh = x => cobre ? `<g clip-path="url(#nwSemChapeu)">${contornoCab(ajuste(x))}</g>` : contornoCab(ajuste(x));
           /* pescoço: alarga até o ombro e a sombra do queixo segue o formato do rosto */
