@@ -1288,7 +1288,6 @@
           ABAS.forEach((a, n) => {
             const b = document.createElement('button');
             b.type = 'button';
-            const ativo = cfg[chave] === i && !fotoCanvas && !vazio;
             b.className = 'ed-opt' + (ativo ? ' sel' : '');
             b.title = a.t;
             b.setAttribute('role', 'tab');
@@ -1301,38 +1300,39 @@
         }
       
         function desenharCorpo() {
-          const el = $('corpo'), rolagem = el.scrollTop, aba = ABAS[abaAtual];
-          el.innerHTML = '';
-      
-          if (aba.foto) {
-            el.innerHTML = `<div class="ed-group"><h3>Usar uma foto</h3>
-              <button type="button" class="ed-upload" id="btnFoto"><i class="ph ph-upload-simple"></i><strong>Escolher imagem</strong>
-              <span>PNG, JPG ou WEBP, até 8 MB. A foto é recortada no centro.</span></button></div>`;
-            $('btnFoto').onclick = () => $('fotoInput').click();
-            return;
-          }
-      
-          aba.g.forEach(([rotulo, chave, tipo, a, vb]) => {
-            const grupo = document.createElement('div');
-            grupo.className = 'ed-group';
-            grupo.innerHTML = `<h3>${rotulo}</h3><div class="ed-grid"></div>`;
-            const grade = grupo.lastChild;
-            (tipo === 'cor' ? a : Array.from({ length: a })).forEach((cor, i) => {
-              const nome = (NOMES[chave] && NOMES[chave][i]) || `${rotulo} ${i + 1}`;
-              const b = document.createElement('button');
-              b.type = 'button';
-              b.className = 'ed-opt' + (cfg[chave] === i && !fotoCanvas ? ' sel' : '');
-              b.title = nome;
-              b.setAttribute('aria-label', nome);
-              b.setAttribute('aria-pressed', ativo);
-              b.innerHTML = tipo === 'cor' ? `<div class="sw" style="background:${cor}"></div>` : svgAvatar(chave === 'estampa' ? { ...cfg, estampa: i, cabelo: LENCOS.has(cfg.cabelo) ? cfg.cabelo : 10 } : { ...cfg, [chave]: i }, vb);
-              b.onclick = () => { cfg[chave] = i; vazio = false; fotoCanvas = null; atualizar(); desenharCorpo(); };
-              grade.appendChild(b);
+            const el = $('corpo'), rolagem = el.scrollTop, aba = ABAS[abaAtual];
+            el.innerHTML = '';
+        
+            if (aba.foto) {
+              el.innerHTML = `<div class="ed-group"><h3>Usar uma foto</h3>
+                <button type="button" class="ed-upload" id="btnFoto"><i class="ph ph-upload-simple"></i><strong>Escolher imagem</strong>
+                <span>PNG, JPG ou WEBP, até 8 MB. A foto é recortada no centro.</span></button></div>`;
+              $('btnFoto').onclick = () => $('fotoInput').click();
+              return;
+            }
+        
+            aba.g.forEach(([rotulo, chave, tipo, a, vb]) => {
+              const grupo = document.createElement('div');
+              grupo.className = 'ed-group';
+              grupo.innerHTML = `<h3>${rotulo}</h3><div class="ed-grid"></div>`;
+              const grade = grupo.lastChild;
+              (tipo === 'cor' ? a : Array.from({ length: a })).forEach((cor, i) => {
+                const nome = (NOMES[chave] && NOMES[chave][i]) || `${rotulo} ${i + 1}`;
+                const ativo = cfg[chave] === i && !fotoCanvas && !vazio;
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'ed-opt' + (ativo ? ' sel' : '');
+                b.title = nome;
+                b.setAttribute('aria-label', nome);
+                b.setAttribute('aria-pressed', ativo);
+                b.innerHTML = tipo === 'cor' ? `<div class="sw" style="background:${cor}"></div>` : svgAvatar(chave === 'estampa' ? { ...cfg, estampa: i, cabelo: LENCOS.has(cfg.cabelo) ? cfg.cabelo : 10 } : { ...cfg, [chave]: i }, vb);
+                b.onclick = () => { cfg[chave] = i; vazio = false; fotoCanvas = null; atualizar(); desenharCorpo(); };
+                grade.appendChild(b);
+              });
+              el.appendChild(grupo);
             });
-            el.appendChild(grupo);
-          });
-          el.scrollTop = rolagem;
-        }
+            el.scrollTop = rolagem;
+          }
       
         // ---------- Foto própria (recorte quadrado no centro) ----------
         $('fotoInput').addEventListener('change', e => {
