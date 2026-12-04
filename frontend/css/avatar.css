@@ -165,3 +165,31 @@
    @media (prefers-reduced-motion: reduce) {
      *, *::before, *::after { transition: none !important; animation: none !important; }
    }
+
+   /* Modal de confirmação de saída */
+.ed-modal-fundo {
+    position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px;
+    background: rgba(12, 24, 48, .55); animation: modalFundo .2s ease;
+  }
+  .ed-modal {
+    width: 100%; max-width: 420px; padding: 32px 28px 26px; text-align: center;
+    background: var(--card-bg); color: var(--text-main); border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .3); animation: modalPop .3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .ed-modal h2 { font-size: 24px; font-weight: 800; margin-bottom: 12px; }
+  .ed-modal p { font-size: 16px; line-height: 1.6; color: var(--text-muted); margin-bottom: 28px; }
+  .ed-modal-continuar {
+    width: 100%; padding: 15px 16px; border: none; border-radius: 16px; cursor: pointer;
+    background: #1cb0f6; color: #fff; font-size: 15px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase;
+    box-shadow: 0 4px 0 #1899d6; transition: transform .1s ease, box-shadow .1s ease;
+  }
+  .ed-modal-continuar:hover { filter: brightness(1.06); }
+  .ed-modal-continuar:active { transform: translateY(4px); box-shadow: none; }
+  .ed-modal-sair {
+    margin-top: 22px; padding: 8px 12px; border: none; background: none; cursor: pointer;
+    color: #ff4b4b; font-size: 14px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase;
+  }
+  .ed-modal-sair:hover { text-decoration: underline; }
+  .ed-modal button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  @keyframes modalFundo { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes modalPop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }

@@ -1370,9 +1370,29 @@
       
         // ---------- Voltar ----------
         $('voltar').onclick = () => {
-          if (!$('salvar').disabled && !confirm('Sair sem salvar as mudanças no avatar?')) return;
-          location.href = '../html/perfil.html';
-        };
+            const destino = '../html/perfil.html';
+            if ($('salvar').disabled) { location.href = destino; return; }
+        
+            const fundo = document.createElement('div');
+            fundo.className = 'ed-modal-fundo';
+            fundo.innerHTML = `<div class="ed-modal" role="dialog" aria-modal="true" aria-labelledby="edModalTitulo">
+              <h2 id="edModalTitulo">Quer mesmo sair?</h2>
+              <p>Você vai perder todo o progresso que fez no seu avatar.</p>
+              <button type="button" class="ed-modal-continuar">Continuar a editar o avatar</button>
+              <button type="button" class="ed-modal-sair">Sair do editor de avatar</button>
+            </div>`;
+            document.body.appendChild(fundo);
+        
+            const esc = e => { if (e.key === 'Escape') fechar(); };
+            const fechar = () => { fundo.remove(); document.removeEventListener('keydown', esc); };
+            document.addEventListener('keydown', esc);
+        
+            const continuar = fundo.querySelector('.ed-modal-continuar');
+            continuar.onclick = fechar;
+            fundo.querySelector('.ed-modal-sair').onclick = () => { location.href = destino; };
+            fundo.onclick = e => { if (e.target === fundo) fechar(); };
+            continuar.focus();
+          };
       
         // ---------- Salvar ----------
         const svgParaCanvas = svg => new Promise((ok, erro) => {
